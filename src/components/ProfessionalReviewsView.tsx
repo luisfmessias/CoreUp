@@ -601,6 +601,23 @@ function ReviewForm({
       return;
     }
 
+    if (comment.trim().length < 10) {
+      setError("Escreva um comentário com pelo menos 10 caracteres.");
+      return;
+    }
+
+    const lists = [
+      ["Pontos positivos", toLines(strengths)],
+      ["Possíveis limitações", toLines(limitations)],
+      ["Recomendações", toLines(recommendations)]
+    ] as const;
+    const invalidList = lists.find(([, items]) => items.length > 10 || items.some((item) => item.length < 2 || item.length > 300));
+
+    if (invalidList) {
+      setError(`${invalidList[0]}: até 10 itens, cada um com 2 a 300 caracteres.`);
+      return;
+    }
+
     setSaving(true);
 
     try {
@@ -677,6 +694,7 @@ function ReviewForm({
       <ReviewTextarea
         hint="Explique sua opinião geral sobre o treino."
         label="Comentário"
+        maxLength={1000}
         rows={4}
         value={comment}
         onChange={setComment}
@@ -735,12 +753,14 @@ function ReviewTextarea({
   hint,
   value,
   onChange,
+  maxLength = 3000,
   rows = 3
 }: {
   label: string;
   hint: string;
   value: string;
   onChange: (value: string) => void;
+  maxLength?: number;
   rows?: number;
 }) {
   return (
@@ -749,10 +769,16 @@ function ReviewTextarea({
       <span className="block text-xs text-white/45">{hint}</span>
       <textarea
         className="glass-field mt-2 block w-full resize-y rounded-xl px-3 py-2.5 text-[15px] leading-relaxed text-white outline-none placeholder:text-white/35"
+        maxLength={maxLength}
         onChange={(event) => onChange(event.target.value)}
         rows={rows}
         value={value}
       />
+      {maxLength <= 1000 && (
+        <span className="mt-1 block text-right text-[11px] tabular-nums text-white/40">
+          {value.length}/{maxLength}
+        </span>
+      )}
     </label>
   );
 }

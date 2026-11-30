@@ -3,8 +3,10 @@
 import {
   BadgeCheck,
   BarChart3,
+  SlidersHorizontal,
   CalendarDays,
   Check,
+  ChevronLeft,
   ChevronRight,
   Eye,
   EyeOff,
@@ -31,7 +33,18 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState, type FormEvent,
 import { apiFetch, type AccountType, type AppNotification, type AuthUser } from "@/lib/api-client";
 import { brazilianStates } from "@/lib/professional";
 import { exerciseMap, getTodayWorkout, summarizeGroups } from "@/lib/exercise-view";
-import type { ApiBodyMetric, ApiWorkoutLog } from "@/lib/history";
+import { loadScopeFor, toHistoryEntry, type ApiBodyMetric, type ApiHistoryEntry, type ApiWorkoutLog } from "@/lib/history";
+import {
+  checkOptionalRange,
+  crefError,
+  decimalInput,
+  emailError,
+  limits,
+  nameError,
+  newPasswordError,
+  parseDecimal,
+  textLengthError
+} from "@/lib/limits";
 import { normalizeText } from "@/lib/text";
 import { useIncrementalList } from "@/lib/use-incremental-list";
 import { toPlanDays, toWorkoutDay, type ApiWorkout } from "@/lib/plan-mapping";
@@ -42,7 +55,8 @@ import {
   getEquipmentList,
   summarizePlanCoverage,
   type GeneratedPlan,
-  type GeneratorPreferences
+  type GeneratorPreferences,
+  type LoadMemory
 } from "@/lib/workout-generator";
 import type { Exercise, WorkoutDay } from "@/types/fitness";
 import { AdminRequestsView } from "@/components/AdminRequestsView";
@@ -51,12 +65,11 @@ import { ExerciseSheet } from "@/components/ExerciseSheets";
 import { NotificationsView } from "@/components/NotificationsView";
 import { Onboarding, type OnboardingDestination } from "@/components/Onboarding";
 import { ProfessionalRequestForm, ProfessionalStatusCard } from "@/components/ProfessionalStatus";
-import { BodySection, HistoryList, LoadProgress, TrainingSummary } from "@/components/ProgressSections";
+import { BodySection, HistoryList, LoadProgress, ParametersPanel, TrainingSummary } from "@/components/ProgressSections";
 import { ProfessionalReviewsView } from "@/components/ProfessionalReviewsView";
 import { WorkoutEditor, type EditorPayload } from "@/components/WorkoutEditor";
 import { readActiveSession, WorkoutSession, type SessionPayload } from "@/components/WorkoutSession";
 import { Badge } from "@/components/ui/Badge";
-import { BrandMark } from "@/components/ui/BrandMark";
 import { ConfirmPanel } from "@/components/ui/ConfirmPanel";
 import { IconButton } from "@/components/ui/IconButton";
 
@@ -96,6 +109,39 @@ const emptyAuthForm: AuthForm = {
   education: ""
 };
 
+type AuthFieldErrors = Partial<Record<keyof AuthForm, string>>;
+
+function validateAuthForm(form: AuthForm, mode: AuthMode): AuthFieldErrors {
+  const errors: AuthFieldErrors = {};
+  const set = (key: keyof AuthForm, message: string | null) => {
+    if (message) errors[key] = message;
+  };
+
+  set("email", emailError(form.email));
+
+  if (mode === "login") {
+    set("password", form.password ? null : "Informe sua senha.");
+    return errors;
+  }
+
+  const isProfessional = form.accountType === "PROFESSIONAL";
+  set("name", nameError(form.name, { fullName: isProfessional }));
+  set("password", newPasswordError(form.password));
+  set("confirmPassword", form.confirmPassword === form.password ? null : "As senhas não conferem.");
+  set("heightCm", checkOptionalRange(form.heightCm, "A altura", limits.heightCm, "cm"));
+  set("weightKg", checkOptionalRange(form.weightKg, "O peso", limits.weightKg, "kg"));
+  set("acceptPrivacy", form.acceptPrivacy ? null : "Aceite a Política de Privacidade para criar a conta.");
+
+  if (isProfessional) {
+    set("crefNumber", crefError(form.crefNumber));
+    set("crefState", form.crefState ? null : "Selecione a UF.");
+    set("specialty", textLengthError(form.specialty, "sua especialidade", limits.specialty));
+    set("education", textLengthError(form.education, "sua formação acadêmica", limits.education));
+  }
+
+  return errors;
+}
+
 const authStorageKey = "coreup.auth.token";
 
 const defaultPreferences: GeneratorPreferences = {
@@ -119,7 +165,7 @@ const tabs = [
 ] as const;
 
 type NavTab = (typeof tabs)[number];
-type TabId = NavTab["id"] | "notifications" | "session";
+type TabId = NavTab["id"] | "notifications" | "profile" | "session";
 
 function tabsFor(user: AuthUser) {
   return tabs.filter((tab) => tab.id !== "admin" || user.accountType === "ADMIN");
@@ -134,6 +180,7 @@ export function CoreUpApp({ exercises }: CoreUpAppProps) {
   const [authMode, setAuthMode] = useState<AuthMode>("login");
   const [authForm, setAuthForm] = useState<AuthForm>(emptyAuthForm);
   const [authError, setAuthError] = useState("");
+  const [authFieldErrors, setAuthFieldErrors] = useState<AuthFieldErrors>({});
   const [authNotice, setAuthNotice] = useState("");
   const [authLoading, setAuthLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -143,6 +190,7 @@ export function CoreUpApp({ exercises }: CoreUpAppProps) {
   const [generatedPlan, setGeneratedPlan] = useState(() => generateWorkoutPlan(exercises, defaultPreferences));
   const [savedDays, setSavedDays] = useState<WorkoutDay[]>([]);
   const [logs, setLogs] = useState<ApiWorkoutLog[]>([]);
+  const [historyEntries, setHistoryEntries] = useState<ApiHistoryEntry[]>([]);
   const [metrics, setMetrics] = useState<ApiBodyMetric[]>([]);
   const [sessionDayId, setSessionDayId] = useState<string | null>(null);
   const [exerciseSheetId, setExerciseSheetId] = useState<number | null>(null);
@@ -410,13 +458,18 @@ export function CoreUpApp({ exercises }: CoreUpAppProps) {
   }
 
   async function loadActivity(token: string) {
-    const [historyResponse, metricsResponse] = await Promise.all([
+    const [historyResponse, summaryResponse, metricsResponse] = await Promise.all([
       apiFetch(token, "/api/history").catch(() => null),
+      apiFetch(token, "/api/history/summary").catch(() => null),
       apiFetch(token, "/api/body-metrics").catch(() => null)
     ]);
 
     if (historyResponse?.ok) {
       setLogs(((await historyResponse.json()) as { history: ApiWorkoutLog[] }).history);
+    }
+
+    if (summaryResponse?.ok) {
+      setHistoryEntries(((await summaryResponse.json()) as { entries: ApiHistoryEntry[] }).entries);
     }
 
     if (metricsResponse?.ok) {
@@ -437,6 +490,7 @@ export function CoreUpApp({ exercises }: CoreUpAppProps) {
 
     const { log } = (await response.json()) as { log: ApiWorkoutLog };
     setLogs((current) => [log, ...current]);
+    setHistoryEntries((current) => [toHistoryEntry(log), ...current]);
     return log;
   }
 
@@ -453,6 +507,7 @@ export function CoreUpApp({ exercises }: CoreUpAppProps) {
     }
 
     setLogs((current) => current.filter((log) => log.id !== logId));
+    setHistoryEntries((current) => current.filter((entry) => entry.id !== logId));
     return true;
   }
 
@@ -569,10 +624,18 @@ export function CoreUpApp({ exercises }: CoreUpAppProps) {
 
   async function handleAuthSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setAuthLoading(true);
     setAuthError("");
     setAuthNotice("");
 
+    const fieldErrors = validateAuthForm(authForm, authMode);
+    setAuthFieldErrors(fieldErrors);
+
+    if (Object.keys(fieldErrors).length) {
+      setAuthError(Object.keys(fieldErrors).length === 1 ? Object.values(fieldErrors)[0]! : "Confira os campos destacados.");
+      return;
+    }
+
+    setAuthLoading(true);
     const isProfessional = authForm.accountType === "PROFESSIONAL";
     const body =
       authMode === "login"
@@ -581,11 +644,11 @@ export function CoreUpApp({ exercises }: CoreUpAppProps) {
             password: authForm.password
           }
         : {
-            name: authForm.name,
+            name: authForm.name.trim().replace(/\s+/g, " "),
             email: authForm.email,
             password: authForm.password,
-            heightCm: parseOptionalNumber(authForm.heightCm),
-            weightKg: parseOptionalNumber(authForm.weightKg),
+            heightCm: parseDecimal(authForm.heightCm) ?? undefined,
+            weightKg: parseDecimal(authForm.weightKg) ?? undefined,
             acceptPrivacy: authForm.acceptPrivacy,
             accountType: authForm.accountType,
             professional: isProfessional
@@ -599,18 +662,6 @@ export function CoreUpApp({ exercises }: CoreUpAppProps) {
           };
 
     try {
-      if (authMode === "register" && authForm.password !== authForm.confirmPassword) {
-        throw new Error("As senhas não conferem.");
-      }
-
-      if (authMode === "register" && !authForm.acceptPrivacy) {
-        throw new Error("Aceite a Política de Privacidade para criar a conta.");
-      }
-
-      if (authMode === "register" && isProfessional && !authForm.crefState) {
-        throw new Error("Selecione a UF do registro CREF.");
-      }
-
       const response = await fetch(`/api/auth/${authMode === "login" ? "login" : "register"}`, {
         method: "POST",
         headers: {
@@ -671,6 +722,7 @@ export function CoreUpApp({ exercises }: CoreUpAppProps) {
     setReplayOnboarding(false);
     onboardingDismissed.current = false;
     setLogs([]);
+    setHistoryEntries([]);
     setMetrics([]);
     setSessionDayId(null);
     setExerciseSheetId(null);
@@ -736,12 +788,14 @@ export function CoreUpApp({ exercises }: CoreUpAppProps) {
   function changeTab(tab: TabId) {
     setAdminRequestId(null);
 
-    if (tab === "notifications" && activeTab === "notifications") {
+    const overlay = tab === "notifications" || tab === "profile";
+
+    if (overlay && activeTab === tab) {
       setActiveTab(returnTab);
       return;
     }
 
-    if (tab === "notifications") {
+    if (overlay && activeTab !== "notifications" && activeTab !== "profile") {
       setReturnTab(activeTab);
     }
 
@@ -755,6 +809,10 @@ export function CoreUpApp({ exercises }: CoreUpAppProps) {
   const storedSession = user ? readActiveSession(user.id) : null;
   const activeSessionDay = storedSession ? savedDays.find((day) => day.id === storedSession.dayId) ?? null : null;
   const sessionDay = savedDays.find((day) => day.id === sessionDayId) ?? null;
+  const loadMemory: LoadMemory = preferences.loadMemory ?? "workout";
+  const sessionLoadScope = sessionDay
+    ? loadScopeFor(loadMemory, sessionDay, new Set(savedDays.map((day) => day.id)))
+    : null;
 
   if (checkingSession || (authToken && user && !planLoaded)) {
     return <LoadingScreen />;
@@ -768,12 +826,25 @@ export function CoreUpApp({ exercises }: CoreUpAppProps) {
         authForm={authForm}
         authLoading={authLoading}
         authMode={authMode}
+        fieldErrors={authFieldErrors}
         showPassword={showPassword}
-        onFormChange={setAuthForm}
+        onFormChange={(next) => {
+          const changed = (Object.keys(authFieldErrors) as Array<keyof AuthForm>).filter((key) => next[key] !== authForm[key]);
+
+          if (changed.length) {
+            const remaining = { ...authFieldErrors };
+            changed.forEach((key) => delete remaining[key]);
+            setAuthFieldErrors(remaining);
+            if (!Object.keys(remaining).length) setAuthError("");
+          }
+
+          setAuthForm(next);
+        }}
         onModeChange={(mode) => {
           setAuthMode(mode);
           setAuthError("");
           setAuthNotice("");
+          setAuthFieldErrors({});
         }}
         onPasswordVisibilityChange={() => setShowPassword((visible) => !visible)}
         onSubmit={handleAuthSubmit}
@@ -786,10 +857,12 @@ export function CoreUpApp({ exercises }: CoreUpAppProps) {
       <div className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col">
         <AppHeader
           notificationsOpen={activeTab === "notifications"}
+          profileOpen={activeTab === "profile"}
           unreadCount={unreadCount}
           user={user}
           onLogout={handleLogout}
           onOpenNotifications={() => changeTab("notifications")}
+          onOpenProfile={() => changeTab("profile")}
         />
 
         <main key={`${activeTab}-${tabResetKey}`} className="flex-1 animate-fade-up px-4 pb-32">
@@ -818,6 +891,7 @@ export function CoreUpApp({ exercises }: CoreUpAppProps) {
             <WorkoutSession
               byId={byId}
               day={sessionDay}
+              loadScope={sessionLoadScope}
               logs={logs}
               userId={user.id}
               onExit={() => {
@@ -925,19 +999,40 @@ export function CoreUpApp({ exercises }: CoreUpAppProps) {
           {activeTab === "reviews" && <ProfessionalReviewsView authToken={authToken} exercises={exercises} user={user} />}
           {activeTab === "progress" && (
             <ProgressView
-              authToken={authToken}
               byId={byId}
+              historyEntries={historyEntries}
+              loadMemory={loadMemory}
               logs={logs}
               metrics={metrics}
+              savedDays={savedDays}
               savedPlan={savedPlan}
               user={user}
               onAddMetric={addMetric}
-              onDeleteAccount={deleteAccount}
+              onLoadMemoryChange={(next) => updatePreferences({ ...preferences, loadMemory: next })}
               onDeleteLog={deleteLog}
-              onUpdateProfile={updateProfile}
-              onReplayOnboarding={() => setReplayOnboarding(true)}
-              onUserChange={setUser}
             />
+          )}
+          {activeTab === "profile" && (
+            <section className="space-y-5">
+              <IconButton label="Voltar" onClick={() => changeTab(returnTab)}>
+                <ChevronLeft size={20} />
+              </IconButton>
+              <div className="flex items-center gap-4">
+                <UserAvatar name={user.name} size="lg" />
+                <div className="min-w-0">
+                  <p className="text-sm text-white/45">Meu perfil</p>
+                  <h2 className="truncate text-2xl font-semibold tracking-tight">{user.name}</h2>
+                </div>
+              </div>
+              <AccountSection
+                authToken={authToken}
+                user={user}
+                onDeleteAccount={deleteAccount}
+                onReplayOnboarding={() => setReplayOnboarding(true)}
+                onUpdateProfile={updateProfile}
+                onUserChange={setUser}
+              />
+            </section>
           )}
           {activeTab === "notifications" && (
             <NotificationsView
@@ -994,6 +1089,7 @@ type AuthViewProps = {
   authLoading: boolean;
   authMode: AuthMode;
   authNotice: string;
+  fieldErrors: AuthFieldErrors;
   showPassword: boolean;
   onFormChange: (form: AuthForm) => void;
   onModeChange: (mode: AuthMode) => void;
@@ -1007,6 +1103,7 @@ function AuthView({
   authLoading,
   authMode,
   authNotice,
+  fieldErrors,
   showPassword,
   onFormChange,
   onModeChange,
@@ -1054,12 +1151,14 @@ function AuthView({
             />
           )}
 
-          <form className="space-y-4" onSubmit={onSubmit}>
+          <form className="space-y-4" noValidate onSubmit={onSubmit}>
             {isRegister && (
               <AuthInput
                 autoComplete="name"
+                error={fieldErrors.name}
                 icon={<UserRound size={18} />}
                 label={isProfessional ? "Nome completo" : "Nome"}
+                maxLength={limits.name.max}
                 onChange={(name) => onFormChange({ ...authForm, name })}
                 placeholder={isProfessional ? "Como consta no registro CREF" : "Seu nome"}
                 value={authForm.name}
@@ -1067,17 +1166,22 @@ function AuthView({
             )}
             <AuthInput
               autoComplete="email"
+              error={fieldErrors.email}
               icon={<Mail size={18} />}
+              inputMode="email"
               label="E-mail"
-              onChange={(email) => onFormChange({ ...authForm, email })}
+              maxLength={limits.email.max}
+              onChange={(email) => onFormChange({ ...authForm, email: email.trim() })}
               placeholder="voce@email.com"
               type="email"
               value={authForm.email}
             />
             <AuthInput
               autoComplete={isRegister ? "new-password" : "current-password"}
+              error={fieldErrors.password}
               icon={<LockKeyhole size={18} />}
               label="Senha"
+              maxLength={limits.password.max}
               onChange={(password) => onFormChange({ ...authForm, password })}
               placeholder={isRegister ? "8+ com número e símbolo" : "Sua senha"}
               trailing={passwordToggle}
@@ -1087,8 +1191,10 @@ function AuthView({
             {isRegister && (
               <AuthInput
                 autoComplete="new-password"
+                error={fieldErrors.confirmPassword}
                 icon={<LockKeyhole size={18} />}
                 label="Confirmar senha"
+                maxLength={limits.password.max}
                 onChange={(confirmPassword) => onFormChange({ ...authForm, confirmPassword })}
                 placeholder="Repita sua senha"
                 trailing={passwordToggle}
@@ -1105,14 +1211,17 @@ function AuthView({
                     Registro no CREF (Conselho Regional de Educação Física). Ele aparece nas suas avaliações de treino.
                   </p>
                 </div>
-                <div className="grid grid-cols-[1fr_96px] gap-3">
+                <div className="grid grid-cols-[1fr_96px] items-start gap-3">
                   <AuthInput
+                    error={fieldErrors.crefNumber}
                     label="Número do CREF"
-                    onChange={(crefNumber) => onFormChange({ ...authForm, crefNumber })}
+                    maxLength={14}
+                    onChange={(crefNumber) => onFormChange({ ...authForm, crefNumber: crefNumber.toUpperCase() })}
                     placeholder="012345-G"
                     value={authForm.crefNumber}
                   />
                   <AuthSelect
+                    error={fieldErrors.crefState}
                     label="UF"
                     onChange={(crefState) => onFormChange({ ...authForm, crefState })}
                     options={brazilianStates}
@@ -1121,13 +1230,17 @@ function AuthView({
                   />
                 </div>
                 <AuthInput
+                  error={fieldErrors.specialty}
                   label="Especialidade ou área de atuação"
+                  maxLength={limits.specialty.max}
                   onChange={(specialty) => onFormChange({ ...authForm, specialty })}
                   placeholder="Ex.: Musculação e hipertrofia"
                   value={authForm.specialty}
                 />
                 <AuthInput
+                  error={fieldErrors.education}
                   label="Formação acadêmica"
+                  maxLength={limits.education.max}
                   onChange={(education) => onFormChange({ ...authForm, education })}
                   placeholder="Ex.: Bacharelado em Educação Física"
                   value={authForm.education}
@@ -1139,28 +1252,33 @@ function AuthView({
               </fieldset>
             )}
             {isRegister && (
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 items-start gap-3">
                 <AuthInput
+                  error={fieldErrors.heightCm}
                   inputMode="decimal"
-                  label="Altura"
-                  onChange={(heightCm) => onFormChange({ ...authForm, heightCm })}
-                  placeholder="cm"
-                  type="number"
+                  label="Altura (opcional)"
+                  onChange={(heightCm) => onFormChange({ ...authForm, heightCm: decimalInput(heightCm, 3, 1) })}
+                  placeholder={`${limits.heightCm.min} a ${limits.heightCm.max} cm`}
                   value={authForm.heightCm}
                 />
                 <AuthInput
+                  error={fieldErrors.weightKg}
                   inputMode="decimal"
-                  label="Peso"
-                  onChange={(weightKg) => onFormChange({ ...authForm, weightKg })}
-                  placeholder="kg"
-                  type="number"
+                  label="Peso (opcional)"
+                  onChange={(weightKg) => onFormChange({ ...authForm, weightKg: decimalInput(weightKg, 3, 1) })}
+                  placeholder={`${limits.weightKg.min} a ${limits.weightKg.max} kg`}
                   value={authForm.weightKg}
                 />
               </div>
             )}
             {isRegister && (
-              <label className="glass-inset flex cursor-pointer items-start gap-3 rounded-xl p-3 text-xs leading-relaxed text-white/70">
+              <label
+                className={`glass-inset flex cursor-pointer items-start gap-3 rounded-xl p-3 text-xs leading-relaxed text-white/70 ${
+                  fieldErrors.acceptPrivacy ? "ring-1 ring-red-400/60" : ""
+                }`}
+              >
                 <input
+                  aria-invalid={Boolean(fieldErrors.acceptPrivacy)}
                   checked={authForm.acceptPrivacy}
                   className="mt-0.5 size-4 shrink-0 cursor-pointer accent-accent"
                   onChange={(event) => onFormChange({ ...authForm, acceptPrivacy: event.target.checked })}
@@ -1257,12 +1375,14 @@ function AccountTypePicker({ value, onChange }: { value: AccountType; onChange: 
 }
 
 function AuthSelect({
+  error,
   label,
   onChange,
   options,
   placeholder,
   value
 }: {
+  error?: string;
   label: string;
   onChange: (value: string) => void;
   options: readonly string[];
@@ -1272,8 +1392,9 @@ function AuthSelect({
   return (
     <label className="block">
       <span className="mb-1.5 block px-1 text-sm font-medium text-white/85">{label}</span>
-      <span className="glass-field flex h-13 items-center rounded-xl px-3 text-white">
+      <span className={`glass-field flex h-13 items-center rounded-xl px-3 text-white ${error ? "border-red-400/70" : ""}`}>
         <select
+          aria-invalid={Boolean(error)}
           className="w-full bg-transparent text-[15px] outline-none [&>option]:bg-[#161a18]"
           onChange={(event) => onChange(event.target.value)}
           value={value}
@@ -1288,6 +1409,7 @@ function AuthSelect({
           ))}
         </select>
       </span>
+      {error && <span className="mt-1.5 block px-1 text-xs text-red-300">{error}</span>}
     </label>
   );
 }
@@ -1309,9 +1431,11 @@ function AuthModeButton({ active, label, onClick }: { active: boolean; label: st
 
 function AuthInput({
   autoComplete,
+  error,
   icon,
   inputMode,
   label,
+  maxLength,
   onChange,
   placeholder,
   trailing,
@@ -1319,9 +1443,11 @@ function AuthInput({
   value
 }: {
   autoComplete?: string;
+  error?: string;
   icon?: ReactNode;
   inputMode?: "decimal" | "email" | "text";
   label: string;
+  maxLength?: number;
   onChange: (value: string) => void;
   placeholder: string;
   trailing?: ReactNode;
@@ -1331,12 +1457,14 @@ function AuthInput({
   return (
     <label className="block">
       <span className="mb-1.5 block px-1 text-sm font-medium text-white/85">{label}</span>
-      <span className="glass-field flex h-13 items-center gap-3 rounded-xl pl-4 pr-2 text-white">
+      <span className={`glass-field flex h-13 items-center gap-3 rounded-xl pl-4 pr-2 text-white ${error ? "border-red-400/70" : ""}`}>
         {icon && <span className="text-white/55">{icon}</span>}
         <input
+          aria-invalid={Boolean(error)}
           autoComplete={autoComplete}
           className="min-w-0 flex-1 bg-transparent py-3 text-[15px] outline-none placeholder:text-white/35"
           inputMode={inputMode}
+          maxLength={maxLength}
           onChange={(event) => onChange(event.target.value)}
           placeholder={placeholder}
           type={type}
@@ -1344,6 +1472,7 @@ function AuthInput({
         />
         {trailing}
       </span>
+      {error && <span className="mt-1.5 block px-1 text-xs leading-relaxed text-red-300">{error}</span>}
     </label>
   );
 }
@@ -1365,40 +1494,54 @@ function formatPrescription(item: { sets: number; reps: string }) {
   return item.reps.endsWith("min") ? item.reps : `${item.sets} × ${item.reps}`;
 }
 
-function parseOptionalNumber(value: string) {
-  if (!value.trim()) {
-    return undefined;
-  }
-
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : undefined;
+function UserAvatar({ name, size }: { name: string; size: "sm" | "lg" }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`grid shrink-0 place-items-center rounded-full bg-accent font-semibold uppercase text-on-accent ${
+        size === "lg" ? "size-16 text-2xl" : "size-10 text-base"
+      }`}
+    >
+      {name.trim().charAt(0) || "?"}
+    </span>
+  );
 }
 
 function AppHeader({
   user,
   unreadCount,
   notificationsOpen,
+  profileOpen,
   onLogout,
-  onOpenNotifications
+  onOpenNotifications,
+  onOpenProfile
 }: {
   user: AuthUser;
   unreadCount: number;
   notificationsOpen: boolean;
+  profileOpen: boolean;
   onLogout: () => void;
   onOpenNotifications: () => void;
+  onOpenProfile: () => void;
 }) {
   const firstName = user.name.trim().split(/\s+/)[0];
 
   return (
     <header className="px-4 pb-4 pt-[max(1.25rem,env(safe-area-inset-top))]">
       <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <BrandMark size={30} />
-          <div className="min-w-0">
-            <p className="text-xs text-white/45">Olá,</p>
-            <h1 className="truncate text-lg font-semibold leading-tight">{firstName}</h1>
-          </div>
-        </div>
+        <button
+          aria-current={profileOpen ? "page" : undefined}
+          aria-label="Abrir meu perfil"
+          className="-m-1 flex min-w-0 items-center gap-3 rounded-full p-1 pr-3 text-left transition hover:bg-white/[0.05]"
+          onClick={onOpenProfile}
+          type="button"
+        >
+          <UserAvatar name={user.name} size="sm" />
+          <span className="min-w-0">
+            <span className="block text-xs text-white/45">Olá,</span>
+            <span className="block truncate text-lg font-semibold leading-tight">{firstName}</span>
+          </span>
+        </button>
         <div className="flex items-center gap-2">
           <IconButton
             aria-current={notificationsOpen ? "page" : undefined}
@@ -2470,32 +2613,31 @@ function FavoriteRow({
 }
 
 function ProgressView({
-  authToken,
   byId,
+  historyEntries,
+  loadMemory,
   logs,
   metrics,
+  savedDays,
   savedPlan,
   user,
   onAddMetric,
-  onDeleteAccount,
   onDeleteLog,
-  onReplayOnboarding,
-  onUpdateProfile,
-  onUserChange
+  onLoadMemoryChange
 }: {
-  authToken: string;
   byId: Map<number, Exercise>;
+  historyEntries: ApiHistoryEntry[];
+  loadMemory: LoadMemory;
   logs: ApiWorkoutLog[];
   metrics: ApiBodyMetric[];
+  savedDays: WorkoutDay[];
   savedPlan: GeneratedPlan;
   user: AuthUser;
   onAddMetric: (payload: { weightKg: number; bodyFat?: number }) => Promise<string | null>;
-  onDeleteAccount: (password: string) => Promise<string | null>;
   onDeleteLog: (logId: string) => Promise<boolean>;
-  onReplayOnboarding: () => void;
-  onUpdateProfile: (payload: { name: string; heightCm: number | null }) => Promise<string | null>;
-  onUserChange: (user: AuthUser) => void;
+  onLoadMemoryChange: (memory: LoadMemory) => void;
 }) {
+  const [section, setSection] = useState<"progress" | "parameters">("progress");
   const weeklySets = Object.values(savedPlan.coverage).reduce((total, amount) => total + amount, 0);
   const setsPerDay = savedPlan.days.map((day) => ({
     id: day.id,
@@ -2508,49 +2650,69 @@ function ProgressView({
     <section className="space-y-5">
       <div>
         <p className="text-sm text-white/45">Evolução</p>
-        <h2 className="text-2xl font-semibold tracking-tight">Progresso</h2>
+        <h2 className="text-2xl font-semibold tracking-tight">{section === "progress" ? "Progresso" : "Parâmetros"}</h2>
       </div>
 
-      <TrainingSummary logs={logs} />
-      <LoadProgress byId={byId} logs={logs} />
-      <BodySection currentWeight={user.weightKg} heightCm={user.heightCm} metrics={metrics} onAdd={onAddMetric} />
-      <HistoryList byId={byId} logs={logs} onDelete={onDeleteLog} />
+      <div aria-label="Seções da evolução" className="glass-inset grid grid-cols-2 gap-1 rounded-xl p-1" role="tablist">
+        {(
+          [
+            ["progress", "Progresso", BarChart3],
+            ["parameters", "Parâmetros", SlidersHorizontal]
+          ] as const
+        ).map(([id, label, Icon]) => (
+          <button
+            key={id}
+            aria-selected={section === id}
+            className={`flex h-10 items-center justify-center gap-2 rounded-lg text-sm font-semibold transition ${
+              section === id ? "bg-white/90 text-[#06100b]" : "text-white/65 hover:text-white"
+            }`}
+            onClick={() => setSection(id)}
+            role="tab"
+            type="button"
+          >
+            <Icon size={16} />
+            {label}
+          </button>
+        ))}
+      </div>
 
-      <section className="border-t border-white/[0.07] pt-5">
-        <div className="flex items-baseline justify-between">
-          <h3 className="text-sm font-medium text-white/80">Seu plano</h3>
-          <span className="text-xs tabular-nums text-white/45">{weeklySets} séries por semana</span>
-        </div>
-        {savedPlan.days.length ? (
-          <>
-            <p className="mt-3 text-xs text-white/45">Séries por dia</p>
-            <div className="mt-2 flex items-end gap-2">
-              {setsPerDay.map((day) => (
-                <div key={day.id} className="flex flex-1 flex-col items-center gap-1">
-                  <div className="flex h-24 w-2.5 items-end rounded-full bg-white/[0.06]">
-                    <div className="bar-fill w-full rounded-full" style={{ height: `${(day.sets / maxDaySets) * 100}%` }} />
-                  </div>
-                  <span className="mt-1 text-xs font-medium tabular-nums">{day.sets}</span>
-                  <span className="text-[11px] text-white/45">{day.label}</span>
-                </div>
-              ))}
+      {section === "parameters" ? (
+        <ParametersPanel byId={byId} days={savedDays} logs={logs} memory={loadMemory} onChange={onLoadMemoryChange} />
+      ) : (
+        <>
+          <TrainingSummary entries={historyEntries} />
+          <LoadProgress byId={byId} logs={logs} />
+          <BodySection currentWeight={user.weightKg} heightCm={user.heightCm} metrics={metrics} onAdd={onAddMetric} />
+          <HistoryList byId={byId} logs={logs} onDelete={onDeleteLog} />
+
+          <section className="border-t border-white/[0.07] pt-5">
+            <div className="flex items-baseline justify-between">
+              <h3 className="text-sm font-medium text-white/80">Seu plano</h3>
+              <span className="text-xs tabular-nums text-white/45">{weeklySets} séries por semana</span>
             </div>
-            <p className="mb-3 mt-5 text-xs text-white/45">Mapa muscular</p>
-            <GroupBars groupSummary={savedPlan.coverage} />
-          </>
-        ) : (
-          <p className="mt-2 text-sm text-white/55">Monte um treino para ver a distribuição da semana.</p>
-        )}
-      </section>
-
-      <AccountSection
-        authToken={authToken}
-        user={user}
-        onDeleteAccount={onDeleteAccount}
-        onReplayOnboarding={onReplayOnboarding}
-        onUpdateProfile={onUpdateProfile}
-        onUserChange={onUserChange}
-      />
+            {savedPlan.days.length ? (
+              <>
+                <p className="mt-3 text-xs text-white/45">Séries por dia</p>
+                <div className="mt-2 flex items-end gap-2">
+                  {setsPerDay.map((day) => (
+                    <div key={day.id} className="flex flex-1 flex-col items-center gap-1">
+                      <div className="flex h-24 w-2.5 items-end rounded-full bg-white/[0.06]">
+                        <div className="bar-fill w-full rounded-full" style={{ height: `${(day.sets / maxDaySets) * 100}%` }} />
+                      </div>
+                      <span className="mt-1 text-xs font-medium tabular-nums">{day.sets}</span>
+                      <span className="text-[11px] text-white/45">{day.label}</span>
+                    </div>
+                  ))}
+                </div>
+                <p className="mb-3 mt-5 text-xs text-white/45">Mapa muscular</p>
+                <GroupBars groupSummary={savedPlan.coverage} />
+              </>
+            ) : (
+              <p className="mt-2 text-sm text-white/55">Monte um treino para ver a distribuição da semana.</p>
+            )}
+          </section>
+        </>
+      )}
     </section>
   );
 }
@@ -2572,20 +2734,15 @@ function ProfileEditor({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    const heightCm = height.trim() ? Number(height.replace(",", ".")) : null;
+    const invalid = nameError(name) ?? checkOptionalRange(height, "A altura", limits.heightCm, "cm");
 
-    if (name.trim().length < 2) {
-      setError("Informe seu nome.");
-      return;
-    }
-
-    if (heightCm !== null && (!Number.isFinite(heightCm) || heightCm < 100 || heightCm > 250)) {
-      setError("Informe a altura em centímetros, entre 100 e 250.");
+    if (invalid) {
+      setError(invalid);
       return;
     }
 
     setSaving(true);
-    const message = await onSave({ name: name.trim(), heightCm });
+    const message = await onSave({ name: name.trim().replace(/\s+/g, " "), heightCm: parseDecimal(height) });
     setSaving(false);
 
     if (message) {
@@ -2602,17 +2759,19 @@ function ProfileEditor({
         <span className="mb-1 block text-xs text-white/55">Nome</span>
         <input
           className="glass-field h-10 w-full rounded-lg px-3 text-[15px] text-white outline-none"
-          maxLength={120}
+          maxLength={limits.name.max}
           onChange={(event) => setName(event.target.value)}
           value={name}
         />
       </label>
       <label className="block">
-        <span className="mb-1 block text-xs text-white/55">Altura (cm)</span>
+        <span className="mb-1 block text-xs text-white/55">
+          Altura (cm, de {limits.heightCm.min} a {limits.heightCm.max})
+        </span>
         <input
           className="glass-field h-10 w-full rounded-lg px-3 text-[15px] tabular-nums text-white outline-none placeholder:text-white/30"
-          inputMode="numeric"
-          onChange={(event) => setHeight(event.target.value.replace(/[^\d.,]/g, "").slice(0, 5))}
+          inputMode="decimal"
+          onChange={(event) => setHeight(decimalInput(event.target.value, 3, 1))}
           placeholder="Ex.: 175"
           value={height}
         />
@@ -2787,6 +2946,7 @@ function AccountSection({
           <input
             autoComplete="current-password"
             className="h-11 w-full rounded-xl border border-red-400/25 bg-white/[0.06] px-3 text-sm text-white outline-none placeholder:text-white/35 focus:border-red-300/60"
+            maxLength={limits.password.max}
             onChange={(event) => setPassword(event.target.value)}
             placeholder="Confirme com sua senha"
             type="password"

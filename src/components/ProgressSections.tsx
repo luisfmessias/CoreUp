@@ -1,34 +1,103 @@
 "use client";
 
-import { ChevronDown, Loader2, Trash2 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Loader2, Trash2, X } from "lucide-react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import {
+  dayKey,
   exercisesWithLoad,
+  formatDuration,
   formatKg,
   formatLongDate,
   formatShortDate,
-  lastDays,
+  formatTime,
+  isTimedPrescription,
+  lastSetsFor,
+  loadScopeFor,
   loadSeriesFor,
   logTitle,
   logVolume,
   monthCount,
+  monthGrid,
   weekStreak,
   type ApiBodyMetric,
+  type ApiHistoryEntry,
   type ApiWorkoutLog
 } from "@/lib/history";
-import type { Exercise } from "@/types/fitness";
+import { checkOptionalRange, decimalInput, limits, parseDecimal } from "@/lib/limits";
+import type { LoadMemory } from "@/lib/workout-generator";
+import type { Exercise, WorkoutDay } from "@/types/fitness";
 import { ConfirmPanel } from "@/components/ui/ConfirmPanel";
 import { LineChart } from "@/components/ui/LineChart";
 
-export function TrainingSummary({ logs }: { logs: ApiWorkoutLog[] }) {
-  const days = lastDays(logs);
-  const trainedDays = days.filter((day) => day.trained).length;
-  const streak = weekStreak(logs);
+const weekdayInitials = ["S", "T", "Q", "Q", "S", "S", "D"];
+const monthOf = (date: Date) => date.getFullYear() * 12 + date.getMonth();
+
+export function TrainingSummary({ entries }: { entries: ApiHistoryEntry[] }) {
+  const today = new Date();
+  const currentMonth = monthOf(today);
+  const firstMonth = Math.min(currentMonth, entries.length ? monthOf(new Date(entries[entries.length - 1].performedAt)) : currentMonth);
+  const [viewMonth, setViewMonth] = useState(currentMonth);
+  const [open, setOpen] = useState<{ key: string; left: number; top: number; arrow: number } | null>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
+  const popoverId = useId();
+
+  const byDay = new Map<string, ApiHistoryEntry[]>();
+  [...entries].reverse().forEach((entry) => {
+    const key = dayKey(new Date(entry.performedAt));
+    byDay.set(key, [...(byDay.get(key) ?? []), entry]);
+  });
+
+  const year = Math.floor(viewMonth / 12);
+  const month = viewMonth % 12;
+  const cells = monthGrid(year, month);
+  const trainedDays = cells.filter((date) => date && byDay.has(dayKey(date))).length;
+  const monthLabel = new Date(year, month, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  const streak = weekStreak(entries);
   const stats = [
-    { label: "Treinos no mês", value: monthCount(logs) },
+    { label: "Treinos no mês", value: monthCount(entries) },
     { label: streak === 1 ? "Semana seguida" : "Semanas seguidas", value: streak },
-    { label: "Treinos no total", value: logs.length }
+    { label: "Treinos no total", value: entries.length }
   ];
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Element;
+      if (!popoverRef.current?.contains(target) && !target.closest("[data-day-key]")) setOpen(null);
+    };
+    const onKeyDown = (event: KeyboardEvent) => event.key === "Escape" && setOpen(null);
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  function toggleDay(key: string, button: HTMLButtonElement) {
+    if (open?.key === key) {
+      setOpen(null);
+      return;
+    }
+
+    const grid = gridRef.current!;
+    const width = Math.min(264, grid.clientWidth);
+    const center = button.offsetLeft + button.offsetWidth / 2;
+    const left = Math.min(Math.max(center - width / 2, 0), grid.clientWidth - width);
+    setOpen({ key, left, top: button.offsetTop, arrow: center - left });
+  }
+
+  function changeMonth(step: number) {
+    setOpen(null);
+    setViewMonth((value) => Math.min(currentMonth, Math.max(firstMonth, value + step)));
+  }
+
+  const openEntries = open ? byDay.get(open.key) ?? [] : [];
 
   return (
     <section className="glass-strong rounded-2xl p-5">
@@ -42,24 +111,137 @@ export function TrainingSummary({ logs }: { logs: ApiWorkoutLog[] }) {
         ))}
       </div>
 
-      <div className="mt-5 flex items-baseline justify-between">
-        <p className="text-xs text-white/50">Últimos 28 dias</p>
-        <p className="text-xs tabular-nums text-white/50">
-          {trainedDays} {trainedDays === 1 ? "dia" : "dias"} com treino
-        </p>
+      <div className="mt-5 flex items-center justify-between gap-2">
+        <button
+          aria-label="Mês anterior"
+          className="grid size-9 place-items-center rounded-full text-white/70 transition hover:bg-white/[0.06] hover:text-white disabled:opacity-25"
+          disabled={viewMonth <= firstMonth}
+          onClick={() => changeMonth(-1)}
+          type="button"
+        >
+          <ChevronLeft size={18} />
+        </button>
+        <div className="text-center">
+          <p aria-live="polite" className="text-sm font-medium first-letter:uppercase">
+            {monthLabel}
+          </p>
+          <p className="text-xs tabular-nums text-white/50">
+            {trainedDays} {trainedDays === 1 ? "dia" : "dias"} com treino
+          </p>
+        </div>
+        <button
+          aria-label="Próximo mês"
+          className="grid size-9 place-items-center rounded-full text-white/70 transition hover:bg-white/[0.06] hover:text-white disabled:opacity-25"
+          disabled={viewMonth >= currentMonth}
+          onClick={() => changeMonth(1)}
+          type="button"
+        >
+          <ChevronRight size={18} />
+        </button>
       </div>
-      <div className="mt-2 grid grid-cols-7 gap-1.5" role="list" aria-label="Dias com treino nos últimos 28 dias">
-        {days.map((day) => (
-          <span
-            key={day.date.toISOString()}
-            aria-label={`${formatLongDate(day.date)}: ${day.trained ? "treinou" : "sem treino"}`}
-            className={`h-6 rounded-[4px] ${day.trained ? "bg-accent" : "bg-white/[0.06]"}`}
-            role="listitem"
-            title={`${formatShortDate(day.date)}${day.trained ? " · treinou" : ""}`}
-          />
+
+      <div aria-hidden="true" className="mt-3 grid grid-cols-7 gap-1.5 text-center text-[11px] text-white/40">
+        {weekdayInitials.map((initial, index) => (
+          <span key={index}>{initial}</span>
         ))}
       </div>
-      {!logs.length && (
+      <div ref={gridRef} className="relative mt-1.5 grid grid-cols-7 gap-1.5">
+        {cells.map((date, index) => {
+          if (!date) {
+            return <span key={`vazio-${index}`} className="h-9" />;
+          }
+
+          const key = dayKey(date);
+          const dayEntries = byDay.get(key);
+          const isToday = key === dayKey(today);
+          const ring = isToday ? "ring-1 ring-white/50" : "";
+
+          return dayEntries ? (
+            <button
+              key={key}
+              aria-controls={open?.key === key ? popoverId : undefined}
+              aria-expanded={open?.key === key}
+              aria-label={`${date.toLocaleDateString("pt-BR", { day: "numeric", month: "long" })}: ${dayEntries.length} ${
+                dayEntries.length === 1 ? "treino" : "treinos"
+              }`}
+              className={`h-9 rounded-md bg-accent text-xs font-semibold tabular-nums text-on-accent transition active:scale-95 ${ring} ${
+                open?.key === key ? "outline outline-2 outline-offset-2 outline-white" : ""
+              }`}
+              data-day-key={key}
+              onClick={(event) => toggleDay(key, event.currentTarget)}
+              type="button"
+            >
+              {date.getDate()}
+            </button>
+          ) : (
+            <span
+              key={key}
+              className={`grid h-9 place-items-center rounded-md bg-white/[0.05] text-xs tabular-nums ${
+                date > today ? "text-white/20" : "text-white/40"
+              } ${ring}`}
+            >
+              {date.getDate()}
+            </span>
+          );
+        })}
+
+        {open && openEntries.length > 0 && (
+          <div
+            ref={popoverRef}
+            aria-label={`Treinos de ${new Date(openEntries[0].performedAt).toLocaleDateString("pt-BR")}`}
+            className="animate-fade-up absolute z-20 w-[264px] max-w-full -translate-y-full rounded-xl border border-white/10 bg-[#1b211e] p-3.5 shadow-[0_16px_40px_rgba(0,0,0,0.55)]"
+            id={popoverId}
+            role="dialog"
+            style={{ left: open.left, top: open.top - 10 }}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <p className="text-xs font-medium text-white/60 first-letter:uppercase">
+                {new Date(openEntries[0].performedAt).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}
+              </p>
+              <button
+                aria-label="Fechar"
+                className="-m-1.5 grid size-7 shrink-0 place-items-center rounded-full text-white/50 transition hover:bg-white/10 hover:text-white"
+                onClick={() => setOpen(null)}
+                type="button"
+              >
+                <X size={14} />
+              </button>
+            </div>
+            <ul className="mt-1 divide-y divide-white/[0.08]">
+              {openEntries.map((entry) => {
+                const end = new Date(entry.performedAt);
+                const start = entry.durationMin ? new Date(end.getTime() - entry.durationMin * 60000) : null;
+
+                return (
+                  <li key={entry.id} className="py-2 first:pt-1 last:pb-0">
+                    <p className="text-sm font-semibold leading-snug">{logTitle(entry)}</p>
+                    <dl className="mt-1.5 grid grid-cols-3 gap-2 text-xs">
+                      <div>
+                        <dt className="text-white/45">Início</dt>
+                        <dd className="font-medium tabular-nums">{start ? formatTime(start) : "--"}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-white/45">Fim</dt>
+                        <dd className="font-medium tabular-nums">{formatTime(end)}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-white/45">Duração</dt>
+                        <dd className="font-medium tabular-nums">{entry.durationMin ? formatDuration(entry.durationMin) : "--"}</dd>
+                      </div>
+                    </dl>
+                  </li>
+                );
+              })}
+            </ul>
+            <span
+              aria-hidden="true"
+              className="absolute -bottom-[6px] size-3 -translate-x-1/2 rotate-45 border-b border-r border-white/10 bg-[#1b211e]"
+              style={{ left: open.arrow }}
+            />
+          </div>
+        )}
+      </div>
+      {!entries.length && (
         <p className="mt-4 text-sm text-white/55">
           Comece um treino na aba Treino ou no Início e marque as séries feitas. Ele aparece aqui.
         </p>
@@ -141,21 +323,17 @@ export function BodySection({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    const weightKg = Number(weight.replace(",", "."));
-    const fat = bodyFat.trim() ? Number(bodyFat.replace(",", ".")) : undefined;
+    const invalid =
+      (weight.trim() ? checkOptionalRange(weight, "O peso", limits.weightKg, "kg") : "Informe o peso.") ??
+      checkOptionalRange(bodyFat, "O percentual de gordura", limits.bodyFat, "%");
 
-    if (!Number.isFinite(weightKg) || weightKg < 20 || weightKg > 400) {
-      setError("Informe um peso entre 20 e 400 kg.");
-      return;
-    }
-
-    if (fat !== undefined && (!Number.isFinite(fat) || fat < 2 || fat > 70)) {
-      setError("O percentual de gordura deve ficar entre 2 e 70.");
+    if (invalid) {
+      setError(invalid);
       return;
     }
 
     setSaving(true);
-    const message = await onAdd({ weightKg, bodyFat: fat });
+    const message = await onAdd({ weightKg: parseDecimal(weight)!, bodyFat: parseDecimal(bodyFat) ?? undefined });
     setSaving(false);
 
     if (message) {
@@ -189,7 +367,7 @@ export function BodySection({
           <p className="text-sm font-medium">Registrar medida de hoje</p>
           <div className="grid grid-cols-2 gap-3">
             <NumberInput label="Peso (kg)" value={weight} onChange={setWeight} placeholder="Ex.: 72,5" />
-            <NumberInput label="Gordura (%)" value={bodyFat} onChange={setBodyFat} placeholder="Opcional" />
+            <NumberInput integerDigits={2} label="Gordura (%)" value={bodyFat} onChange={setBodyFat} placeholder="Opcional" />
           </div>
           {error && (
             <p className="text-sm text-red-300" role="alert">
@@ -340,11 +518,13 @@ function NumberInput({
   label,
   value,
   placeholder,
+  integerDigits = 3,
   onChange
 }: {
   label: string;
   value: string;
   placeholder: string;
+  integerDigits?: number;
   onChange: (value: string) => void;
 }) {
   return (
@@ -353,10 +533,143 @@ function NumberInput({
       <input
         className="glass-field h-10 w-full rounded-lg px-3 text-[15px] tabular-nums text-white outline-none placeholder:text-white/30"
         inputMode="decimal"
-        onChange={(event) => onChange(event.target.value.replace(/[^\d.,]/g, "").slice(0, 6))}
+        onChange={(event) => onChange(decimalInput(event.target.value, integerDigits, 1))}
         placeholder={placeholder}
         value={value}
       />
     </label>
+  );
+}
+
+const loadMemoryOptions: Array<{ id: LoadMemory; title: string; description: string }> = [
+  {
+    id: "workout",
+    title: "Só do mesmo treino",
+    description: "Usa o que você fez da última vez neste mesmo dia de treino. Bom quando a força cai ao longo da semana."
+  },
+  {
+    id: "exercise",
+    title: "De qualquer treino",
+    description: "Usa a última vez que você fez o exercício, em qualquer dia da semana."
+  }
+];
+
+export function ParametersPanel({
+  memory,
+  days,
+  logs,
+  byId,
+  onChange
+}: {
+  memory: LoadMemory;
+  days: WorkoutDay[];
+  logs: ApiWorkoutLog[];
+  byId: Map<number, Exercise>;
+  onChange: (memory: LoadMemory) => void;
+}) {
+  const [dayId, setDayId] = useState(days[0]?.id ?? "");
+  const [changed, setChanged] = useState(false);
+  const day = days.find((item) => item.id === dayId) ?? days[0];
+  const planWorkoutIds = new Set(days.map((item) => item.id));
+  const scope = day ? loadScopeFor(memory, day, planWorkoutIds) : null;
+
+  return (
+    <section className="space-y-5">
+      <div>
+        <h3 className="text-base font-semibold">Carga sugerida no treino</h3>
+        <p className="mt-1 text-sm leading-relaxed text-white/55">
+          Ao começar um treino, carga e repetições já vêm preenchidas. Escolha de onde vêm esses valores.
+        </p>
+      </div>
+
+      <div aria-label="Carga sugerida no treino" className="space-y-2" role="radiogroup">
+        {loadMemoryOptions.map((option) => {
+          const active = memory === option.id;
+
+          return (
+            <button
+              key={option.id}
+              aria-checked={active}
+              className={`flex w-full items-start gap-3 rounded-xl border p-4 text-left transition ${
+                active ? "chip-active" : "border-white/[0.08] hover:border-white/20"
+              }`}
+              onClick={() => {
+                onChange(option.id);
+                setChanged(true);
+              }}
+              role="radio"
+              type="button"
+            >
+              <span
+                aria-hidden="true"
+                className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border ${active ? "border-accent bg-accent text-on-accent" : "border-white/30"}`}
+              >
+                {active && <Check size={12} strokeWidth={3} />}
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[15px] font-medium">
+                  {option.title}
+                  {option.id === "workout" && <span className="ml-2 text-xs font-normal text-white/45">padrão</span>}
+                </span>
+                <span className="mt-0.5 block text-sm leading-relaxed text-white/55">{option.description}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <p aria-live="polite" className="min-h-4 text-xs text-accent">
+        {changed ? "Salvo. Já vale para o treino em andamento e para os próximos." : ""}
+      </p>
+
+      <div className="border-t border-white/[0.07] pt-5">
+        <h3 className="text-sm font-medium text-white/80">Como fica no seu treino</h3>
+        {day ? (
+          <>
+            <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1">
+              {days.map((item) => (
+                <button
+                  key={item.id}
+                  aria-pressed={item.id === day.id}
+                  className={`shrink-0 rounded-xl border px-3.5 py-2 text-sm font-medium transition ${
+                    item.id === day.id ? "chip-active" : "border-white/[0.08] text-white/60 hover:border-white/20 hover:text-white"
+                  }`}
+                  onClick={() => setDayId(item.id)}
+                  type="button"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <p className="mt-3 truncate text-sm font-medium">{day.focus}</p>
+            <ul className="mt-2 divide-y divide-white/[0.07]">
+              {day.exercises
+                .filter((item) => !isTimedPrescription(item.reps))
+                .map((item) => {
+                  const last = lastSetsFor(logs, item.exerciseId, scope);
+                  const first = last?.sets[0];
+
+                  return (
+                    <li key={item.exerciseId} className="flex items-baseline justify-between gap-3 py-2.5">
+                      <span className="min-w-0 truncate text-sm text-white/80">{byId.get(item.exerciseId)?.nome}</span>
+                      {first ? (
+                        <span className="shrink-0 text-right">
+                          <span className="block text-sm font-medium tabular-nums">
+                            {first.loadKg ? formatKg(first.loadKg) : "-"} × {first.reps ?? "-"}
+                          </span>
+                          <span className="block text-[11px] text-white/40">de {formatLongDate(last.performedAt)}</span>
+                        </span>
+                      ) : (
+                        <span className="shrink-0 text-xs text-white/40">Sem registro ainda</span>
+                      )}
+                    </li>
+                  );
+                })}
+            </ul>
+          </>
+        ) : (
+          <p className="mt-2 text-sm text-white/55">Monte um treino para ver as cargas sugeridas.</p>
+        )}
+      </div>
+    </section>
   );
 }

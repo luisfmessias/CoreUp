@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, Loader2, Plus, Repeat, Trash2 } from "lucide-react"
 import { useState, type ReactNode } from "react";
 import type { Exercise, WorkoutDay } from "@/types/fitness";
 import { ExercisePicker } from "@/components/ExerciseSheets";
+import { limits } from "@/lib/limits";
 
 export type EditedExercise = {
   exerciseId: number;
@@ -37,10 +38,19 @@ export function toEditedExercises(items: WorkoutDay["exercises"]): EditedExercis
 export function findInvalidExercise(items: EditedExercise[], byId: Map<number, Exercise>) {
   const invalid = items.find((item) => {
     const sets = Number(item.sets);
-    return !Number.isInteger(sets) || sets < 1 || sets > 10 || !item.reps.trim() || item.reps.length > 40;
+    return (
+      !Number.isInteger(sets) ||
+      sets < limits.sets.min ||
+      sets > limits.sets.max ||
+      !item.reps.trim() ||
+      item.reps.length > 40 ||
+      Number(item.rest || 0) > limits.restSeconds.max
+    );
   });
 
-  return invalid ? `Confira ${byId.get(invalid.exerciseId)?.nome}: séries de 1 a 10 e repetições preenchidas.` : null;
+  return invalid
+    ? `Confira ${byId.get(invalid.exerciseId)?.nome}: séries de ${limits.sets.min} a ${limits.sets.max}, repetições preenchidas e pausa de até ${limits.restSeconds.max} s.`
+    : null;
 }
 
 export function toEditorPayload(items: EditedExercise[]): EditorPayload {

@@ -19,7 +19,13 @@ export function badRequest(error: unknown) {
     );
   }
 
-  return json({ error: "Requisição inválida." }, 400);
+  if (error instanceof SyntaxError) {
+    return json({ error: "Requisição inválida." }, 400);
+  }
+
+  // Falha do servidor (banco, configuração etc.): registra no log e não culpa os dados enviados.
+  console.error(error);
+  return json({ error: "Não foi possível concluir agora. Tente novamente em instantes." }, 500);
 }
 
 export function unauthorized() {

@@ -1,18 +1,33 @@
 import { z } from "zod";
 import { brazilianStates, normalizeCref } from "@/lib/professional";
-
-const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\w\s]).{8,}$/;
+import { emailPattern, limits, namePattern, passwordRuleMessage, rangeMessage, strongPasswordPattern } from "@/lib/limits";
 
 const emailSchema = z
   .string()
   .trim()
-  .regex(emailRegex, "Informe um e-mail válido.")
+  .max(limits.email.max, "Informe um e-mail válido.")
+  .regex(emailPattern, "Informe um e-mail válido.")
   .transform((email) => email.toLowerCase());
 
 const passwordSchema = z
   .string()
-  .regex(passwordRegex, "A senha precisa ter 8 caracteres, letra maiúscula, letra minúscula, número e símbolo.");
+  .max(limits.password.max, `A senha pode ter no máximo ${limits.password.max} caracteres.`)
+  .regex(strongPasswordPattern, passwordRuleMessage);
+
+const nameSchema = z
+  .string()
+  .trim()
+  .transform((value) => value.replace(/\s+/g, " "))
+  .pipe(
+    z
+      .string()
+      .min(limits.name.min, "Informe seu nome.")
+      .max(limits.name.max, `O nome pode ter no máximo ${limits.name.max} caracteres.`)
+      .regex(namePattern, "Use apenas letras no nome.")
+  );
+
+const ranged = (label: string, range: { min: number; max: number }, unit = "") =>
+  z.number().min(range.min, rangeMessage(label, range, unit)).max(range.max, rangeMessage(label, range, unit));
 
 // O cadastro nunca cria ADMIN: essa conta só nasce pelo script admin:create.
 const accountTypeSchema = z.enum(["USER", "PROFESSIONAL"]);
@@ -32,17 +47,25 @@ export const professionalProfileSchema = z.object({
       return normalized;
     }),
   crefState: z.enum(brazilianStates, { error: "Selecione a UF do registro CREF." }),
-  specialty: z.string().trim().min(3, "Informe sua especialidade ou área de atuação.").max(80),
-  education: z.string().trim().min(3, "Informe sua formação acadêmica.").max(120)
+  specialty: z
+    .string()
+    .trim()
+    .min(limits.specialty.min, "Informe sua especialidade ou área de atuação.")
+    .max(limits.specialty.max, `A especialidade pode ter no máximo ${limits.specialty.max} caracteres.`),
+  education: z
+    .string()
+    .trim()
+    .min(limits.education.min, "Informe sua formação acadêmica.")
+    .max(limits.education.max, `A formação pode ter no máximo ${limits.education.max} caracteres.`)
 });
 
 export const registerSchema = z
   .object({
-    name: z.string().trim().min(2),
+    name: nameSchema,
     email: emailSchema,
     password: passwordSchema,
-    heightCm: z.number().positive().optional(),
-    weightKg: z.number().positive().optional(),
+    heightCm: ranged("A altura", limits.heightCm, "cm").optional(),
+    weightKg: ranged("O peso", limits.weightKg, "kg").optional(),
     acceptPrivacy: z.literal(true, { error: "Aceite a Política de Privacidade para criar a conta." }),
     accountType: accountTypeSchema.default("USER"),
     professional: professionalProfileSchema.optional()
@@ -61,12 +84,7 @@ export const registerSchema = z
     }
   });
 
-const fullNameSchema = z
-  .string()
-  .trim()
-  .min(2)
-  .max(120)
-  .refine((value) => value.split(/\s+/).length >= 2, "Informe seu nome completo.");
+const fullNameSchema = nameSchema.refine((value) => value.split(" ").length >= 2, "Informe seu nome completo.");
 
 export const professionalRequestSchema = professionalProfileSchema.extend({ fullName: fullNameSchema });
 
@@ -83,12 +101,12 @@ export const markNotificationsSchema = z.object({
 });
 
 export const deleteAccountSchema = z.object({
-  password: z.string().min(1, "Informe sua senha.")
+  password: z.string().min(1, "Informe sua senha.").max(limits.password.max)
 });
 
 export const loginSchema = z.object({
   email: emailSchema,
-  password: z.string().min(1, "Informe sua senha.")
+  password: z.string().min(1, "Informe sua senha.").max(limits.password.max, "E-mail ou senha inválidos.")
 });
 
 const reviewItemsSchema = z.array(z.string().trim().min(2).max(300)).max(10);
@@ -104,15 +122,20 @@ export const workoutReviewSchema = z.object({
 export const workoutExerciseSchema = z.object({
   exerciseId: z.number().int().positive(),
   order: z.number().int().nonnegative().optional(),
-  sets: z.number().int().positive().optional(),
+  sets: z.number().int().min(limits.sets.min).max(limits.sets.max, rangeMessage("As séries", limits.sets)).optional(),
   reps: z.string().max(40).optional(),
-  restSeconds: z.number().int().positive().optional(),
-  loadKg: z.number().nonnegative().optional(),
+  restSeconds: z
+    .number()
+    .int()
+    .positive()
+    .max(limits.restSeconds.max, rangeMessage("A pausa", limits.restSeconds, "segundos"))
+    .optional(),
+  loadKg: z.number().nonnegative().max(limits.loadKg.max, rangeMessage("A carga", limits.loadKg, "kg")).optional(),
   notes: z.string().max(500).optional()
 });
 
 export const workoutSchema = z.object({
-  title: z.string().min(2),
+  title: z.string().trim().min(limits.workoutTitle.min).max(limits.workoutTitle.max),
   weekday: z
     .enum(["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"])
     .optional(),
@@ -126,9 +149,9 @@ export const workoutUpdateSchema = workoutSchema.partial().extend({
 
 export const logSetSchema = z.object({
   exerciseId: z.number().int().positive(),
-  setNumber: z.number().int().positive(),
-  reps: z.number().int().nonnegative().optional(),
-  loadKg: z.number().nonnegative().optional(),
+  setNumber: z.number().int().positive().max(50),
+  reps: z.number().int().nonnegative().max(limits.reps.max, rangeMessage("As repetições", limits.reps)).optional(),
+  loadKg: z.number().nonnegative().max(limits.loadKg.max, rangeMessage("A carga", limits.loadKg, "kg")).optional(),
   done: z.boolean().optional()
 });
 
@@ -136,22 +159,22 @@ export const workoutLogSchema = z.object({
   workoutId: z.string().optional(),
   title: z.string().trim().max(120).optional(),
   performedAt: z.string().datetime().optional(),
-  durationMin: z.number().int().positive().optional(),
+  durationMin: z.number().int().positive().max(limits.durationMin.max).optional(),
   notes: z.string().max(1000).optional(),
   sets: z.array(logSetSchema).max(300).default([])
 });
 
 export const profileUpdateSchema = z
   .object({
-    name: z.string().trim().min(2, "Informe seu nome.").max(120).optional(),
-    heightCm: z.number().min(100, "Informe a altura em centímetros.").max(250).nullable().optional()
+    name: nameSchema.optional(),
+    heightCm: ranged("A altura", limits.heightCm, "cm").nullable().optional()
   })
   .refine((value) => value.name !== undefined || value.heightCm !== undefined, "Nada para atualizar.");
 
 export const bodyMetricSchema = z.object({
-  weightKg: z.number().positive().optional(),
-  heightCm: z.number().positive().optional(),
-  bodyFat: z.number().min(0).max(100).optional(),
+  weightKg: ranged("O peso", limits.weightKg, "kg").optional(),
+  heightCm: ranged("A altura", limits.heightCm, "cm").optional(),
+  bodyFat: ranged("O percentual de gordura", limits.bodyFat, "%").optional(),
   measuredAt: z.string().datetime().optional(),
   notes: z.string().max(1000).optional()
 });
@@ -177,7 +200,8 @@ export const preferencesSchema = z.object({
   daysPerWeek: z.number().int().min(1).max(7),
   minutesPerSession: z.number().int().min(15).max(180),
   availableEquipment: z.array(z.string().max(40)).max(20),
-  favoriteExerciseIds: z.array(z.number().int().positive()).max(200)
+  favoriteExerciseIds: z.array(z.number().int().positive()).max(200),
+  loadMemory: z.enum(["workout", "exercise"]).optional()
 });
 
 export const planSchema = z.object({

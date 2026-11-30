@@ -3,6 +3,7 @@
 import { Loader2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { apiFetch, formatDateTime, type AuthUser, type ProfessionalInfo } from "@/lib/api-client";
+import { crefError, limits, nameError, textLengthError } from "@/lib/limits";
 import { brazilianStates, requestStatusLabels, requestStatusMessages } from "@/lib/professional";
 import { Badge } from "@/components/ui/Badge";
 
@@ -78,8 +79,15 @@ export function ProfessionalRequestForm({
     event.preventDefault();
     setError("");
 
-    if (!form.crefState) {
-      setError("Selecione a UF do registro CREF.");
+    const invalid =
+      nameError(form.fullName, { fullName: true }) ??
+      crefError(form.crefNumber) ??
+      (form.crefState ? null : "Selecione a UF do registro CREF.") ??
+      textLengthError(form.specialty, "sua especialidade", limits.specialty) ??
+      textLengthError(form.education, "sua formação acadêmica", limits.education);
+
+    if (invalid) {
+      setError(invalid);
       return;
     }
 
@@ -103,12 +111,13 @@ export function ProfessionalRequestForm({
     }
   }
 
-  const field = (key: keyof typeof form, label: string, placeholder: string) => (
+  const field = (key: keyof typeof form, label: string, placeholder: string, maxLength: number) => (
     <label className="block">
       <span className="mb-1.5 block text-sm font-medium text-white/85">{label}</span>
       <input
         className="glass-field h-11 w-full rounded-xl px-3 text-[15px] text-white outline-none placeholder:text-white/35"
-        onChange={(event) => setForm({ ...form, [key]: event.target.value })}
+        maxLength={maxLength}
+        onChange={(event) => setForm({ ...form, [key]: key === "crefNumber" ? event.target.value.toUpperCase() : event.target.value })}
         placeholder={placeholder}
         value={form[key]}
       />
@@ -123,9 +132,9 @@ export function ProfessionalRequestForm({
           O administrador confere o registro no CREF antes de liberar as funções profissionais.
         </p>
       </div>
-      {field("fullName", "Nome completo", "Como consta no registro CREF")}
+      {field("fullName", "Nome completo", "Como consta no registro CREF", limits.name.max)}
       <div className="grid grid-cols-[1fr_96px] gap-3">
-        {field("crefNumber", "Número do CREF", "012345-G")}
+        {field("crefNumber", "Número do CREF", "012345-G", 14)}
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium text-white/85">UF</span>
           <select
@@ -144,8 +153,8 @@ export function ProfessionalRequestForm({
           </select>
         </label>
       </div>
-      {field("specialty", "Especialidade ou área de atuação", "Ex.: Musculação e hipertrofia")}
-      {field("education", "Formação acadêmica", "Ex.: Bacharelado em Educação Física")}
+      {field("specialty", "Especialidade ou área de atuação", "Ex.: Musculação e hipertrofia", limits.specialty.max)}
+      {field("education", "Formação acadêmica", "Ex.: Bacharelado em Educação Física", limits.education.max)}
 
       {error && (
         <p className="rounded-xl border border-red-400/25 bg-red-500/10 px-3 py-2.5 text-sm text-red-100" role="alert">

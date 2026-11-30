@@ -26,7 +26,11 @@ export type GeneratorPreferences = {
   minutesPerSession: number;
   availableEquipment: string[];
   favoriteExerciseIds: number[];
+  loadMemory?: LoadMemory;
 };
+
+// "workout": a carga sugerida vem só do mesmo dia de treino; "exercise": de qualquer dia.
+export type LoadMemory = "workout" | "exercise";
 
 type DayBlueprint = {
   id: string;

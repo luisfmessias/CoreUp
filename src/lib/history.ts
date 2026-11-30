@@ -27,8 +27,25 @@ export type ApiBodyMetric = {
   notes: string | null;
 };
 
-export function logTitle(log: ApiWorkoutLog) {
+// Treino do histórico sem as séries (calendário e contadores de todo o período).
+export type ApiHistoryEntry = Pick<ApiWorkoutLog, "id" | "title" | "performedAt" | "durationMin" | "workout">;
+
+export function toHistoryEntry(log: ApiWorkoutLog): ApiHistoryEntry {
+  return { id: log.id, title: log.title, performedAt: log.performedAt, durationMin: log.durationMin, workout: log.workout };
+}
+
+export function logTitle(log: Pick<ApiWorkoutLog, "title" | "workout">) {
   return log.title ?? log.workout?.title ?? "Treino";
+}
+
+export function formatTime(value: string | Date) {
+  return new Date(value).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+}
+
+export function formatDuration(minutes: number) {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return hours ? `${hours} h${rest ? ` ${String(rest).padStart(2, "0")} min` : ""}` : `${minutes} min`;
 }
 
 export function logVolume(log: Pick<ApiWorkoutLog, "sets">) {
@@ -51,9 +68,25 @@ export function formatKg(value: number) {
   return `${Number.isInteger(value) ? value : value.toFixed(1).replace(".", ",")} kg`;
 }
 
-// Logs chegam do mais recente para o mais antigo.
-export function lastSetsFor(logs: ApiWorkoutLog[], exerciseId: number) {
+export type LoadScope = { workoutId: string; title: string; planWorkoutIds: Set<string> };
+
+// Salvar o plano recria os dias, então registros antigos perdem o vínculo pelo id;
+// nesses casos o dia é reconhecido pelo nome do treino.
+export function logBelongsToWorkout(log: ApiWorkoutLog, scope: LoadScope) {
+  if (log.workoutId && scope.planWorkoutIds.has(log.workoutId)) {
+    return log.workoutId === scope.workoutId;
+  }
+
+  return logTitle(log).trim().toLowerCase() === scope.title.trim().toLowerCase();
+}
+
+// Logs chegam do mais recente para o mais antigo. Com scope, só conta o mesmo dia de treino.
+export function lastSetsFor(logs: ApiWorkoutLog[], exerciseId: number, scope?: LoadScope | null) {
   for (const log of logs) {
+    if (scope && !logBelongsToWorkout(log, scope)) {
+      continue;
+    }
+
     const sets = log.sets.filter((set) => set.exerciseId === exerciseId && set.done);
 
     if (sets.length) {
@@ -62,6 +95,14 @@ export function lastSetsFor(logs: ApiWorkoutLog[], exerciseId: number) {
   }
 
   return null;
+}
+
+export function loadScopeFor(
+  memory: "workout" | "exercise" | undefined,
+  day: { id: string; focus: string },
+  planWorkoutIds: Set<string>
+): LoadScope | null {
+  return (memory ?? "workout") === "workout" ? { workoutId: day.id, title: day.focus, planWorkoutIds } : null;
 }
 
 export function bestLoadFor(logs: ApiWorkoutLog[], exerciseId: number) {
@@ -93,7 +134,7 @@ export function exercisesWithLoad(logs: ApiWorkoutLog[]) {
   return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
 }
 
-export function monthCount(logs: ApiWorkoutLog[], now = new Date()) {
+export function monthCount(logs: Pick<ApiWorkoutLog, "performedAt">[], now = new Date()) {
   return logs.filter((log) => {
     const date = new Date(log.performedAt);
     return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
@@ -108,7 +149,7 @@ function weekStart(date: Date) {
 
 // Semanas seguidas (segunda a domingo) com pelo menos um treino. A semana atual
 // só quebra a sequencia depois que termina.
-export function weekStreak(logs: ApiWorkoutLog[], now = new Date()) {
+export function weekStreak(logs: Pick<ApiWorkoutLog, "performedAt">[], now = new Date()) {
   const weeks = new Set(logs.map((log) => weekStart(new Date(log.performedAt))));
   const week = 7 * 24 * 60 * 60 * 1000;
   let cursor = weekStart(now);
@@ -126,13 +167,20 @@ export function weekStreak(logs: ApiWorkoutLog[], now = new Date()) {
   return streak;
 }
 
-export function lastDays(logs: ApiWorkoutLog[], count = 28, now = new Date()) {
-  const trained = new Set(logs.map((log) => dayKey(new Date(log.performedAt))));
+// Calendário do mês em semanas de segunda a domingo; null preenche os dias de fora do mês.
+export function monthGrid(year: number, month: number) {
+  const lead = (new Date(year, month, 1).getDay() + 6) % 7;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const cells: Array<Date | null> = [
+    ...Array.from({ length: lead }, () => null),
+    ...Array.from({ length: daysInMonth }, (_, index) => new Date(year, month, index + 1))
+  ];
 
-  return Array.from({ length: count }, (_, index) => {
-    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (count - 1 - index));
-    return { date, trained: trained.has(dayKey(date)) };
-  });
+  while (cells.length % 7) {
+    cells.push(null);
+  }
+
+  return cells;
 }
 
 export function personalRecords(sets: Pick<ApiLogSet, "exerciseId" | "loadKg" | "done">[], previousLogs: ApiWorkoutLog[]) {
