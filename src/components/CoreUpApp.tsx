@@ -3,6 +3,8 @@
 import {
   BadgeCheck,
   BarChart3,
+  CirclePlay,
+  FileText,
   SlidersHorizontal,
   CalendarDays,
   Check,
@@ -31,6 +33,7 @@ import {
 } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { apiFetch, type AccountType, type AppNotification, type AuthUser } from "@/lib/api-client";
+import type { AvatarConfig } from "@/lib/avatar";
 import { brazilianStates } from "@/lib/professional";
 import { exerciseMap, getTodayWorkout, summarizeGroups } from "@/lib/exercise-view";
 import { loadScopeFor, toHistoryEntry, type ApiBodyMetric, type ApiHistoryEntry, type ApiWorkoutLog } from "@/lib/history";
@@ -69,6 +72,8 @@ import { BodySection, HistoryList, LoadProgress, ParametersPanel, TrainingSummar
 import { ProfessionalReviewsView } from "@/components/ProfessionalReviewsView";
 import { WorkoutEditor, type EditorPayload } from "@/components/WorkoutEditor";
 import { readActiveSession, WorkoutSession, type SessionPayload } from "@/components/WorkoutSession";
+import { AvatarStudio } from "@/components/avatar/AvatarStudio";
+import { UserAvatar } from "@/components/avatar/UserAvatar";
 import { Badge } from "@/components/ui/Badge";
 import { ConfirmPanel } from "@/components/ui/ConfirmPanel";
 import { IconButton } from "@/components/ui/IconButton";
@@ -209,6 +214,7 @@ export function CoreUpApp({ exercises }: CoreUpAppProps) {
   const [tabResetKey, setTabResetKey] = useState(0);
   const [returnTab, setReturnTab] = useState<TabId>("home");
   const [replayOnboarding, setReplayOnboarding] = useState(false);
+  const [editingAvatar, setEditingAvatar] = useState(false);
   const onboardingDismissed = useRef(false);
 
   const byId = useMemo(() => exerciseMap(exercises), [exercises]);
@@ -548,7 +554,7 @@ export function CoreUpApp({ exercises }: CoreUpAppProps) {
     return null;
   }
 
-  async function updateProfile(payload: { name: string; heightCm: number | null }) {
+  async function updateProfile(payload: { name?: string; heightCm?: number | null; avatar?: AvatarConfig | null }) {
     if (!authToken) {
       return "Sessão expirada. Entre novamente.";
     }
@@ -855,17 +861,21 @@ export function CoreUpApp({ exercises }: CoreUpAppProps) {
   return (
     <div className="min-h-dvh">
       <div className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col">
-        <AppHeader
-          notificationsOpen={activeTab === "notifications"}
-          profileOpen={activeTab === "profile"}
-          unreadCount={unreadCount}
-          user={user}
-          onLogout={handleLogout}
-          onOpenNotifications={() => changeTab("notifications")}
-          onOpenProfile={() => changeTab("profile")}
-        />
+        {activeTab !== "profile" && (
+          <AppHeader
+            notificationsOpen={activeTab === "notifications"}
+            unreadCount={unreadCount}
+            user={user}
+            onLogout={handleLogout}
+            onOpenNotifications={() => changeTab("notifications")}
+            onOpenProfile={() => changeTab("profile")}
+          />
+        )}
 
-        <main key={`${activeTab}-${tabResetKey}`} className="flex-1 animate-fade-up px-4 pb-32">
+        <main
+          key={`${activeTab}-${tabResetKey}`}
+          className={`flex-1 animate-fade-up px-4 pb-32 ${activeTab === "profile" ? "pt-[max(1.25rem,env(safe-area-inset-top))]" : ""}`}
+        >
           {planError && (
             <div className="mb-4">
               <Alert tone="error">{planError}</Alert>
@@ -1013,21 +1023,42 @@ export function CoreUpApp({ exercises }: CoreUpAppProps) {
             />
           )}
           {activeTab === "profile" && (
-            <section className="space-y-5">
-              <IconButton label="Voltar" onClick={() => changeTab(returnTab)}>
-                <ChevronLeft size={20} />
-              </IconButton>
-              <div className="flex items-center gap-4">
-                <UserAvatar name={user.name} size="lg" />
-                <div className="min-w-0">
-                  <p className="text-sm text-white/45">Meu perfil</p>
-                  <h2 className="truncate text-2xl font-semibold tracking-tight">{user.name}</h2>
+            <section className="space-y-6">
+              <div className="flex items-center justify-between">
+                <IconButton label="Voltar" onClick={() => changeTab(returnTab)}>
+                  <ChevronLeft size={20} />
+                </IconButton>
+                <span className="text-sm font-medium text-white/55">Meu perfil</span>
+                <span aria-hidden="true" className="size-10" />
+              </div>
+              <div className="flex flex-col items-center text-center">
+                <div className="relative">
+                  <button
+                    aria-label="Editar foto do perfil"
+                    className="block rounded-full shadow-[0_18px_40px_-18px_rgba(0,0,0,0.9)] ring-4 ring-white/[0.06] transition active:scale-[0.97]"
+                    onClick={() => setEditingAvatar(true)}
+                    type="button"
+                  >
+                    <UserAvatar avatar={user.avatar} name={user.name} size="lg" />
+                  </button>
+                  <button
+                    aria-label="Editar foto do perfil"
+                    className="absolute -bottom-0.5 -right-0.5 grid size-9 place-items-center rounded-full border-[3px] border-ink bg-accent text-on-accent shadow-lg transition hover:bg-accent-strong active:scale-95"
+                    onClick={() => setEditingAvatar(true)}
+                    title="Editar foto"
+                    type="button"
+                  >
+                    <Pencil size={15} strokeWidth={2.4} />
+                  </button>
                 </div>
+                <h2 className="mt-4 max-w-full truncate text-2xl font-semibold tracking-tight">{user.name}</h2>
+                <p className="mt-0.5 max-w-full truncate text-sm text-white/50">{user.email}</p>
               </div>
               <AccountSection
                 authToken={authToken}
                 user={user}
                 onDeleteAccount={deleteAccount}
+                onLogout={handleLogout}
                 onReplayOnboarding={() => setReplayOnboarding(true)}
                 onUpdateProfile={updateProfile}
                 onUserChange={setUser}
@@ -1053,6 +1084,15 @@ export function CoreUpApp({ exercises }: CoreUpAppProps) {
         </main>
 
         <BottomNavigation activeTab={activeTab} tabs={tabsFor(user)} onChange={changeTab} />
+
+        {editingAvatar && (
+          <AvatarStudio
+            initial={user.avatar}
+            name={user.name}
+            onClose={() => setEditingAvatar(false)}
+            onSave={(avatar) => updateProfile({ avatar })}
+          />
+        )}
 
         {exerciseSheetId !== null && byId.get(exerciseSheetId) && (
           <ExerciseSheet exercise={byId.get(exerciseSheetId)!} logs={logs} onClose={() => setExerciseSheetId(null)} />
@@ -1494,24 +1534,10 @@ function formatPrescription(item: { sets: number; reps: string }) {
   return item.reps.endsWith("min") ? item.reps : `${item.sets} × ${item.reps}`;
 }
 
-function UserAvatar({ name, size }: { name: string; size: "sm" | "lg" }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`grid shrink-0 place-items-center rounded-full bg-accent font-semibold uppercase text-on-accent ${
-        size === "lg" ? "size-16 text-2xl" : "size-10 text-base"
-      }`}
-    >
-      {name.trim().charAt(0) || "?"}
-    </span>
-  );
-}
-
 function AppHeader({
   user,
   unreadCount,
   notificationsOpen,
-  profileOpen,
   onLogout,
   onOpenNotifications,
   onOpenProfile
@@ -1519,7 +1545,6 @@ function AppHeader({
   user: AuthUser;
   unreadCount: number;
   notificationsOpen: boolean;
-  profileOpen: boolean;
   onLogout: () => void;
   onOpenNotifications: () => void;
   onOpenProfile: () => void;
@@ -1530,13 +1555,12 @@ function AppHeader({
     <header className="px-4 pb-4 pt-[max(1.25rem,env(safe-area-inset-top))]">
       <div className="flex items-center justify-between gap-3">
         <button
-          aria-current={profileOpen ? "page" : undefined}
           aria-label="Abrir meu perfil"
           className="-m-1 flex min-w-0 items-center gap-3 rounded-full p-1 pr-3 text-left transition hover:bg-white/[0.05]"
           onClick={onOpenProfile}
           type="button"
         >
-          <UserAvatar name={user.name} size="sm" />
+          <UserAvatar avatar={user.avatar} name={user.name} size="sm" />
           <span className="min-w-0">
             <span className="block text-xs text-white/45">Olá,</span>
             <span className="block truncate text-lg font-semibold leading-tight">{firstName}</span>
@@ -2813,10 +2837,15 @@ function ProfessionalSection({
   const professional = user.professional;
   const canRequest = user.accountType === "USER" && professional?.status !== "PENDING";
 
+  if (!professional && !canRequest && user.accountType !== "ADMIN") {
+    return null;
+  }
+
   return (
-    <div className="mt-4 space-y-3">
+    <section className="space-y-3">
+      <h3 className="px-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-white/40">Profissional</h3>
       {user.accountType === "ADMIN" && (
-        <div className="flex items-center gap-2 rounded-xl border border-white/[0.08] px-3 py-2.5 text-sm">
+        <div className="glass flex items-center gap-2 rounded-2xl px-4 py-3 text-sm">
           <ShieldCheck className="text-accent" size={16} />
           Administrador do app
         </div>
@@ -2848,17 +2877,69 @@ function ProfessionalSection({
             }}
           />
         ) : (
-          <button
-            className="text-sm text-white/70 underline underline-offset-4 transition hover:text-white"
-            onClick={() => setRequesting(true)}
-            type="button"
-          >
-            {professional?.status === "REJECTED"
-              ? "Enviar nova solicitação com outro CREF"
-              : "Sou profissional de Educação Física"}
-          </button>
+          <div className="glass overflow-hidden rounded-2xl">
+            <MenuRow
+              detail="Envie seu CREF para avaliar treinos"
+              icon={BadgeCheck}
+              label={professional?.status === "REJECTED" ? "Enviar nova solicitação" : "Sou profissional de Educação Física"}
+              onClick={() => setRequesting(true)}
+            />
+          </div>
         ))}
-    </div>
+    </section>
+  );
+}
+
+function MenuGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section>
+      <h3 className="mb-2 px-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-white/40">{title}</h3>
+      <div className="glass divide-y divide-white/[0.06] overflow-hidden rounded-2xl">{children}</div>
+    </section>
+  );
+}
+
+function MenuRow({
+  icon: Icon,
+  label,
+  detail,
+  expanded,
+  href,
+  onClick
+}: {
+  icon: typeof UserRound;
+  label: string;
+  detail?: string;
+  expanded?: boolean;
+  href?: string;
+  onClick?: () => void;
+}) {
+  const content = (
+    <>
+      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/[0.06] text-white/75">
+        <Icon size={17} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[15px] font-medium text-white/90">{label}</span>
+        {detail && <span className="block truncate text-xs text-white/45">{detail}</span>}
+      </span>
+      <ChevronRight className={`shrink-0 text-white/30 transition ${expanded ? "rotate-90" : ""}`} size={17} />
+    </>
+  );
+  const className = "flex min-h-[60px] w-full items-center gap-3 px-4 py-2.5 text-left transition hover:bg-white/[0.03]";
+
+  if (href) {
+    return (
+      <a className={className} href={href} rel="noopener" target="_blank">
+        {content}
+      </a>
+    );
+  }
+
+  return (
+    <button aria-expanded={expanded} className={className} onClick={onClick} type="button">
+      {content}
+    </button>
   );
 }
 
@@ -2866,6 +2947,7 @@ function AccountSection({
   authToken,
   user,
   onDeleteAccount,
+  onLogout,
   onReplayOnboarding,
   onUpdateProfile,
   onUserChange
@@ -2873,12 +2955,13 @@ function AccountSection({
   authToken: string;
   user: AuthUser;
   onDeleteAccount: (password: string) => Promise<string | null>;
+  onLogout: () => void;
   onReplayOnboarding: () => void;
   onUpdateProfile: (payload: { name: string; heightCm: number | null }) => Promise<string | null>;
   onUserChange: (user: AuthUser) => void;
 }) {
-  const email = user.email;
   const [editingProfile, setEditingProfile] = useState(false);
+  const [managingData, setManagingData] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -2896,88 +2979,106 @@ function AccountSection({
     }
   }
 
+  function cancelDelete() {
+    setConfirming(false);
+    setPassword("");
+    setError("");
+  }
+
   return (
-    <section className="border-t border-white/[0.07] pt-5">
-      <h3 className="text-sm font-medium text-white/80">Conta</h3>
-      <p className="mt-1 truncate text-sm text-white/55">
-        {user.name} · {email}
-      </p>
-      {editingProfile ? (
-        <ProfileEditor user={user} onCancel={() => setEditingProfile(false)} onSave={onUpdateProfile} />
-      ) : (
-        <button
-          className="mt-2 block text-sm text-white/70 underline underline-offset-4 transition hover:text-white"
-          onClick={() => setEditingProfile(true)}
-          type="button"
-        >
-          Editar perfil
-        </button>
-      )}
+    <div className="space-y-6">
+      <MenuGroup title="Conta">
+        <MenuRow
+          detail="Nome e altura"
+          expanded={editingProfile}
+          icon={UserRound}
+          label="Editar perfil"
+          onClick={() => setEditingProfile((open) => !open)}
+        />
+        {editingProfile && (
+          <div className="px-3 pb-3">
+            <ProfileEditor user={user} onCancel={() => setEditingProfile(false)} onSave={onUpdateProfile} />
+          </div>
+        )}
+        <MenuRow detail="Rever o passo a passo inicial" icon={CirclePlay} label="Ver introdução do app" onClick={onReplayOnboarding} />
+      </MenuGroup>
+
       <ProfessionalSection authToken={authToken} user={user} onUserChange={onUserChange} />
-      <a
-        className="mt-4 block text-sm text-white/70 underline underline-offset-4 transition hover:text-white"
-        href="/privacidade"
-        target="_blank"
-      >
-        Política de Privacidade
-      </a>
+
+      <MenuGroup title="Privacidade">
+        <MenuRow href="/privacidade" icon={FileText} label="Política de Privacidade" />
+        <MenuRow
+          detail="Gerenciar seus dados"
+          expanded={managingData}
+          icon={LockKeyhole}
+          label="Dados da conta"
+          onClick={() => {
+            setManagingData((open) => !open);
+            cancelDelete();
+          }}
+        />
+        {managingData && (
+          <div className="px-4 pb-4 pt-3">
+            <p className="text-sm leading-relaxed text-white/55">
+              Seus planos, histórico de treinos e medidas ficam guardados na sua conta enquanto ela existir.
+            </p>
+            {!confirming ? (
+              <button
+                className="mt-3 text-[13px] text-white/40 underline underline-offset-4 transition hover:text-red-300"
+                onClick={() => setConfirming(true)}
+                type="button"
+              >
+                Excluir minha conta
+              </button>
+            ) : (
+              <form className="mt-4 space-y-3 rounded-xl border border-red-400/20 bg-red-500/[0.06] p-4" onSubmit={handleDelete}>
+                <p className="flex items-start gap-2 text-sm font-medium leading-relaxed text-red-100">
+                  <Trash2 className="mt-0.5 shrink-0" size={16} />
+                  Isso apaga definitivamente sua conta, seus planos, seu histórico e suas medidas. Não tem volta.
+                </p>
+                <input
+                  autoComplete="current-password"
+                  className="h-11 w-full rounded-xl border border-red-400/25 bg-white/[0.06] px-3 text-sm text-white outline-none placeholder:text-white/35 focus:border-red-300/60"
+                  maxLength={limits.password.max}
+                  onChange={(event) => setPassword(event.target.value)}
+                  placeholder="Confirme com sua senha"
+                  type="password"
+                  value={password}
+                />
+                {error && <p className="text-sm font-medium text-red-200">{error}</p>}
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    className="h-11 rounded-xl border border-white/10 text-sm font-medium text-white/80 transition hover:bg-white/[0.05]"
+                    disabled={deleting}
+                    onClick={cancelDelete}
+                    type="button"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    className="flex h-11 items-center justify-center gap-2 rounded-xl bg-red-500/85 text-sm font-medium text-white transition hover:bg-red-500 disabled:opacity-50"
+                    disabled={deleting || !password}
+                    type="submit"
+                  >
+                    {deleting && <Loader2 size={16} className="animate-spin" />}
+                    Excluir
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        )}
+      </MenuGroup>
+
       <button
-        className="mt-3 block text-sm text-white/70 underline underline-offset-4 transition hover:text-white"
-        onClick={onReplayOnboarding}
+        className="glass flex h-14 w-full items-center justify-center gap-2 rounded-2xl text-[15px] font-medium text-white/75 transition hover:bg-white/[0.06] hover:text-white"
+        onClick={onLogout}
         type="button"
       >
-        Ver introdução do app
+        <LogOut size={18} />
+        Sair da conta
       </button>
-
-      {!confirming ? (
-        <button
-          className="mt-4 -ml-2 flex h-10 items-center gap-2 rounded-lg px-2 text-sm font-medium text-red-300/90 transition hover:bg-red-500/10"
-          onClick={() => setConfirming(true)}
-          type="button"
-        >
-          <Trash2 size={16} />
-          Excluir minha conta
-        </button>
-      ) : (
-        <form className="mt-4 space-y-3 rounded-xl border border-red-400/20 bg-red-500/[0.06] p-4" onSubmit={handleDelete}>
-          <p className="text-sm font-medium leading-relaxed text-red-100">
-            Isso apaga definitivamente sua conta, seus planos, seu histórico e suas medidas. Não tem volta.
-          </p>
-          <input
-            autoComplete="current-password"
-            className="h-11 w-full rounded-xl border border-red-400/25 bg-white/[0.06] px-3 text-sm text-white outline-none placeholder:text-white/35 focus:border-red-300/60"
-            maxLength={limits.password.max}
-            onChange={(event) => setPassword(event.target.value)}
-            placeholder="Confirme com sua senha"
-            type="password"
-            value={password}
-          />
-          {error && <p className="text-sm font-medium text-red-200">{error}</p>}
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              className="h-11 rounded-xl border border-white/10 text-sm font-medium text-white/80 transition hover:bg-white/[0.05]"
-              disabled={deleting}
-              onClick={() => {
-                setConfirming(false);
-                setPassword("");
-                setError("");
-              }}
-              type="button"
-            >
-              Cancelar
-            </button>
-            <button
-              className="flex h-11 items-center justify-center gap-2 rounded-xl bg-red-500/85 text-sm font-medium text-white transition hover:bg-red-500 disabled:opacity-50"
-              disabled={deleting || !password}
-              type="submit"
-            >
-              {deleting && <Loader2 size={16} className="animate-spin" />}
-              Excluir
-            </button>
-          </div>
-        </form>
-      )}
-    </section>
+    </div>
   );
 }
 

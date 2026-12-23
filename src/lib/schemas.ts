@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { avatarLetterMax, backgrounds, readAvatar, type AvatarConfig } from "@/lib/avatar";
 import { brazilianStates, normalizeCref } from "@/lib/professional";
 import { emailPattern, limits, namePattern, passwordRuleMessage, rangeMessage, strongPasswordPattern } from "@/lib/limits";
 
@@ -164,12 +165,33 @@ export const workoutLogSchema = z.object({
   sets: z.array(logSetSchema).max(300).default([])
 });
 
+const invalidAvatar = "Avatar inválido.";
+const backgroundIds = backgrounds.map((item) => item.id) as [AvatarConfig["background"], ...AvatarConfig["background"][]];
+
+// As partes do boneco dependem do catalogo de imagens: readAvatar troca ids desconhecidos pelo padrao,
+// entao so ids existentes chegam ao banco.
+export const avatarSchema = z
+  .object({
+    mode: z.enum(["initial", "character"], invalidAvatar),
+    letter: z
+      .string()
+      .trim()
+      .regex(new RegExp(`^[\\p{L}\\p{N}]{0,${avatarLetterMax}}$`, "u"), `Use até ${avatarLetterMax} letras ou números.`),
+    background: z.enum(backgroundIds, invalidAvatar),
+    character: z.record(z.string().max(40), z.unknown(), invalidAvatar)
+  })
+  .transform((value) => readAvatar(value) as AvatarConfig);
+
 export const profileUpdateSchema = z
   .object({
     name: nameSchema.optional(),
-    heightCm: ranged("A altura", limits.heightCm, "cm").nullable().optional()
+    heightCm: ranged("A altura", limits.heightCm, "cm").nullable().optional(),
+    avatar: avatarSchema.nullable().optional()
   })
-  .refine((value) => value.name !== undefined || value.heightCm !== undefined, "Nada para atualizar.");
+  .refine(
+    (value) => value.name !== undefined || value.heightCm !== undefined || value.avatar !== undefined,
+    "Nada para atualizar."
+  );
 
 export const bodyMetricSchema = z.object({
   weightKg: ranged("O peso", limits.weightKg, "kg").optional(),

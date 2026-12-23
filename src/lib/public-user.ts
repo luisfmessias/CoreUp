@@ -1,4 +1,5 @@
 import type { Prisma, ProfessionalRequest, User } from "@prisma/client";
+import { readAvatar } from "@/lib/avatar";
 
 export const latestRequestInclude = {
   professionalRequests: { orderBy: { createdAt: "desc" }, take: 1 }
@@ -15,6 +16,7 @@ export function toPublicUser(user: UserWithRequests) {
     email: user.email,
     heightCm: user.heightCm,
     weightKg: user.weightKg,
+    avatar: readAvatar(user.avatar),
     createdAt: user.createdAt,
     accountType: user.accountType,
     onboardingCompleted: Boolean(user.onboardingCompletedAt),

@@ -1,0 +1,251 @@
+{
+  "canvas": 1024,
+  "genders": [
+    "m"
+  ],
+  "body": {
+    "m": [
+      {
+        "id": "atletico",
+        "label": "Atlético",
+        "poses": [
+          {
+            "id": "relaxado",
+            "label": "Relaxado",
+            "src": "/avatar/corpo/m/atletico/relaxado.svg?v=1ef02439",
+            "gender": "m"
+          }
+        ]
+      }
+    ]
+  },
+  "head": {
+    "m": [
+      {
+        "id": "oval",
+        "label": "Oval",
+        "src": "/avatar/cabeca/m/oval.svg?v=7fc16bff",
+        "gender": "m"
+      }
+    ]
+  },
+  "outfits": {
+    "m": {
+      "atletico": {
+        "relaxado": [
+          {
+            "id": "camiseta",
+            "label": "Camiseta",
+            "src": "/avatar/roupa/m/atletico/relaxado/camiseta.svg?v=2ce04863",
+            "gender": "m"
+          },
+          {
+            "id": "regata",
+            "label": "Regata",
+            "src": "/avatar/roupa/m/atletico/relaxado/regata.svg?v=8a93aa3a",
+            "gender": "m"
+          }
+        ]
+      }
+    }
+  },
+  "parts": {
+    "hairFront": [
+      {
+        "id": "black-power",
+        "label": "Black power",
+        "src": "/avatar/cabelo-frente/black-power.svg?v=110197d8"
+      },
+      {
+        "id": "cacheado",
+        "label": "Cacheado",
+        "src": "/avatar/cabelo-frente/cacheado.svg?v=f5278e26"
+      },
+      {
+        "id": "chanel",
+        "label": "Chanel",
+        "src": "/avatar/cabelo-frente/chanel.svg?v=0925d1c5"
+      },
+      {
+        "id": "coque",
+        "label": "Coque",
+        "src": "/avatar/cabelo-frente/coque.svg?v=58fadbdc"
+      },
+      {
+        "id": "coque-alto",
+        "label": "Coque alto",
+        "src": "/avatar/cabelo-frente/coque-alto.svg?v=28cfa637"
+      },
+      {
+        "id": "curto",
+        "label": "Curto",
+        "src": "/avatar/cabelo-frente/curto.svg?v=9cbaeb5e"
+      },
+      {
+        "id": "dreads",
+        "label": "Dreads",
+        "src": "/avatar/cabelo-frente/dreads.svg?v=b2a4ffab"
+      },
+      {
+        "id": "joaozinho",
+        "label": "Joãozinho",
+        "src": "/avatar/cabelo-frente/joaozinho.svg?v=334082f1"
+      },
+      {
+        "id": "lateral",
+        "label": "Lateral",
+        "src": "/avatar/cabelo-frente/lateral.svg?v=8ecb8ef6"
+      },
+      {
+        "id": "longo-liso",
+        "label": "Longo liso",
+        "src": "/avatar/cabelo-frente/longo-liso.svg?v=6301176b"
+      },
+      {
+        "id": "medio-ondulado",
+        "label": "Médio ondulado",
+        "src": "/avatar/cabelo-frente/medio-ondulado.svg?v=87152474"
+      },
+      {
+        "id": "moicano",
+        "label": "Moicano",
+        "src": "/avatar/cabelo-frente/moicano.svg?v=281da35a"
+      },
+      {
+        "id": "rabo-de-cavalo",
+        "label": "Rabo de cavalo",
+        "src": "/avatar/cabelo-frente/rabo-de-cavalo.svg?v=ee0fbd64"
+      },
+      {
+        "id": "raspado",
+        "label": "Raspado",
+        "src": "/avatar/cabelo-frente/raspado.svg?v=3e773eb9"
+      },
+      {
+        "id": "topete",
+        "label": "Topete",
+        "src": "/avatar/cabelo-frente/m/topete.svg?v=67b7643f",
+        "gender": "m"
+      }
+    ],
+    "hairBack": [
+      {
+        "id": "longo-liso",
+        "label": "Longo liso",
+        "src": "/avatar/cabelo-tras/longo-liso.svg?v=3c823def"
+      },
+      {
+        "id": "rabo-de-cavalo",
+        "label": "Rabo de cavalo",
+        "src": "/avatar/cabelo-tras/rabo-de-cavalo.svg?v=939194ff"
+      }
+    ],
+    "eyes": [
+      {
+        "id": "padrao",
+        "label": "Padrão",
+        "src": "/avatar/olhos/padrao.svg?v=2ab41e87"
+      }
+    ],
+    "brows": [
+      {
+        "id": "padrao",
+        "label": "Padrão",
+        "src": "/avatar/sobrancelhas/padrao.svg?v=37fb23e5"
+      }
+    ],
+    "nose": [
+      {
+        "id": "padrao",
+        "label": "Padrão",
+        "src": "/avatar/nariz/padrao.svg?v=9f2d3000"
+      },
+      {
+        "id": "achatado",
+        "label": "Achatado",
+        "src": "/avatar/nariz/achatado.svg?v=aeff7cf2"
+      },
+      {
+        "id": "alongado",
+        "label": "Alongado",
+        "src": "/avatar/nariz/alongado.svg?v=67ea8c42"
+      },
+      {
+        "id": "aquilino",
+        "label": "Aquilino",
+        "src": "/avatar/nariz/aquilino.svg?v=baad106b"
+      },
+      {
+        "id": "arredondado",
+        "label": "Arredondado",
+        "src": "/avatar/nariz/arredondado.svg?v=b173bfd4"
+      },
+      {
+        "id": "curto",
+        "label": "Curto",
+        "src": "/avatar/nariz/curto.svg?v=b9421d5c"
+      },
+      {
+        "id": "empinado",
+        "label": "Empinado",
+        "src": "/avatar/nariz/empinado.svg?v=950f75a2"
+      },
+      {
+        "id": "fino",
+        "label": "Fino",
+        "src": "/avatar/nariz/fino.svg?v=1d5e19b0"
+      },
+      {
+        "id": "grande",
+        "label": "Grande",
+        "src": "/avatar/nariz/grande.svg?v=f3363873"
+      },
+      {
+        "id": "largo",
+        "label": "Largo",
+        "src": "/avatar/nariz/largo.svg?v=62299110"
+      },
+      {
+        "id": "pequeno",
+        "label": "Pequeno",
+        "src": "/avatar/nariz/pequeno.svg?v=6384cd56"
+      },
+      {
+        "id": "ponta-fina",
+        "label": "Ponta fina",
+        "src": "/avatar/nariz/ponta-fina.svg?v=bfd0262f"
+      },
+      {
+        "id": "ponta-larga",
+        "label": "Ponta larga",
+        "src": "/avatar/nariz/ponta-larga.svg?v=aad31f69"
+      },
+      {
+        "id": "pontudo",
+        "label": "Pontudo",
+        "src": "/avatar/nariz/pontudo.svg?v=ef42ac17"
+      },
+      {
+        "id": "reto",
+        "label": "Reto",
+        "src": "/avatar/nariz/reto.svg?v=ef42ac17"
+      }
+    ],
+    "mouth": [
+      {
+        "id": "padrao",
+        "label": "Padrão",
+        "src": "/avatar/boca/padrao.svg?v=25059a56"
+      }
+    ],
+    "beard": [
+      {
+        "id": "curta",
+        "label": "Curta",
+        "src": "/avatar/barba/m/curta.svg?v=8899ef10",
+        "gender": "m"
+      }
+    ]
+  },
+  "accessories": []
+}

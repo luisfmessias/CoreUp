@@ -16,6 +16,7 @@ model User {
   heightCm              Float?
   weightKg              Float?
   preferences           Json?
+  avatar                Json?
   privacyAcceptedAt     DateTime?
   accountType           AccountType           @default(USER)
   onboardingCompletedAt DateTime?

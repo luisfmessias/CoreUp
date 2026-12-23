@@ -1,3 +1,4 @@
+import type { AvatarConfig } from "@/lib/avatar";
 import type { RequestStatus } from "@/lib/professional";
 
 export function apiFetch(token: string, path: string, init: RequestInit = {}) {
@@ -30,6 +31,7 @@ export type AuthUser = {
   email: string;
   heightCm?: number | null;
   weightKg?: number | null;
+  avatar: AvatarConfig | null;
   accountType: AccountType;
   onboardingCompleted: boolean;
   professional: ProfessionalInfo | null;

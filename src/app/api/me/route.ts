@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { NextRequest } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { badRequest, json, tooManyRequests, unauthorized } from "@/lib/http";
@@ -28,7 +29,11 @@ export async function PATCH(request: NextRequest) {
     const payload = profileUpdateSchema.parse(await request.json());
     const updated = await prisma.user.update({
       where: { id: user.id },
-      data: { name: payload.name, heightCm: payload.heightCm },
+      data: {
+        name: payload.name,
+        heightCm: payload.heightCm,
+        avatar: payload.avatar === undefined ? undefined : (payload.avatar ?? Prisma.DbNull)
+      },
       include: latestRequestInclude
     });
 
