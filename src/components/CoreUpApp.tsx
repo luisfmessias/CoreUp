@@ -4,6 +4,7 @@ import {
   BadgeCheck,
   BarChart3,
   CirclePlay,
+  Download,
   FileText,
   SlidersHorizontal,
   CalendarDays,
@@ -31,8 +32,8 @@ import {
   UserPlus,
   UserRound
 } from "lucide-react";
-import { useDeferredValue, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { apiFetch, type AccountType, type AppNotification, type AuthUser } from "@/lib/api-client";
+import { useDeferredValue, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { apiFetch, authStorageKey, type AccountType, type AppNotification, type AuthUser } from "@/lib/api-client";
 import type { AvatarConfig } from "@/lib/avatar";
 import { brazilianStates } from "@/lib/professional";
 import { exerciseMap, getNextWorkout, summarizeGroups } from "@/lib/exercise-view";
@@ -64,6 +65,7 @@ import {
   type LoadMemory
 } from "@/lib/workout-generator";
 import type { Exercise, WorkoutDay } from "@/types/fitness";
+import { ForgotPasswordView, VerifyEmailNotice } from "@/components/AccountRecovery";
 import { AdminRequestsView } from "@/components/AdminRequestsView";
 import { CustomPlanBuilder } from "@/components/CustomPlanBuilder";
 import { ExerciseSheet } from "@/components/ExerciseSheets";
@@ -76,12 +78,16 @@ import { WorkoutEditor, type EditorPayload } from "@/components/WorkoutEditor";
 import { readActiveSession, WorkoutSession, type SessionPayload } from "@/components/WorkoutSession";
 import { AvatarStudio } from "@/components/avatar/AvatarStudio";
 import { UserAvatar } from "@/components/avatar/UserAvatar";
+import { Alert } from "@/components/ui/Alert";
+import { AuthInput } from "@/components/ui/AuthInput";
 import { Badge } from "@/components/ui/Badge";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { ConfirmPanel } from "@/components/ui/ConfirmPanel";
 import { toast } from "@/components/ui/Toaster";
 import { IconButton } from "@/components/ui/IconButton";
 
 type CoreUpAppProps = {
+  emailEnabled: boolean;
   exercises: Exercise[];
 };
 
@@ -153,7 +159,6 @@ function validateAuthForm(form: AuthForm, mode: AuthMode): AuthFieldErrors {
   return errors;
 }
 
-const authStorageKey = "coreup.auth.token";
 
 const defaultPreferences: GeneratorPreferences = {
   goal: "hipertrofia",
@@ -166,17 +171,37 @@ const defaultPreferences: GeneratorPreferences = {
 };
 
 const tabs = [
-  { id: "home", label: "Início", icon: Home },
-  { id: "builder", label: "Montar", icon: Sparkles },
-  { id: "plan", label: "Treino", icon: CalendarDays },
-  { id: "library", label: "Exerc.", icon: Library },
-  { id: "reviews", label: "Aval.", icon: BadgeCheck },
-  { id: "progress", label: "Evol.", icon: BarChart3 },
-  { id: "admin", label: "Admin", icon: ShieldCheck }
+  { id: "home", label: "Início", title: "Início", icon: Home },
+  { id: "builder", label: "Montar", title: "Montar treino", icon: Sparkles },
+  { id: "plan", label: "Treino", title: "Meu treino", icon: CalendarDays },
+  { id: "library", label: "Exerc.", title: "Exercícios", icon: Library },
+  { id: "reviews", label: "Aval.", title: "Avaliações", icon: BadgeCheck },
+  { id: "progress", label: "Evol.", title: "Evolução", icon: BarChart3 },
+  { id: "admin", label: "Admin", title: "Administração", icon: ShieldCheck }
 ] as const;
 
 type NavTab = (typeof tabs)[number];
 type TabId = NavTab["id"] | "notifications" | "profile" | "session";
+
+const overlayTitles: Partial<Record<TabId, string>> = {
+  notifications: "Notificações",
+  profile: "Meu perfil",
+  session: "Treino em andamento"
+};
+
+// No desktop, telas com listas ganham largura; formulários e a execução do treino continuam estreitos.
+const desktopWidth: Record<TabId, string> = {
+  home: "lg:max-w-[1040px]",
+  plan: "lg:max-w-[1040px]",
+  library: "lg:max-w-[1040px]",
+  progress: "lg:max-w-[1040px]",
+  admin: "lg:max-w-[1040px]",
+  reviews: "lg:max-w-[760px]",
+  builder: "lg:max-w-[720px]",
+  notifications: "lg:max-w-[640px]",
+  session: "lg:max-w-[640px]",
+  profile: "lg:max-w-[560px]"
+};
 
 function tabsFor(user: AuthUser) {
   return tabs.filter((tab) => tab.id !== "admin" || user.accountType === "ADMIN");
@@ -203,7 +228,7 @@ const librarySorters: Record<Exclude<LibrarySort, "padrao">, (a: Exercise, b: Ex
   nivel: (a, b) => levelOrder.indexOf(a.nivel) - levelOrder.indexOf(b.nivel) || a.nome.localeCompare(b.nome, "pt-BR")
 };
 
-export function CoreUpApp({ exercises: catalog }: CoreUpAppProps) {
+export function CoreUpApp({ emailEnabled, exercises: catalog }: CoreUpAppProps) {
   // O catálogo completo só serve para dar nome a exercícios arquivados de planos e históricos antigos.
   const exercises = useMemo(() => catalog.filter((exercise) => !exercise.arquivado), [catalog]);
   const [authToken, setAuthToken] = useState<string | null>(null);
@@ -921,8 +946,15 @@ export function CoreUpApp({ exercises: catalog }: CoreUpAppProps) {
   }
 
   return (
-    <div className="min-h-dvh">
-      <div className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col">
+    <div className="min-h-dvh lg:pl-60">
+      <a
+        className="btn-primary sr-only z-50 rounded-xl px-4 py-3 text-sm font-semibold focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        href="#conteudo"
+      >
+        Pular para o conteúdo
+      </a>
+      <SideNavigation activeTab={activeTab} tabs={tabsFor(user)} onChange={changeTab} />
+      <div className={`mx-auto flex min-h-dvh w-full max-w-[430px] flex-col lg:px-4 ${desktopWidth[activeTab]}`}>
         {activeTab !== "profile" && (
           <AppHeader
             notificationsOpen={activeTab === "notifications"}
@@ -936,8 +968,11 @@ export function CoreUpApp({ exercises: catalog }: CoreUpAppProps) {
 
         <main
           key={`${activeTab}-${tabResetKey}`}
-          className={`flex-1 animate-fade-up px-4 pb-32 ${activeTab === "profile" ? "pt-[max(1.25rem,env(safe-area-inset-top))]" : ""}`}
+          className={`flex-1 animate-fade-up px-4 pb-32 outline-none lg:pb-12 ${activeTab === "profile" ? "pt-[max(1.25rem,env(safe-area-inset-top))]" : ""}`}
+          id="conteudo"
+          tabIndex={-1}
         >
+          <h1 className="sr-only">{overlayTitles[activeTab] ?? tabs.find((tab) => tab.id === activeTab)?.title}</h1>
           {planError && (
             <div className="mb-4">
               <Alert tone="error">{planError}</Alert>
@@ -1135,8 +1170,9 @@ export function CoreUpApp({ exercises: catalog }: CoreUpAppProps) {
                   </button>
                 </div>
                 <h2 className="mt-4 max-w-full truncate text-2xl font-semibold tracking-tight">{user.name}</h2>
-                <p className="mt-0.5 max-w-full truncate text-sm text-white/50">{user.email}</p>
+                <p className="mt-0.5 max-w-full truncate text-sm text-white/60">{user.email}</p>
               </div>
+              {emailEnabled && !user.emailVerified && <VerifyEmailNotice authToken={authToken} />}
               <AccountSection
                 authToken={authToken}
                 user={user}
@@ -1233,6 +1269,7 @@ function AuthView({
   onPasswordVisibilityChange,
   onSubmit
 }: AuthViewProps) {
+  const [recovering, setRecovering] = useState(false);
   const isRegister = authMode === "register";
   const isProfessional = authForm.accountType === "PROFESSIONAL";
   const passwordToggle = (
@@ -1247,6 +1284,10 @@ function AuthView({
     </button>
   );
 
+  if (recovering) {
+    return <ForgotPasswordView initialEmail={authForm.email} onBack={() => setRecovering(false)} />;
+  }
+
   return (
     <div className="px-4 py-8">
       <main className="relative mx-auto flex min-h-[calc(100dvh-64px)] w-full max-w-[380px] flex-col justify-center">
@@ -1254,7 +1295,7 @@ function AuthView({
         <section className="glass-strong rounded-2xl p-6">
           <div className="mb-7 flex items-start justify-between">
             <div>
-              <p className="text-xs font-medium uppercase tracking-[0.2em] text-white/50">CoreUp</p>
+              <p className="text-xs font-medium uppercase tracking-[0.2em] text-white/60">CoreUp</p>
               <h1 className="mt-1 text-3xl font-semibold uppercase tracking-tight">{isRegister ? "Criar conta" : "Entrar"}</h1>
             </div>
             <span className="grid size-11 place-items-center rounded-full border border-white/10 text-accent">
@@ -1330,7 +1371,7 @@ function AuthView({
                 <legend className="sr-only">Registro profissional</legend>
                 <div>
                   <p className="text-sm font-medium text-white/85">Registro profissional</p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-white/50">
+                  <p className="mt-0.5 text-xs leading-relaxed text-white/60">
                     Registro no CREF (Conselho Regional de Educação Física). Ele aparece nas suas avaliações de treino.
                   </p>
                 </div>
@@ -1368,7 +1409,7 @@ function AuthView({
                   placeholder="Ex.: Bacharelado em Educação Física"
                   value={authForm.education}
                 />
-                <p className="text-xs leading-relaxed text-white/50">
+                <p className="text-xs leading-relaxed text-white/60">
                   Sua conta é criada na hora e você já pode usar o app. As funções profissionais, como avaliar
                   treinos, são liberadas depois que o administrador conferir o seu CREF.
                 </p>
@@ -1430,14 +1471,24 @@ function AuthView({
             </button>
           </form>
 
+          {!isRegister && (
+            <button
+              className="mt-3 flex h-11 w-full items-center justify-center rounded-xl text-sm font-medium text-accent transition hover:bg-white/[0.04] hover:text-accent-strong"
+              onClick={() => setRecovering(true)}
+              type="button"
+            >
+              Esqueci minha senha
+            </button>
+          )}
+
           {isRegister && (
-            <p className="mt-5 text-xs leading-relaxed text-white/50">
+            <p className="mt-5 text-xs leading-relaxed text-white/60">
               A senha precisa ter letra maiúscula, minúscula, número, símbolo e pelo menos 8 caracteres.
             </p>
           )}
         </section>
 
-        <a className="mt-6 text-center text-xs font-medium text-white/45 transition hover:text-white/80" href="/privacidade">
+        <a className="mt-6 text-center text-xs font-medium text-white/55 transition hover:text-white/80" href="/privacidade">
           Política de Privacidade
         </a>
       </main>
@@ -1487,7 +1538,7 @@ function AccountTypePicker({ value, onChange }: { value: AccountType; onChange: 
               </span>
               <span className="min-w-0">
                 <span className="block text-sm font-medium leading-tight text-white">{option.label}</span>
-                <span className="mt-0.5 block text-xs leading-relaxed text-white/50">{option.description}</span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-white/60">{option.description}</span>
               </span>
             </button>
           );
@@ -1512,28 +1563,37 @@ function AuthSelect({
   placeholder: string;
   value: string;
 }) {
+  const errorId = useId();
+
   return (
-    <label className="block">
-      <span className="mb-1.5 block px-1 text-sm font-medium text-white/85">{label}</span>
-      <span className={`glass-field flex h-13 items-center rounded-xl px-3 text-white ${error ? "border-red-400/70" : ""}`}>
-        <select
-          aria-invalid={Boolean(error)}
-          className="w-full bg-transparent text-[15px] outline-none [&>option]:bg-[#161a18]"
-          onChange={(event) => onChange(event.target.value)}
-          value={value}
-        >
-          <option disabled value="">
-            {placeholder}
-          </option>
-          {options.map((option) => (
-            <option key={option} value={option}>
-              {option}
+    <div>
+      <label className="block">
+        <span className="mb-1.5 block px-1 text-sm font-medium text-white/85">{label}</span>
+        <span className={`glass-field flex h-13 items-center rounded-xl px-3 text-white ${error ? "border-red-400/70" : ""}`}>
+          <select
+            aria-describedby={error ? errorId : undefined}
+            aria-invalid={Boolean(error)}
+            className="w-full bg-transparent text-[15px] outline-none [&>option]:bg-[#161a18]"
+            onChange={(event) => onChange(event.target.value)}
+            value={value}
+          >
+            <option disabled value="">
+              {placeholder}
             </option>
-          ))}
-        </select>
-      </span>
-      {error && <span className="mt-1.5 block px-1 text-xs text-red-300">{error}</span>}
-    </label>
+            {options.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+        </span>
+      </label>
+      {error && (
+        <p className="mt-1.5 px-1 text-xs text-red-300" id={errorId}>
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -1549,67 +1609,6 @@ function AuthModeButton({ active, label, onClick }: { active: boolean; label: st
     >
       {label}
     </button>
-  );
-}
-
-function AuthInput({
-  autoComplete,
-  error,
-  icon,
-  inputMode,
-  label,
-  maxLength,
-  onChange,
-  placeholder,
-  trailing,
-  type = "text",
-  value
-}: {
-  autoComplete?: string;
-  error?: string;
-  icon?: ReactNode;
-  inputMode?: "decimal" | "email" | "text";
-  label: string;
-  maxLength?: number;
-  onChange: (value: string) => void;
-  placeholder: string;
-  trailing?: ReactNode;
-  type?: string;
-  value: string;
-}) {
-  return (
-    <label className="block">
-      <span className="mb-1.5 block px-1 text-sm font-medium text-white/85">{label}</span>
-      <span className={`glass-field flex h-13 items-center gap-3 rounded-xl pl-4 pr-2 text-white ${error ? "border-red-400/70" : ""}`}>
-        {icon && <span className="text-white/55">{icon}</span>}
-        <input
-          aria-invalid={Boolean(error)}
-          autoComplete={autoComplete}
-          className="min-w-0 flex-1 bg-transparent py-3 text-[15px] outline-none placeholder:text-white/35"
-          inputMode={inputMode}
-          maxLength={maxLength}
-          onChange={(event) => onChange(event.target.value)}
-          placeholder={placeholder}
-          type={type}
-          value={value}
-        />
-        {trailing}
-      </span>
-      {error && <span className="mt-1.5 block px-1 text-xs leading-relaxed text-red-300">{error}</span>}
-    </label>
-  );
-}
-
-function Alert({ tone, children }: { tone: "error" | "success"; children: ReactNode }) {
-  return (
-    <p
-      className={`rounded-xl border px-4 py-3 text-sm font-medium ${
-        tone === "error" ? "border-red-400/25 bg-red-500/15 text-red-100" : "border-accent/25 bg-accent/15 text-white"
-      }`}
-      role={tone === "error" ? "alert" : "status"}
-    >
-      {children}
-    </p>
   );
 }
 
@@ -1645,7 +1644,7 @@ function AppHeader({
         >
           <UserAvatar avatar={user.avatar} name={user.name} size="sm" />
           <span className="min-w-0">
-            <span className="block text-xs text-white/45">Olá,</span>
+            <span className="block text-xs text-white/55">Olá,</span>
             <span className="block truncate text-lg font-semibold leading-tight">{firstName}</span>
           </span>
         </button>
@@ -1698,7 +1697,7 @@ function HomeView({ next, byId, groupSummary, savedPlan, onOpenPlan, onOpenBuild
   ];
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-6 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-6 lg:space-y-0">
       {next ? (
         <TodayWorkout
           isToday={next.isToday}
@@ -1713,26 +1712,28 @@ function HomeView({ next, byId, groupSummary, savedPlan, onOpenPlan, onOpenBuild
         <EmptyPlan onOpenBuilder={onOpenBuilder} />
       )}
 
-      <section
-        aria-label="Resumo da semana"
-        className="grid grid-cols-4 divide-x divide-white/[0.07] rounded-2xl border border-white/[0.07]"
-      >
-        {planStats.map((stat) => (
-          <div key={stat.label} className="px-3 py-3.5">
-            <p className="text-xl font-semibold tabular-nums">{stat.value}</p>
-            <p className="mt-0.5 text-xs text-white/60">{stat.label}</p>
-            <p className="text-[11px] text-white/35">{stat.helper}</p>
-          </div>
-        ))}
-      </section>
+      <div className="space-y-6">
+        <section
+          aria-label="Resumo da semana"
+          className="grid grid-cols-4 divide-x divide-white/[0.07] rounded-2xl border border-white/[0.07]"
+        >
+          {planStats.map((stat) => (
+            <div key={stat.label} className="px-3 py-3.5">
+              <p className="text-xl font-semibold tabular-nums">{stat.value}</p>
+              <p className="mt-0.5 text-xs text-white/60">{stat.label}</p>
+              <p className="text-[11px] text-white/55">{stat.helper}</p>
+            </div>
+          ))}
+        </section>
 
-      <section>
-        <div className="mb-3 flex items-baseline justify-between">
-          <h3 className="text-sm font-medium text-white/80">Biblioteca</h3>
-          <span className="text-xs text-white/45">{totalGroups} grupos musculares</span>
-        </div>
-        <GroupBars groupSummary={groupSummary} />
-      </section>
+        <section>
+          <div className="mb-3 flex items-baseline justify-between">
+            <h3 className="text-sm font-medium text-white/80">Biblioteca</h3>
+            <span className="text-xs text-white/55">{totalGroups} grupos musculares</span>
+          </div>
+          <GroupBars groupSummary={groupSummary} />
+        </section>
+      </div>
     </section>
   );
 }
@@ -1779,7 +1780,7 @@ function TodayWorkout({ isToday, workout, byId, notes, weeklySets, onOpenPlan, o
         <p className="text-xs font-medium text-accent">
           {isToday ? "Treino de hoje" : "Próximo treino"} · {workout.label}
         </p>
-        <span className="text-xs text-white/45">{workout.intensity}</span>
+        <span className="text-xs text-white/55">{workout.intensity}</span>
       </div>
       <h2 className="mt-2 text-2xl font-semibold leading-tight tracking-tight">{workout.focus}</h2>
       <p className="mt-1 text-sm tabular-nums text-white/55">
@@ -1794,7 +1795,7 @@ function TodayWorkout({ isToday, workout, byId, notes, weeklySets, onOpenPlan, o
             <li key={item.exerciseId} className="flex items-center justify-between gap-3 py-3">
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium">{exercise?.nome}</p>
-                <p className="text-xs text-white/45">{exercise?.grupoMuscular}</p>
+                <p className="text-xs text-white/55">{exercise?.grupoMuscular}</p>
               </div>
               <p className="shrink-0 text-sm tabular-nums text-white/70">
                 {formatPrescription(item)}
@@ -1803,7 +1804,7 @@ function TodayWorkout({ isToday, workout, byId, notes, weeklySets, onOpenPlan, o
           );
         })}
       </ul>
-      <p className="mt-1 text-xs leading-relaxed text-white/45">{notes[0]}</p>
+      <p className="mt-1 text-xs leading-relaxed text-white/55">{notes[0]}</p>
 
       <button
         className="btn-primary mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-xl text-[15px] font-semibold"
@@ -1954,7 +1955,7 @@ function BuilderView({
   return (
     <section className="space-y-6">
       <div>
-        <p className="text-sm text-white/45">
+        <p className="text-sm text-white/55">
           Passo {step + 1} de {builderSteps.length}
         </p>
         <h2 className="text-2xl font-semibold tracking-tight">{builderSteps[step].title}</h2>
@@ -2104,10 +2105,10 @@ function BuilderView({
                 )
               )}
             </div>
-            <p className="mt-2 text-xs text-white/45">O treino só usa exercícios com o que você marcar.</p>
+            <p className="mt-2 text-xs text-white/55">O treino só usa exercícios com o que você marcar.</p>
           </BuilderSection>
           <BuilderSection title="Exercícios favoritos">
-            <p className="-mt-1 mb-2 text-xs leading-relaxed text-white/45">
+            <p className="-mt-1 mb-2 text-xs leading-relaxed text-white/55">
               Os marcados entram primeiro no seu treino. Você pode favoritar outros na aba Exercícios.
             </p>
             <div className="divide-y divide-white/[0.06]">
@@ -2146,7 +2147,7 @@ function BuilderView({
               treino
             </p>
             {hasSavedPlan && (
-              <p className="mt-3 text-xs leading-relaxed text-white/50">
+              <p className="mt-3 text-xs leading-relaxed text-white/60">
                 Ao salvar, este treino substitui o que está na aba Treino.
               </p>
             )}
@@ -2160,13 +2161,13 @@ function BuilderView({
                     <span className="mr-2 text-accent">{day.label}</span>
                     {day.focus}
                   </h4>
-                  <span className="shrink-0 text-xs text-white/45">{day.duration}</span>
+                  <span className="shrink-0 text-xs text-white/55">{day.duration}</span>
                 </div>
                 <ul className="mt-3 space-y-2">
                   {day.exercises.map((item) => (
                     <li key={item.exerciseId} className="flex items-baseline justify-between gap-3 text-sm">
                       <span className="min-w-0 truncate text-white/80">{byId.get(item.exerciseId)?.nome}</span>
-                      <span className="shrink-0 tabular-nums text-white/45">
+                      <span className="shrink-0 tabular-nums text-white/55">
                         {formatPrescription(item)}
                       </span>
                     </li>
@@ -2178,7 +2179,7 @@ function BuilderView({
 
           <section className="border-t border-white/[0.07] pt-5">
             <h3 className="text-sm font-medium text-white/80">Grupos trabalhados na semana</h3>
-            <p className="mb-4 text-xs text-white/45">Total de séries por grupo muscular.</p>
+            <p className="mb-4 text-xs text-white/55">Total de séries por grupo muscular.</p>
             <GroupBars groupSummary={generatedPlan.coverage} />
             <ul className="mt-5 space-y-2 border-l border-white/10 pl-3">
               {generatedPlan.notes.map((note) => (
@@ -2192,7 +2193,7 @@ function BuilderView({
       )}
 
       <div className="action-bar rounded-2xl p-3">
-        <p className="mb-2 text-center text-xs text-white/50">
+        <p className="mb-2 text-center text-xs text-white/60">
           {generatedPlan.days.length} {generatedPlan.days.length === 1 ? "dia" : "dias"} · {formatDuration(preferences.minutesPerSession)} · {goalLabel}
         </p>
         <div className="grid grid-cols-[auto_1fr] gap-2">
@@ -2267,7 +2268,7 @@ function OptionCard({
       </span>
       <span className="min-w-0">
         <span className="block text-sm font-medium leading-tight text-white">{label}</span>
-        <span className="mt-0.5 block text-xs leading-snug text-white/50">{description}</span>
+        <span className="mt-0.5 block text-xs leading-snug text-white/60">{description}</span>
       </span>
     </button>
   );
@@ -2306,7 +2307,7 @@ function CustomNumberField({
         }`}
       >
         <input
-          className="w-full min-w-0 bg-transparent text-[15px] tabular-nums text-white outline-none placeholder:text-white/35"
+          className="w-full min-w-0 bg-transparent text-[15px] tabular-nums text-white outline-none placeholder:text-white/50"
           inputMode="numeric"
           max={max}
           min={min}
@@ -2323,14 +2324,14 @@ function CustomNumberField({
           type="text"
           value={text}
         />
-        <span className="shrink-0 text-sm text-white/45">{unit}</span>
+        <span className="shrink-0 text-sm text-white/55">{unit}</span>
       </span>
       {invalid ? (
         <span className="mt-1.5 block text-xs text-red-300" role="alert">
           Digite um valor de {min} a {max}.
         </span>
       ) : (
-        hint && <span className="mt-1.5 block text-xs text-white/45">{hint}</span>
+        hint && <span className="mt-1.5 block text-xs text-white/55">{hint}</span>
       )}
     </label>
   );
@@ -2408,7 +2409,7 @@ function PlanView({
     return (
       <section className="space-y-5">
         <div>
-          <p className="text-sm text-white/45">Rotina semanal</p>
+          <p className="text-sm text-white/55">Rotina semanal</p>
           <h2 className="text-2xl font-semibold tracking-tight">Treinos</h2>
         </div>
         <EmptyPlan onOpenBuilder={onOpenBuilder} />
@@ -2420,7 +2421,7 @@ function PlanView({
     <section className="space-y-5">
       <div className="flex items-end justify-between">
         <div>
-          <p className="text-sm text-white/45">Rotina semanal</p>
+          <p className="text-sm text-white/55">Rotina semanal</p>
           <h2 className="text-2xl font-semibold tracking-tight">Treinos</h2>
         </div>
         <div className="flex items-center gap-1">
@@ -2465,118 +2466,120 @@ function PlanView({
         ))}
       </div>
 
-      {editingDayId === selectedDay.id ? (
-        <WorkoutEditor
-          byId={byId}
-          day={selectedDay}
-          exercises={exercises}
-          onCancel={() => setEditingDayId(null)}
-          onSave={async (payload) => {
-            const message = await onSaveDay(selectedDay.id, payload);
+      <div className="space-y-5 lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-8 lg:space-y-0">
+        {editingDayId === selectedDay.id ? (
+          <WorkoutEditor
+            byId={byId}
+            day={selectedDay}
+            exercises={exercises}
+            onCancel={() => setEditingDayId(null)}
+            onSave={async (payload) => {
+              const message = await onSaveDay(selectedDay.id, payload);
 
-            if (!message) {
-              setEditingDayId(null);
-            }
+              if (!message) {
+                setEditingDayId(null);
+              }
 
-            return message;
-          }}
-        />
-      ) : (
-        <section className="glass-strong rounded-2xl p-5">
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <h3 className="text-xl font-semibold leading-tight tracking-tight">{selectedDay.focus}</h3>
-              <p className="mt-1 text-sm text-white/55">
-                {selectedDay.duration} · {countLabel(selectedDay.exercises.length, "exercício")}
-              </p>
+              return message;
+            }}
+          />
+        ) : (
+          <section className="glass-strong rounded-2xl p-5">
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <h3 className="text-xl font-semibold leading-tight tracking-tight">{selectedDay.focus}</h3>
+                <p className="mt-1 text-sm text-white/55">
+                  {selectedDay.duration} · {countLabel(selectedDay.exercises.length, "exercício")}
+                </p>
+              </div>
+              <Badge tone={selectedDay.intensity === "Forte" ? "green" : "muted"}>{selectedDay.intensity}</Badge>
             </div>
-            <Badge tone={selectedDay.intensity === "Forte" ? "green" : "muted"}>{selectedDay.intensity}</Badge>
-          </div>
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <button
-              className="btn-primary col-span-2 flex h-11 items-center justify-center gap-2 rounded-xl text-[15px] font-semibold"
-              onClick={() => onStartSession(selectedDay.id)}
-              type="button"
-            >
-              <Play size={16} fill="currentColor" />
-              Começar treino
-            </button>
-            <button
-              className="flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/10 px-3 text-sm font-medium text-white/85 transition hover:bg-white/[0.05]"
-              onClick={() => setEditingDayId(selectedDay.id)}
-              type="button"
-            >
-              <Pencil size={16} />
-              Editar dia
-            </button>
-            <button
-              className="flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-medium text-red-300/90 transition hover:bg-red-500/10"
-              aria-label="Remover dia"
-              onClick={() => setConfirmRemoveId(selectedDay.id)}
-              title="Remover dia"
-              type="button"
-            >
-              <Trash2 size={16} />
-            </button>
-          </div>
-
-          {confirmRemoveId === selectedDay.id && (
-            <div className="mt-4">
-              <ConfirmPanel
-                busy={removing}
-                confirmLabel="Remover dia"
-                description="Esse dia sai da sua semana. Os outros dias do treino continuam iguais."
-                title={"Remover dia de treino"}
-                onCancel={() => setConfirmRemoveId(null)}
-                onConfirm={() => void handleRemoveDay(selectedDay.id)}
-              />
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button
+                className="btn-primary col-span-2 flex h-11 items-center justify-center gap-2 rounded-xl text-[15px] font-semibold"
+                onClick={() => onStartSession(selectedDay.id)}
+                type="button"
+              >
+                <Play size={16} fill="currentColor" />
+                Começar treino
+              </button>
+              <button
+                className="flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/10 px-3 text-sm font-medium text-white/85 transition hover:bg-white/[0.05]"
+                onClick={() => setEditingDayId(selectedDay.id)}
+                type="button"
+              >
+                <Pencil size={16} />
+                Editar dia
+              </button>
+              <button
+                className="flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-medium text-red-300/90 transition hover:bg-red-500/10"
+                aria-label="Remover dia"
+                onClick={() => setConfirmRemoveId(selectedDay.id)}
+                title="Remover dia"
+                type="button"
+              >
+                <Trash2 size={16} />
+              </button>
             </div>
-          )}
 
-          <div className="mt-5 divide-y divide-white/[0.07] border-t border-white/[0.07]">
-            {selectedDay.exercises.map((item, index) => {
-              const exercise = byId.get(item.exerciseId);
+            {confirmRemoveId === selectedDay.id && (
+              <div className="mt-4">
+                <ConfirmPanel
+                  busy={removing}
+                  confirmLabel="Remover dia"
+                  description="Esse dia sai da sua semana. Os outros dias do treino continuam iguais."
+                  title={"Remover dia de treino"}
+                  onCancel={() => setConfirmRemoveId(null)}
+                  onConfirm={() => void handleRemoveDay(selectedDay.id)}
+                />
+              </div>
+            )}
 
-              return (
-                <article key={`${selectedDay.id}-${item.exerciseId}`} className="py-4">
-                  <div className="flex items-baseline gap-3">
-                    <span className="w-5 shrink-0 text-sm tabular-nums text-white/35">{index + 1}</span>
-                    <div className="min-w-0 flex-1">
-                      <button
-                        className="block max-w-full truncate text-left text-[15px] font-medium underline-offset-4 hover:underline"
-                        onClick={() => onOpenExercise(item.exerciseId)}
-                        type="button"
-                      >
-                        {exercise?.nome}
-                      </button>
-                      <p className="text-xs text-white/45">
-                        {exercise?.equipamento} · {exercise?.grupoMuscular}
-                      </p>
+            <div className="mt-5 divide-y divide-white/[0.07] border-t border-white/[0.07]">
+              {selectedDay.exercises.map((item, index) => {
+                const exercise = byId.get(item.exerciseId);
+
+                return (
+                  <article key={`${selectedDay.id}-${item.exerciseId}`} className="py-4">
+                    <div className="flex items-baseline gap-3">
+                      <span className="w-5 shrink-0 text-sm tabular-nums text-white/55">{index + 1}</span>
+                      <div className="min-w-0 flex-1">
+                        <button
+                          className="block max-w-full truncate text-left text-[15px] font-medium underline-offset-4 hover:underline"
+                          onClick={() => onOpenExercise(item.exerciseId)}
+                          type="button"
+                        >
+                          {exercise?.nome}
+                        </button>
+                        <p className="text-xs text-white/55">
+                          {exercise?.equipamento} · {exercise?.grupoMuscular}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="mt-3 grid grid-cols-3 gap-2 pl-8">
-                    <MiniStat label="Séries" value={String(item.sets)} />
-                    <MiniStat label="Reps" value={item.reps} />
-                    <MiniStat label="Pausa" value={item.rest} />
-                  </div>
-                  {item.note && <p className="mt-2 pl-8 text-xs text-accent">{item.note}</p>}
-                </article>
-              );
-            })}
-          </div>
-        </section>
-      )}
+                    <div className="mt-3 grid grid-cols-3 gap-2 pl-8">
+                      <MiniStat label="Séries" value={String(item.sets)} />
+                      <MiniStat label="Reps" value={item.reps} />
+                      <MiniStat label="Pausa" value={item.rest} />
+                    </div>
+                    {item.note && <p className="mt-2 pl-8 text-xs text-accent">{item.note}</p>}
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
-      <section className="px-1">
-        <h3 className="text-sm font-medium text-white/80">Sobre esta semana de treino</h3>
-        <ul className="mt-3 space-y-2 border-l border-white/10 pl-3">
-          {savedPlan.notes.map((note) => (
-            <li key={note} className="text-sm leading-relaxed text-white/55">
-              {note}
-            </li>
-          ))}
-        </ul>
-      </section>
+        <section className="px-1">
+          <h3 className="text-sm font-medium text-white/80">Sobre esta semana de treino</h3>
+          <ul className="mt-3 space-y-2 border-l border-white/10 pl-3">
+            {savedPlan.notes.map((note) => (
+              <li key={note} className="text-sm leading-relaxed text-white/55">
+                {note}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
     </section>
   );
 }
@@ -2622,15 +2625,15 @@ function LibraryView({
   return (
     <section className="space-y-5">
       <div>
-        <p className="text-sm text-white/45">Biblioteca</p>
+        <p className="text-sm text-white/55">Biblioteca</p>
         <h2 className="text-2xl font-semibold tracking-tight">Exercícios</h2>
       </div>
 
       <label className="glass-field flex items-center gap-3 rounded-xl px-4 py-3">
-        <Search aria-hidden="true" size={18} className="text-white/40" />
+        <Search aria-hidden="true" size={18} className="text-white/55" />
         <input
           aria-label="Buscar exercício"
-          className="w-full bg-transparent text-[15px] outline-none placeholder:text-white/40"
+          className="w-full bg-transparent text-[15px] outline-none placeholder:text-white/50"
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder="Nome, músculo ou equipamento"
           type="search"
@@ -2638,7 +2641,7 @@ function LibraryView({
         />
       </label>
 
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="flex gap-2 overflow-x-auto pb-1 lg:flex-wrap">
         {groups.map((group) => (
           <button
             key={group}
@@ -2651,7 +2654,7 @@ function LibraryView({
           >
             {group === favoritesFilter && <Heart size={14} fill="currentColor" className="text-accent" />}
             {group}
-            {group === favoritesFilter && <span className="tabular-nums text-white/50">{favoriteExerciseIds.length}</span>}
+            {group === favoritesFilter && <span className="tabular-nums text-white/60">{favoriteExerciseIds.length}</span>}
           </button>
         ))}
       </div>
@@ -2671,8 +2674,8 @@ function LibraryView({
         />
       </div>
 
-      <div className="-mb-2 flex items-center justify-between gap-3">
-        <p aria-live="polite" className="text-xs text-white/45">
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <p aria-live="polite" className="text-xs text-white/55">
           {total === 0
             ? "Nenhum resultado"
             : visible.length < total
@@ -2680,8 +2683,8 @@ function LibraryView({
               : countLabel(total, "exercício")}
         </p>
         {(query || selectedGroup !== "Todos" || selectedEquipment !== allEquipment) && (
-          <button className="text-xs text-white/70 underline underline-offset-4 hover:text-white" onClick={onClearFilters} type="button">
-            Limpar filtros
+          <button className="text-white/70 underline underline-offset-4 hover:text-white" onClick={onClearFilters} type="button">
+            <span className="text-xs">Limpar filtros</span>
           </button>
         )}
       </div>
@@ -2698,12 +2701,12 @@ function LibraryView({
         </p>
       )}
 
-      <div className="divide-y divide-white/[0.07] border-y border-white/[0.07]">
+      <div className="border-t border-white/[0.07] lg:grid lg:grid-cols-2 lg:gap-x-10">
         {visible.map((exercise) => (
-          <article key={exercise.id} className="flex items-center gap-3 py-3">
+          <article key={exercise.id} className="flex min-w-0 items-center gap-3 border-b border-white/[0.07] py-3">
             <button className="min-w-0 flex-1 text-left" onClick={() => onOpenExercise(exercise.id)} type="button">
               <span className="block truncate text-[15px] font-medium">{exercise.nome}</span>
-              <span className="block text-xs text-white/45">
+              <span className="block text-xs text-white/55">
                 {exercise.grupoMuscular} · {exercise.equipamento}
               </span>
             </button>
@@ -2711,7 +2714,7 @@ function LibraryView({
               aria-label={favorites.has(exercise.id) ? `Tirar ${exercise.nome} dos favoritos` : `Favoritar ${exercise.nome}`}
               aria-pressed={favorites.has(exercise.id)}
               className={`grid size-11 shrink-0 place-items-center rounded-full transition hover:bg-white/[0.06] ${
-                favorites.has(exercise.id) ? "text-accent" : "text-white/35 hover:text-white/70"
+                favorites.has(exercise.id) ? "text-accent" : "text-white/55 hover:text-white/70"
               }`}
               onClick={() => onFavoriteToggle(exercise.id)}
               type="button"
@@ -2792,7 +2795,7 @@ function FavoriteRow({
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium">{exercise.nome}</span>
-        <span className="block text-xs text-white/45">
+        <span className="block text-xs text-white/55">
           {exercise.grupoMuscular} · {exercise.equipamento}
         </span>
       </span>
@@ -2841,7 +2844,7 @@ function ProgressView({
   return (
     <section className="space-y-5">
       <div>
-        <p className="text-sm text-white/45">Evolução</p>
+        <p className="text-sm text-white/55">Evolução</p>
         <h2 className="text-2xl font-semibold tracking-tight">{section === "progress" ? "Progresso" : "Parâmetros"}</h2>
       </div>
 
@@ -2871,39 +2874,43 @@ function ProgressView({
       {section === "parameters" ? (
         <ParametersPanel byId={byId} days={savedDays} logs={logs} memory={loadMemory} onChange={onLoadMemoryChange} />
       ) : (
-        <>
-          <TrainingSummary entries={historyEntries} weeklyGoal={weeklyGoal} onWeeklyGoalChange={onWeeklyGoalChange} />
-          <LoadProgress byId={byId} logs={logs} />
-          <BodySection currentWeight={user.weightKg} heightCm={user.heightCm} metrics={metrics} onAdd={onAddMetric} />
-          <HistoryList byId={byId} logs={logs} onDelete={onDeleteLog} />
+        <div className="space-y-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-10 lg:space-y-0">
+          <div className="min-w-0 space-y-5">
+            <TrainingSummary entries={historyEntries} weeklyGoal={weeklyGoal} onWeeklyGoalChange={onWeeklyGoalChange} />
+            <LoadProgress byId={byId} logs={logs} />
+          </div>
+          <div className="min-w-0 space-y-5">
+            <BodySection currentWeight={user.weightKg} heightCm={user.heightCm} metrics={metrics} onAdd={onAddMetric} />
+            <HistoryList byId={byId} logs={logs} onDelete={onDeleteLog} />
 
-          <section className="border-t border-white/[0.07] pt-5">
-            <div className="flex items-baseline justify-between">
-              <h3 className="text-sm font-medium text-white/80">Seu plano</h3>
-              <span className="text-xs tabular-nums text-white/45">{countLabel(weeklySets, "série")} por semana</span>
-            </div>
-            {savedPlan.days.length ? (
-              <>
-                <p className="mt-3 text-xs text-white/45">Séries por dia</p>
-                <div className="mt-2 flex items-end gap-2">
-                  {setsPerDay.map((day) => (
-                    <div key={day.id} className="flex flex-1 flex-col items-center gap-1">
-                      <div className="flex h-24 w-2.5 items-end rounded-full bg-white/[0.06]">
-                        <div className="bar-fill w-full rounded-full" style={{ height: `${(day.sets / maxDaySets) * 100}%` }} />
+            <section className="border-t border-white/[0.07] pt-5">
+              <div className="flex items-baseline justify-between">
+                <h3 className="text-sm font-medium text-white/80">Seu plano</h3>
+                <span className="text-xs tabular-nums text-white/55">{countLabel(weeklySets, "série")} por semana</span>
+              </div>
+              {savedPlan.days.length ? (
+                <>
+                  <p className="mt-3 text-xs text-white/55">Séries por dia</p>
+                  <div className="mt-2 flex items-end gap-2">
+                    {setsPerDay.map((day) => (
+                      <div key={day.id} className="flex flex-1 flex-col items-center gap-1">
+                        <div className="flex h-24 w-2.5 items-end rounded-full bg-white/[0.06]">
+                          <div className="bar-fill w-full rounded-full" style={{ height: `${(day.sets / maxDaySets) * 100}%` }} />
+                        </div>
+                        <span className="mt-1 text-xs font-medium tabular-nums">{day.sets}</span>
+                        <span className="text-[11px] text-white/55">{day.label}</span>
                       </div>
-                      <span className="mt-1 text-xs font-medium tabular-nums">{day.sets}</span>
-                      <span className="text-[11px] text-white/45">{day.label}</span>
-                    </div>
-                  ))}
-                </div>
-                <p className="mb-3 mt-5 text-xs text-white/45">Mapa muscular</p>
-                <GroupBars groupSummary={savedPlan.coverage} />
-              </>
-            ) : (
-              <p className="mt-2 text-sm text-white/55">Monte um treino para ver a distribuição da semana.</p>
-            )}
-          </section>
-        </>
+                    ))}
+                  </div>
+                  <p className="mb-3 mt-5 text-xs text-white/55">Mapa muscular</p>
+                  <GroupBars groupSummary={savedPlan.coverage} />
+                </>
+              ) : (
+                <p className="mt-2 text-sm text-white/55">Monte um treino para ver a distribuição da semana.</p>
+              )}
+            </section>
+          </div>
+        </div>
       )}
     </section>
   );
@@ -2961,14 +2968,14 @@ function ProfileEditor({
           Altura (cm, de {limits.heightCm.min} a {limits.heightCm.max})
         </span>
         <input
-          className="glass-field h-10 w-full rounded-lg px-3 text-[15px] tabular-nums text-white outline-none placeholder:text-white/30"
+          className="glass-field h-10 w-full rounded-lg px-3 text-[15px] tabular-nums text-white outline-none placeholder:text-white/50"
           inputMode="decimal"
           onChange={(event) => setHeight(decimalInput(event.target.value, 3, 1))}
           placeholder="Ex.: 175"
           value={height}
         />
       </label>
-      <p className="text-xs text-white/45">O peso é atualizado em Corpo, na aba Evolução, ao registrar uma medida.</p>
+      <p className="text-xs text-white/55">O peso é atualizado em Corpo, na aba Evolução, ao registrar uma medida.</p>
       {error && (
         <p className="text-sm text-red-300" role="alert">
           {error}
@@ -3011,7 +3018,7 @@ function ProfessionalSection({
 
   return (
     <section className="space-y-3">
-      <h3 className="px-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-white/40">Profissional</h3>
+      <h3 className="px-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-white/55">Profissional</h3>
       {user.accountType === "ADMIN" && (
         <div className="glass flex items-center gap-2 rounded-2xl px-4 py-3 text-sm">
           <ShieldCheck className="text-accent" size={16} />
@@ -3024,9 +3031,9 @@ function ProfessionalSection({
           <ProfessionalStatusCard professional={professional} />
           {professional.status === "APPROVED" && (
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 px-1 text-sm">
-              <dt className="text-white/45">Especialidade</dt>
+              <dt className="text-white/55">Especialidade</dt>
               <dd>{professional.specialty}</dd>
-              <dt className="text-white/45">Formação</dt>
+              <dt className="text-white/55">Formação</dt>
               <dd>{professional.education}</dd>
             </dl>
           )}
@@ -3061,7 +3068,7 @@ function ProfessionalSection({
 function MenuGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h3 className="mb-2 px-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-white/40">{title}</h3>
+      <h3 className="mb-2 px-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-white/55">{title}</h3>
       <div className="glass divide-y divide-white/[0.06] overflow-hidden rounded-2xl">{children}</div>
     </section>
   );
@@ -3089,9 +3096,9 @@ function MenuRow({
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[15px] font-medium text-white/90">{label}</span>
-        {detail && <span className="block truncate text-xs text-white/45">{detail}</span>}
+        {detail && <span className="block truncate text-xs text-white/55">{detail}</span>}
       </span>
-      <ChevronRight className={`shrink-0 text-white/30 transition ${expanded ? "rotate-90" : ""}`} size={17} />
+      <ChevronRight className={`shrink-0 text-white/55 transition ${expanded ? "rotate-90" : ""}`} size={17} />
     </>
   );
   const className = "flex min-h-[60px] w-full items-center gap-3 px-4 py-2.5 text-left transition hover:bg-white/[0.03]";
@@ -3134,6 +3141,31 @@ function AccountSection({
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const [exporting, setExporting] = useState(false);
+
+  async function downloadData() {
+    setExporting(true);
+
+    try {
+      const response = await apiFetch(authToken, "/api/me/export");
+
+      if (!response.ok) {
+        throw new Error();
+      }
+
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `coreup-meus-dados-${new Date().toLocaleDateString("sv-SE")}.json`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      toast("Seus dados foram baixados.");
+    } catch {
+      toast("Não foi possível baixar seus dados. Tente de novo.", "error");
+    } finally {
+      setExporting(false);
+    }
+  }
 
   async function handleDelete(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -3188,11 +3220,21 @@ function AccountSection({
         {managingData && (
           <div className="px-4 pb-4 pt-3">
             <p className="text-sm leading-relaxed text-white/55">
-              Seus planos, histórico de treinos e medidas ficam guardados na sua conta enquanto ela existir.
+              Seus planos, histórico de treinos e medidas ficam guardados na sua conta enquanto ela existir. Você pode
+              baixar uma cópia de tudo quando quiser.
             </p>
+            <button
+              className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/10 text-sm font-medium text-white/85 transition hover:bg-white/[0.05] disabled:opacity-60"
+              disabled={exporting}
+              onClick={() => void downloadData()}
+              type="button"
+            >
+              {exporting ? <Loader2 className="animate-spin" size={16} /> : <Download size={16} />}
+              Baixar meus dados
+            </button>
             {!confirming ? (
               <button
-                className="mt-3 text-[13px] text-white/40 underline underline-offset-4 transition hover:text-red-300"
+                className="mt-3 text-[13px] text-white/55 underline underline-offset-4 transition hover:text-red-300"
                 onClick={() => setConfirming(true)}
                 type="button"
               >
@@ -3205,15 +3247,20 @@ function AccountSection({
                   Isso apaga definitivamente sua conta, seus planos, seu histórico e suas medidas. Não tem volta.
                 </p>
                 <input
+                  aria-label="Senha atual"
                   autoComplete="current-password"
-                  className="h-11 w-full rounded-xl border border-red-400/25 bg-white/[0.06] px-3 text-sm text-white outline-none placeholder:text-white/35 focus:border-red-300/60"
+                  className="h-11 w-full rounded-xl border border-red-400/25 bg-white/[0.06] px-3 text-sm text-white outline-none placeholder:text-white/50 focus:border-red-300 focus:ring-1 focus:ring-red-300"
                   maxLength={limits.password.max}
                   onChange={(event) => setPassword(event.target.value)}
                   placeholder="Confirme com sua senha"
                   type="password"
                   value={password}
                 />
-                {error && <p className="text-sm font-medium text-red-200">{error}</p>}
+                {error && (
+                  <p className="text-sm font-medium text-red-200" role="alert">
+                    {error}
+                  </p>
+                )}
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     className="h-11 rounded-xl border border-white/10 text-sm font-medium text-white/80 transition hover:bg-white/[0.05]"
@@ -3261,7 +3308,7 @@ function GroupBars({ groupSummary }: { groupSummary: Record<string, number> }) {
           <div key={group}>
             <div className="mb-1.5 flex justify-between text-xs">
               <span className="text-white/70">{group}</span>
-              <span className="tabular-nums text-white/45">{amount}</span>
+              <span className="tabular-nums text-white/55">{amount}</span>
             </div>
             <div className="h-1.5 rounded-full bg-white/[0.06]">
               <div className="bar-fill h-full rounded-full" style={{ width: `${(amount / max) * 100}%` }} />
@@ -3275,9 +3322,49 @@ function GroupBars({ groupSummary }: { groupSummary: Record<string, number> }) {
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[11px] text-white/40">{label}</p>
+      <p className="text-[11px] text-white/55">{label}</p>
       <p className="mt-0.5 text-sm font-medium tabular-nums">{value}</p>
     </div>
+  );
+}
+
+function SideNavigation({
+  activeTab,
+  tabs: visibleTabs,
+  onChange
+}: {
+  activeTab: TabId;
+  tabs: NavTab[];
+  onChange: (tab: TabId) => void;
+}) {
+  return (
+    <nav
+      aria-label="Principal"
+      className="fixed inset-y-0 left-0 z-10 hidden w-60 flex-col gap-1 border-r border-white/[0.07] bg-[#0e110f] px-3 py-6 lg:flex"
+    >
+      <p className="mb-5 flex items-center gap-2.5 px-3 text-lg font-semibold tracking-tight">
+        <BrandMark />
+        CoreUp
+      </p>
+      {visibleTabs.map((tab) => {
+        const active = activeTab === tab.id;
+
+        return (
+          <button
+            key={tab.id}
+            aria-current={active ? "page" : undefined}
+            className={`flex h-11 items-center gap-3 rounded-xl px-3 text-left transition ${
+              active ? "bg-white/[0.08] text-accent" : "text-white/70 hover:bg-white/[0.04] hover:text-white"
+            }`}
+            onClick={() => onChange(tab.id)}
+            type="button"
+          >
+            <tab.icon aria-hidden="true" size={19} strokeWidth={active ? 2.2 : 1.8} />
+            <span className="text-sm font-medium">{tab.title}</span>
+          </button>
+        );
+      })}
+    </nav>
   );
 }
 
@@ -3291,7 +3378,10 @@ function BottomNavigation({
   onChange: (tab: TabId) => void;
 }) {
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-10 mx-auto max-w-[430px] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+    <nav
+      aria-label="Principal"
+      className="fixed inset-x-0 bottom-0 z-10 mx-auto max-w-[430px] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden"
+    >
       <div
         className="glass-nav grid gap-0.5 rounded-full p-1.5"
         style={{ gridTemplateColumns: `repeat(${visibleTabs.length}, minmax(0, 1fr))` }}
@@ -3303,6 +3393,7 @@ function BottomNavigation({
             <button
               key={tab.id}
               aria-current={active ? "page" : undefined}
+              aria-label={tab.title}
               className={`flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-full font-medium transition ${
                 active
                   ? "bg-white/[0.12] text-accent shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"

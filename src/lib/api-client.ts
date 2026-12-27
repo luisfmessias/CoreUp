@@ -1,6 +1,8 @@
 import type { AvatarConfig } from "@/lib/avatar";
 import type { RequestStatus } from "@/lib/professional";
 
+export const authStorageKey = "coreup.auth.token";
+
 export function apiFetch(token: string, path: string, init: RequestInit = {}) {
   return fetch(path, {
     ...init,

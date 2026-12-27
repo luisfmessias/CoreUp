@@ -2,6 +2,7 @@ import { NextRequest, after } from "next/server";
 import { issueAuthToken } from "@/lib/auth-tokens";
 import { canSendEmail, sendPasswordResetEmail } from "@/lib/email";
 import { badRequest, json, tooManyRequests } from "@/lib/http";
+import { legal } from "@/lib/legal";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, getClientIp, limits, recordAttempt } from "@/lib/rate-limit";
 import { forgotPasswordSchema } from "@/lib/schemas";
@@ -11,7 +12,7 @@ export async function POST(request: NextRequest) {
     const { email } = forgotPasswordSchema.parse(await request.json());
 
     if (!canSendEmail()) {
-      return json({ error: "A recuperação por e-mail ainda não está disponível. Fale com o suporte." }, 503);
+      return json({ error: `A recuperação por e-mail ainda não está disponível. Escreva para ${legal.contactEmail}.` }, 503);
     }
 
     const checks = [limits.resetByEmail(email), limits.resetByIp(getClientIp(request))];
