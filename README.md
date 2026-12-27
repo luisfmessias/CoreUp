@@ -64,11 +64,16 @@ cadastro para comecar.
 | `DATABASE_URL_UNPOOLED` | sim | URL direta do Postgres, usada pelas migrations |
 | `JWT_SECRET` | em producao | segredo de assinatura das sessoes |
 | `SESSION_TTL_DAYS` | nao | validade da sessao em dias, padrao `30` |
-| `RESEND_API_KEY` | para enviar e-mails | chave do [Resend](https://resend.com) |
-| `EMAIL_FROM` | para enviar e-mails | remetente, de um dominio verificado no Resend |
+| `GMAIL_USER` | para enviar e-mails | conta do Gmail que envia os e-mails |
+| `GMAIL_APP_PASSWORD` | para enviar e-mails | [senha de app](https://myaccount.google.com/apppasswords) dessa conta, nao a senha normal |
+| `RESEND_API_KEY` | alternativa ao Gmail | chave do [Resend](https://resend.com) |
+| `EMAIL_FROM` | alternativa ao Gmail | remetente, de um dominio verificado no Resend |
 | `APP_URL` | recomendada | endereco publico usado nos links dos e-mails; na Vercel, o padrao e o dominio de producao |
 
-Sem `RESEND_API_KEY` e `EMAIL_FROM`, em desenvolvimento o link do e-mail aparece
+Se os dois estiverem configurados, o Gmail e usado. Ao trocar de provedor,
+atualize tambem a Politica de Privacidade, que cita quem envia os e-mails.
+
+Sem nenhum dos dois, em desenvolvimento o link do e-mail aparece
 no terminal. Em producao, "Esqueci minha senha" avisa que o envio nao esta
 disponivel e o aviso de confirmar e-mail fica oculto. A pagina inicial e
 estatica, entao faca um novo deploy depois de mudar essas variaveis.

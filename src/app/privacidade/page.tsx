@@ -101,7 +101,7 @@ export default function PrivacyPage() {
               em São Paulo.
             </li>
             <li>
-              <strong>Resend:</strong> envio dos e-mails de confirmação e de troca de senha. Recebe apenas o seu nome,
+              <strong>Google (Gmail):</strong> envio dos e-mails de confirmação e de troca de senha. Recebe apenas o seu nome,
               o seu e-mail e o conteúdo da mensagem. É uma empresa dos Estados Unidos, com as mesmas garantias de
               transferência internacional.
             </li>

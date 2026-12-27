@@ -1,3 +1,5 @@
+import nodemailer from "nodemailer";
+
 const appName = "CoreUp";
 
 // Links de e-mail nunca usam o Host da requisição: ele pode ser forjado para roubar o token.
@@ -15,8 +17,52 @@ function appUrl() {
   return process.env.NODE_ENV === "production" ? null : "http://localhost:3000";
 }
 
-function hasProvider() {
+// O Google mostra a senha de app em blocos separados por espaço, mas ela vale sem eles.
+function gmailAccount() {
+  const user = process.env.GMAIL_USER?.trim();
+  const pass = process.env.GMAIL_APP_PASSWORD?.replace(/\s+/g, "");
+  return user && pass ? { user, pass } : null;
+}
+
+function hasResend() {
   return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+}
+
+function hasProvider() {
+  return Boolean(gmailAccount()) || hasResend();
+}
+
+// O Gmail tem prioridade quando os dois estão configurados.
+async function deliver(mail: { to: string; subject: string; text: string; html: string }) {
+  const gmail = gmailAccount();
+
+  if (gmail) {
+    const transport = nodemailer.createTransport({
+      host: "smtp.gmail.com",
+      port: 465,
+      secure: true,
+      auth: gmail,
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 10_000
+    });
+    await transport.sendMail({ ...mail, from: { name: appName, address: gmail.user } });
+    return;
+  }
+
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ ...mail, from: process.env.EMAIL_FROM, to: [mail.to] }),
+    signal: AbortSignal.timeout(10_000)
+  });
+
+  if (!response.ok) {
+    throw new Error(`Falha ao enviar e-mail: ${response.status} ${await response.text()}`);
+  }
 }
 
 // Fora de produção, sem provedor configurado, o link aparece no terminal do npm run dev.
@@ -45,31 +91,18 @@ async function sendActionEmail(message: {
   }
 
   const firstName = message.name.trim().split(/\s+/)[0];
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      from: process.env.EMAIL_FROM,
-      to: [message.to],
-      subject: message.subject,
-      text: `Olá, ${firstName}!\n\n${message.intro}\n\n${message.action}: ${url}\n\n${message.footer}\n\n${appName}`,
-      html: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#16201b">
+  await deliver({
+    to: message.to,
+    subject: message.subject,
+    text: `Olá, ${firstName}!\n\n${message.intro}\n\n${message.action}: ${url}\n\n${message.footer}\n\n${appName}`,
+    html: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#16201b">
 <h1 style="font-size:20px;margin:0 0 16px">${appName}</h1>
 <p>Olá, ${escapeHtml(firstName)}!</p>
 <p>${message.intro}</p>
 <p style="margin:24px 0"><a href="${url}" style="background:#7cc6a0;color:#0a1a12;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">${message.action}</a></p>
 <p style="font-size:13px;color:#55605a">${message.footer}</p>
 </div>`
-    }),
-    signal: AbortSignal.timeout(10_000)
   });
-
-  if (!response.ok) {
-    throw new Error(`Falha ao enviar e-mail: ${response.status} ${await response.text()}`);
-  }
 }
 
 export function sendPasswordResetEmail(user: { email: string; name: string }, token: string) {
