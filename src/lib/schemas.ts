@@ -224,7 +224,8 @@ export const preferencesSchema = z.object({
   minutesPerSession: z.number().int().min(15).max(180),
   availableEquipment: z.array(z.string().max(40)).max(20),
   favoriteExerciseIds: z.array(z.number().int().positive()).max(200),
-  loadMemory: z.enum(["workout", "exercise"]).optional()
+  loadMemory: z.enum(["workout", "exercise"]).optional(),
+  weeklyGoal: z.number().int().min(1).max(7).optional()
 });
 
 export const planSchema = z.object({

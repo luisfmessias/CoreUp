@@ -112,15 +112,6 @@ export function bestLoadFor(logs: ApiWorkoutLog[], exerciseId: number) {
   }, 0);
 }
 
-export function loadSeriesFor(logs: ApiWorkoutLog[], exerciseId: number) {
-  return logs
-    .map((log) => ({
-      date: log.performedAt,
-      value: Math.max(0, ...log.sets.filter((set) => set.exerciseId === exerciseId && set.done).map((set) => set.loadKg ?? 0))
-    }))
-    .filter((point) => point.value > 0)
-    .reverse();
-}
 
 export function exercisesWithLoad(logs: ApiWorkoutLog[]) {
   const counts = new Map<number, number>();
@@ -167,6 +158,28 @@ export function weekStreak(logs: Pick<ApiWorkoutLog, "performedAt">[], now = new
   return streak;
 }
 
+export function bestWeekStreak(logs: Pick<ApiWorkoutLog, "performedAt">[]) {
+  const weeks = [...new Set(logs.map((log) => weekStart(new Date(log.performedAt))))].sort((a, b) => a - b);
+  const week = 7 * 24 * 60 * 60 * 1000;
+  let best = 0;
+  let streak = 0;
+
+  weeks.forEach((start, index) => {
+    streak = index && Math.round((start - weeks[index - 1]) / week) === 1 ? streak + 1 : 1;
+    best = Math.max(best, streak);
+  });
+
+  return best;
+}
+
+// Dias diferentes com treino na semana atual.
+export function trainedDaysThisWeek(logs: Pick<ApiWorkoutLog, "performedAt">[], now = new Date()) {
+  const start = weekStart(now);
+  return new Set(
+    logs.map((log) => new Date(log.performedAt)).filter((date) => weekStart(date) === start).map(dayKey)
+  ).size;
+}
+
 // Calendário do mês em semanas de segunda a domingo; null preenche os dias de fora do mês.
 export function monthGrid(year: number, month: number) {
   const lead = (new Date(year, month, 1).getDay() + 6) % 7;
@@ -198,6 +211,39 @@ export function personalRecords(sets: Pick<ApiLogSet, "exerciseId" | "loadKg" | 
       return previous > 0 && load > previous;
     })
     .map(([exerciseId, load]) => ({ exerciseId, load }));
+}
+
+// Repetições previstas para já deixar a série preenchida: usa o menor número da faixa ("8-12" vira 8).
+export function plannedReps(reps: string | undefined) {
+  if (!reps || isTimedPrescription(reps)) {
+    return "";
+  }
+
+  const first = reps.match(/\d+/)?.[0] ?? "";
+  return Number(first) >= 1 && Number(first) <= 100 ? first : "";
+}
+
+// 1RM estimado pela fórmula de Epley; acima de 12 repetições a estimativa deixa de ser confiável.
+function estimatedMax(loadKg: number, reps: number) {
+  return reps === 1 ? loadKg : loadKg * (1 + reps / 30);
+}
+
+export type ExerciseMetric = "load" | "volume" | "max";
+
+export function exerciseSeries(logs: ApiWorkoutLog[], exerciseId: number, metric: ExerciseMetric) {
+  return logs
+    .map((log) => {
+      const sets = log.sets.filter((set) => set.exerciseId === exerciseId && set.done && set.loadKg);
+      const values = sets.map((set) => {
+        if (metric === "load") return set.loadKg!;
+        if (!set.reps) return 0;
+        return metric === "volume" ? set.loadKg! * set.reps : set.reps <= 12 ? estimatedMax(set.loadKg!, set.reps) : 0;
+      });
+      const value = metric === "volume" ? values.reduce((total, item) => total + item, 0) : Math.max(0, ...values);
+      return { date: log.performedAt, value: Math.round(value * 10) / 10 };
+    })
+    .filter((point) => point.value > 0)
+    .reverse();
 }
 
 export function isTimedPrescription(reps: string) {

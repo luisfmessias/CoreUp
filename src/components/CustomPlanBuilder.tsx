@@ -247,7 +247,7 @@ export function CustomPlanBuilder({
         </p>
       )}
 
-      <div className="glass-nav sticky bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-10 rounded-2xl p-3">
+      <div className="action-bar rounded-2xl p-3">
         <p className="mb-2 text-center text-xs text-white/50">
           {filledDays} {filledDays === 1 ? "dia" : "dias"} com treino · {totalExercises} {totalExercises === 1 ? "exercício" : "exercícios"}
           {hasSavedPlan && " · substitui o treino atual"}

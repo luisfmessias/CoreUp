@@ -1,20 +1,22 @@
 "use client";
 
-import { AlertCircle, Check, ChevronDown, ChevronRight, CircleHelp, Loader2, Minus, Plus, Timer, Trophy, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { Check, ChevronDown, ChevronRight, CircleHelp, Loader2, Minus, Plus, Timer, Trophy, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   formatKg,
   isTimedPrescription,
   lastSetsFor,
   logVolume,
   personalRecords,
+  plannedReps,
   type ApiWorkoutLog,
   type LoadScope
 } from "@/lib/history";
 import { decimalInput, limits, parseDecimal } from "@/lib/limits";
 import type { Exercise, WorkoutDay } from "@/types/fitness";
+import { prepareRestSound, RestTimer, type RestState } from "@/components/RestTimer";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { toast } from "@/components/ui/Toaster";
 
 // auto: valor sugerido pelo histórico, que pode ser trocado quando a preferência de carga muda.
 type SetEntry = { load: string; reps: string; done: boolean; auto?: boolean };
@@ -22,6 +24,7 @@ type SessionExercise = { exerciseId: number; base?: number; sets: SetEntry[] };
 type SessionState = {
   dayId: string;
   startedAt: number;
+  rest?: RestState | null;
   exercises: SessionExercise[];
 };
 
@@ -58,12 +61,14 @@ function writeSession(userId: string, state: SessionState | null) {
 const plannedCount = (day: WorkoutDay, exerciseId: number) =>
   Math.max(day.exercises.find((item) => item.exerciseId === exerciseId)?.sets || 3, 1);
 
-function suggestion(logs: ApiWorkoutLog[], exerciseId: number, scope: LoadScope | null, index: number) {
+const plannedFor = (day: WorkoutDay, exerciseId: number) => day.exercises.find((item) => item.exerciseId === exerciseId);
+
+function suggestion(day: WorkoutDay, logs: ApiWorkoutLog[], exerciseId: number, scope: LoadScope | null, index: number) {
   const last = lastSetsFor(logs, exerciseId, scope)?.sets ?? [];
   const previous = last[index] ?? last[last.length - 1];
   return {
     load: previous?.loadKg ? String(previous.loadKg).replace(".", ",") : "",
-    reps: previous?.reps ? String(previous.reps) : ""
+    reps: previous?.reps ? String(previous.reps) : plannedReps(plannedFor(day, exerciseId)?.reps)
   };
 }
 
@@ -76,7 +81,7 @@ function buildSession(day: WorkoutDay, logs: ApiWorkoutLog[], scope: LoadScope |
       return {
         exerciseId: item.exerciseId,
         base: count,
-        sets: Array.from({ length: count }, (_, index) => ({ ...suggestion(logs, item.exerciseId, scope, index), done: false, auto: true }))
+        sets: Array.from({ length: count }, (_, index) => ({ ...suggestion(day, logs, item.exerciseId, scope, index), done: false, auto: true }))
       };
     })
   };
@@ -90,7 +95,7 @@ function refreshSuggestions(state: SessionState, day: WorkoutDay, logs: ApiWorko
       ...item,
       base: item.base ?? plannedCount(day, item.exerciseId),
       sets: item.sets.map((set, index) =>
-        set.done || set.auto === false ? set : { ...set, ...suggestion(logs, item.exerciseId, scope, index), auto: true }
+        set.done || set.auto === false ? set : { ...set, ...suggestion(day, logs, item.exerciseId, scope, index), auto: true }
       )
     }))
   };
@@ -151,7 +156,7 @@ export function WorkoutSession({
   const [removingIndex, setRemovingIndex] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [saving, setSaving] = useState(false);
-  const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
+
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
   const [finished, setFinished] = useState<{ log: ApiWorkoutLog; records: Array<{ exerciseId: number; load: number }> } | null>(
     null
@@ -180,19 +185,31 @@ export function WorkoutSession({
     return () => window.clearInterval(interval);
   }, []);
 
-  useEffect(() => {
-    if (!toast) {
-      return;
-    }
-
-    const timeout = window.setTimeout(() => setToast(null), 4500);
-    return () => window.clearTimeout(timeout);
-  }, [toast]);
 
   const doneCount = session.exercises.reduce((total, item) => total + item.sets.filter((set) => set.done).length, 0);
   const totalCount = session.exercises.reduce((total, item) => total + item.sets.length, 0);
 
-  const showToast = (message: string) => setToast({ id: Date.now(), message });
+  const showToast = (message: string) => toast(message, "error");
+  const isTimed = (exerciseId: number) => isTimedPrescription(plannedFor(day, exerciseId)?.reps ?? "");
+  const clearRest = useCallback(() => setSession((current) => ({ ...current, rest: null })), []);
+
+  function startRest(exerciseId: number) {
+    const seconds = Number.parseInt(plannedFor(day, exerciseId)?.rest ?? "", 10) || 60;
+    prepareRestSound();
+    setNow(Date.now());
+    setSession((current) => ({ ...current, rest: { endsAt: Date.now() + seconds * 1000, seconds } }));
+  }
+
+  function adjustRest(seconds: number) {
+    setSession((current) =>
+      current.rest
+        ? {
+            ...current,
+            rest: { endsAt: current.rest.endsAt + seconds * 1000, seconds: Math.max(1, current.rest.seconds + seconds) }
+          }
+        : current
+    );
+  }
 
   function setOpen(index: number, open: boolean) {
     setOpenIndexes((current) => {
@@ -219,8 +236,24 @@ export function WorkoutSession({
 
   function toggleDone(exerciseIndex: number, setIndex: number) {
     const item = session.exercises[exerciseIndex];
+    const marking = !item.sets[setIndex].done;
+
+    // Sem repetições a série entraria no histórico sem volume.
+    if (marking && !isTimed(item.exerciseId) && !item.sets[setIndex].reps) {
+      showToast("Informe quantas repetições você fez nesta série.");
+      return;
+    }
+
     const nextSets = item.sets.map((set, position) => (position === setIndex ? { ...set, done: !set.done } : set));
-    updateSet(exerciseIndex, setIndex, { done: !item.sets[setIndex].done });
+    updateSet(exerciseIndex, setIndex, { done: marking });
+
+    const workoutDone = session.exercises.every((other, index) => (index === exerciseIndex ? nextSets.every((set) => set.done) : isComplete(other)));
+
+    if (marking && !workoutDone) {
+      startRest(item.exerciseId);
+    } else {
+      clearRest();
+    }
 
     // Ao completar o exercício, fecha o cartão e abre o próximo pendente.
     if (nextSets.every((set) => set.done)) {
@@ -250,7 +283,10 @@ export function WorkoutSession({
   async function finish() {
     for (const [exerciseIndex, item] of session.exercises.entries()) {
       const name = byId.get(item.exerciseId)?.nome ?? "exercício";
-      const invalid = item.sets.findIndex((set) => set.done && (loadInvalid(set.load) || repsInvalid(set.reps)));
+      const needsReps = !isTimed(item.exerciseId);
+      const invalid = item.sets.findIndex(
+        (set) => set.done && (loadInvalid(set.load) || repsInvalid(set.reps) || (needsReps && !set.reps))
+      );
 
       if (invalid !== -1) {
         const set = item.sets[invalid];
@@ -258,7 +294,7 @@ export function WorkoutSession({
         showToast(
           loadInvalid(set.load)
             ? `Série ${invalid + 1} de ${name}: a carga deve ficar entre 0 e ${limits.loadKg.max} kg.`
-            : `Série ${invalid + 1} de ${name}: as repetições devem ficar entre ${limits.reps.min} e ${limits.reps.max}.`
+            : `Série ${invalid + 1} de ${name}: informe as repetições, entre ${limits.reps.min} e ${limits.reps.max}.`
         );
         return;
       }
@@ -282,7 +318,6 @@ export function WorkoutSession({
       return;
     }
 
-    setToast(null);
     setSaving(true);
     const log = await onSave({
       workoutId: day.id,
@@ -352,28 +387,6 @@ export function WorkoutSession({
 
   return (
     <section className="space-y-4">
-      {toast &&
-        createPortal(
-          <div className="fixed inset-x-0 top-[max(1rem,env(safe-area-inset-top))] z-50 mx-auto w-full max-w-[430px] px-4">
-            <div
-              key={toast.id}
-              className="animate-fade-up flex items-start gap-3 rounded-2xl border border-red-400/30 bg-[#2a1414] p-4 text-sm text-red-50 shadow-[0_16px_40px_rgba(0,0,0,0.55)]"
-              role="alert"
-            >
-              <AlertCircle className="mt-0.5 shrink-0 text-red-300" size={18} />
-              <p className="min-w-0 flex-1 leading-relaxed">{toast.message}</p>
-              <button
-                aria-label="Fechar aviso"
-                className="-m-1 grid size-7 shrink-0 place-items-center rounded-full text-red-100/70 transition hover:bg-white/10 hover:text-white"
-                onClick={() => setToast(null)}
-                type="button"
-              >
-                <X size={16} />
-              </button>
-            </div>
-          </div>,
-          document.body
-        )}
 
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -460,7 +473,7 @@ export function WorkoutSession({
                 {last && !timed && (
                   <p className="-mt-1 text-xs text-white/40">
                     Última vez{loadScope ? " neste treino" : ""}:{" "}
-                    {last.sets.map((set) => `${set.loadKg ? formatKg(set.loadKg) : "-"} × ${set.reps ?? "-"}`).join(" · ")}
+                    {last.sets.map((set) => `${set.loadKg ? formatKg(set.loadKg) : "sem carga"} × ${set.reps ?? "-"}`).join(" · ")}
                   </p>
                 )}
 
@@ -602,7 +615,9 @@ export function WorkoutSession({
           }}
         />
       )}
-      <div className="glass-nav sticky bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-10 grid grid-cols-[auto_1fr] gap-2 rounded-2xl p-3">
+      <div className="action-bar rounded-2xl p-3">
+        {session.rest && <RestTimer now={now} rest={session.rest} onAdjust={adjustRest} onFinish={clearRest} />}
+        <div className="grid grid-cols-[auto_1fr] gap-2">
         <button
           className="h-11 rounded-xl px-4 text-sm font-medium text-red-300/90 transition hover:bg-red-500/10"
           disabled={saving}
@@ -620,6 +635,7 @@ export function WorkoutSession({
           {saving ? <Loader2 className="animate-spin" size={18} /> : <Check size={18} />}
           Concluir treino
         </button>
+        </div>
       </div>
     </section>
   );

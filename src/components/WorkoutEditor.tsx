@@ -248,7 +248,7 @@ export function WorkoutEditor({
         </p>
       )}
 
-      <div className="glass-nav sticky bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-10 grid grid-cols-2 gap-2 rounded-2xl p-3">
+      <div className="action-bar grid grid-cols-2 gap-2 rounded-2xl p-3">
         <button
           className="h-11 rounded-xl border border-white/10 text-sm font-medium text-white/80 transition hover:bg-white/[0.05]"
           disabled={saving}

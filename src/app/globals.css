@@ -113,6 +113,42 @@ select:focus-visible {
   -webkit-backdrop-filter: blur(20px) saturate(140%);
 }
 
+/* Barra de ação que acompanha a rolagem: fundo sólido e uma faixa que esconde o conteúdo atrás dela. */
+@utility action-bar {
+  position: sticky;
+  bottom: calc(5.75rem + env(safe-area-inset-bottom));
+  z-index: 10;
+  background: #141816;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -1.75rem -1rem -7rem;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent, var(--color-ink) 1.75rem);
+  }
+
+  /* O ::before fica atrás do fundo sólido da própria barra. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: #141816;
+  }
+
+  @media (width >= 64rem) {
+    bottom: 1.5rem;
+
+    &::before {
+      bottom: -1.5rem;
+    }
+  }
+}
+
 @utility glass-inset {
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.06);

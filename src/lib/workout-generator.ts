@@ -27,6 +27,8 @@ export type GeneratorPreferences = {
   availableEquipment: string[];
   favoriteExerciseIds: number[];
   loadMemory?: LoadMemory;
+  // Meta de dias de treino por semana; sem valor, usa a quantidade de dias do plano.
+  weeklyGoal?: number;
 };
 
 // "workout": a carga sugerida vem só do mesmo dia de treino; "exercise": de qualquer dia.

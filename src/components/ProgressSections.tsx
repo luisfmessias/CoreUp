@@ -1,9 +1,12 @@
 "use client";
 
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Loader2, Trash2, X } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Flame, Loader2, Minus, Plus, Trash2, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import {
+  bestLoadFor,
+  bestWeekStreak,
   dayKey,
+  exerciseSeries,
   exercisesWithLoad,
   formatDuration,
   formatKg,
@@ -13,15 +16,17 @@ import {
   isTimedPrescription,
   lastSetsFor,
   loadScopeFor,
-  loadSeriesFor,
+
   logTitle,
   logVolume,
   monthCount,
   monthGrid,
+  trainedDaysThisWeek,
   weekStreak,
   type ApiBodyMetric,
   type ApiHistoryEntry,
-  type ApiWorkoutLog
+  type ApiWorkoutLog,
+  type ExerciseMetric
 } from "@/lib/history";
 import { checkOptionalRange, decimalInput, limits, parseDecimal } from "@/lib/limits";
 import { countLabel } from "@/lib/text";
@@ -33,10 +38,19 @@ import { LineChart } from "@/components/ui/LineChart";
 const weekdayInitials = ["S", "T", "Q", "Q", "S", "S", "D"];
 const monthOf = (date: Date) => date.getFullYear() * 12 + date.getMonth();
 
-export function TrainingSummary({ entries }: { entries: ApiHistoryEntry[] }) {
+export function TrainingSummary({
+  entries,
+  weeklyGoal,
+  onWeeklyGoalChange
+}: {
+  entries: ApiHistoryEntry[];
+  weeklyGoal: number;
+  onWeeklyGoalChange: (goal: number) => void;
+}) {
   const today = new Date();
   const currentMonth = monthOf(today);
-  const firstMonth = Math.min(currentMonth, entries.length ? monthOf(new Date(entries[entries.length - 1].performedAt)) : currentMonth);
+  // Sempre dá para voltar um ano, mesmo que o primeiro treino seja deste mês.
+  const firstMonth = Math.min(currentMonth - 12, entries.length ? monthOf(new Date(entries[entries.length - 1].performedAt)) : currentMonth);
   const [viewMonth, setViewMonth] = useState(currentMonth);
   const [open, setOpen] = useState<{ key: string; left: number; top: number; arrow: number } | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
@@ -55,6 +69,9 @@ export function TrainingSummary({ entries }: { entries: ApiHistoryEntry[] }) {
   const trainedDays = cells.filter((date) => date && byDay.has(dayKey(date))).length;
   const monthLabel = new Date(year, month, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
   const streak = weekStreak(entries);
+  const bestStreak = bestWeekStreak(entries);
+  const weekDays = trainedDaysThisWeek(entries, today);
+  const goalReached = weekDays >= weeklyGoal;
   const stats = [
     { label: "Treinos no mês", value: monthCount(entries) },
     { label: streak === 1 ? "Semana seguida" : "Semanas seguidas", value: streak },
@@ -112,10 +129,55 @@ export function TrainingSummary({ entries }: { entries: ApiHistoryEntry[] }) {
         ))}
       </div>
 
+      <div className="mt-5 rounded-xl border border-white/[0.07] p-3.5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-sm font-medium">Meta da semana</p>
+            <p aria-live="polite" className={`text-xs ${goalReached ? "text-accent" : "text-white/55"}`}>
+              {goalReached
+                ? `Meta cumprida: ${countLabel(weekDays, "dia")} de treino`
+                : `${weekDays} de ${countLabel(weeklyGoal, "dia")} de treino`}
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-1">
+            <button
+              aria-label="Diminuir a meta da semana"
+              className="grid size-10 place-items-center rounded-full bg-white/[0.05] text-white/80 transition hover:bg-white/10 disabled:opacity-30"
+              disabled={weeklyGoal <= 1}
+              onClick={() => onWeeklyGoalChange(weeklyGoal - 1)}
+              type="button"
+            >
+              <Minus size={16} />
+            </button>
+            <span className="w-6 text-center text-lg font-semibold tabular-nums">{weeklyGoal}</span>
+            <button
+              aria-label="Aumentar a meta da semana"
+              className="grid size-10 place-items-center rounded-full bg-white/[0.05] text-white/80 transition hover:bg-white/10 disabled:opacity-30"
+              disabled={weeklyGoal >= 7}
+              onClick={() => onWeeklyGoalChange(weeklyGoal + 1)}
+              type="button"
+            >
+              <Plus size={16} />
+            </button>
+          </div>
+        </div>
+        <div aria-hidden="true" className="mt-3 flex gap-1.5">
+          {Array.from({ length: weeklyGoal }, (_, index) => (
+            <span key={index} className={`h-1.5 flex-1 rounded-full ${index < weekDays ? "bg-accent" : "bg-white/10"}`} />
+          ))}
+        </div>
+        {bestStreak > 0 && (
+          <p className="mt-3 flex items-center gap-1.5 text-xs text-white/60">
+            <Flame aria-hidden="true" className="text-accent" size={14} />
+            Melhor sequência: {countLabel(bestStreak, "semana")} com treino
+          </p>
+        )}
+      </div>
+
       <div className="mt-5 flex items-center justify-between gap-2">
         <button
           aria-label="Mês anterior"
-          className="grid size-9 place-items-center rounded-full text-white/70 transition hover:bg-white/[0.06] hover:text-white disabled:opacity-25"
+          className="grid size-10 place-items-center rounded-full text-white/70 transition hover:bg-white/[0.06] hover:text-white disabled:opacity-25"
           disabled={viewMonth <= firstMonth}
           onClick={() => changeMonth(-1)}
           type="button"
@@ -132,7 +194,7 @@ export function TrainingSummary({ entries }: { entries: ApiHistoryEntry[] }) {
         </div>
         <button
           aria-label="Próximo mês"
-          className="grid size-9 place-items-center rounded-full text-white/70 transition hover:bg-white/[0.06] hover:text-white disabled:opacity-25"
+          className="grid size-10 place-items-center rounded-full text-white/70 transition hover:bg-white/[0.06] hover:text-white disabled:opacity-25"
           disabled={viewMonth >= currentMonth}
           onClick={() => changeMonth(1)}
           type="button"
@@ -251,26 +313,36 @@ export function TrainingSummary({ entries }: { entries: ApiHistoryEntry[] }) {
   );
 }
 
+const exerciseMetrics: Array<{ id: ExerciseMetric; label: string; description: string }> = [
+  { id: "load", label: "Carga", description: "Maior carga usada em cada treino." },
+  { id: "volume", label: "Volume", description: "Soma de carga × repetições em cada treino." },
+  { id: "max", label: "1RM", description: "Carga máxima estimada para 1 repetição, com base em séries de até 12." }
+];
+
 export function LoadProgress({ logs, byId }: { logs: ApiWorkoutLog[]; byId: Map<number, Exercise> }) {
   const options = exercisesWithLoad(logs);
   const [selected, setSelected] = useState<number | null>(null);
+  const [metric, setMetric] = useState<ExerciseMetric>("load");
   const exerciseId = selected !== null && options.includes(selected) ? selected : options[0];
 
   if (exerciseId === undefined) {
     return (
       <section className="border-t border-white/[0.07] pt-5">
-        <h3 className="text-sm font-medium text-white/80">Evolução de carga</h3>
+        <h3 className="text-sm font-medium text-white/80">Evolução por exercício</h3>
         <p className="mt-2 text-sm text-white/50">Registre a carga das séries durante o treino para acompanhar sua evolução.</p>
       </section>
     );
   }
 
-  const series = loadSeriesFor(logs, exerciseId);
+  const series = exerciseSeries(logs, exerciseId, metric);
+  const bestVolume = Math.max(0, ...exerciseSeries(logs, exerciseId, "volume").map((point) => point.value));
+  const bestMax = Math.max(0, ...exerciseSeries(logs, exerciseId, "max").map((point) => point.value));
+  const metricInfo = exerciseMetrics.find((item) => item.id === metric)!;
 
   return (
     <section className="border-t border-white/[0.07] pt-5">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-sm font-medium text-white/80">Evolução de carga</h3>
+        <h3 className="text-sm font-medium text-white/80">Evolução por exercício</h3>
         <label className="relative">
           <span className="sr-only">Exercício</span>
           <select
@@ -287,13 +359,38 @@ export function LoadProgress({ logs, byId }: { logs: ApiWorkoutLog[]; byId: Map<
           <ChevronDown className="pointer-events-none absolute right-2.5 top-2.5 text-white/50" size={16} />
         </label>
       </div>
-      <p className="mb-2 mt-1 text-xs text-white/45">Maior carga usada em cada treino.</p>
-      <LineChart
-        formatValue={formatKg}
-        points={series.map((point) => ({ label: formatShortDate(point.date), value: point.value }))}
-        title={`Carga de ${byId.get(exerciseId)?.nome}`}
-      />
-      {series.length < 2 && <p className="mt-2 text-xs text-white/45">Mais um treino com este exercício e a linha aparece.</p>}
+      <div className="mt-3 grid grid-cols-3 divide-x divide-white/[0.07] rounded-xl border border-white/[0.07]">
+        <BodyStat label="Recorde de carga" value={formatKg(bestLoadFor(logs, exerciseId))} />
+        <BodyStat label="Maior volume" value={bestVolume ? formatKg(Math.round(bestVolume)) : "--"} />
+        <BodyStat label="1RM estimado" value={bestMax ? formatKg(Math.round(bestMax)) : "--"} />
+      </div>
+      <div aria-label="Medida do gráfico" className="mt-3 flex gap-2" role="group">
+        {exerciseMetrics.map((item) => (
+          <button
+            key={item.id}
+            aria-pressed={metric === item.id}
+            className={`h-9 flex-1 rounded-full border text-sm font-medium transition ${
+              metric === item.id ? "chip-active" : "border-white/[0.08] text-white/60 hover:border-white/20 hover:text-white"
+            }`}
+            onClick={() => setMetric(item.id)}
+            type="button"
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+      <p className="mb-2 mt-3 text-xs text-white/45">{metricInfo.description}</p>
+      {series.length > 0 ? (
+        <LineChart
+          key={`${exerciseId}-${metric}`}
+          formatValue={formatKg}
+          points={series.map((point) => ({ label: formatShortDate(point.date), value: point.value }))}
+          title={`${metricInfo.label} de ${byId.get(exerciseId)?.nome}`}
+        />
+      ) : (
+        <p className="py-4 text-sm text-white/55">Registre carga e repetições deste exercício para ver esta medida.</p>
+      )}
+      {series.length === 1 && <p className="mt-2 text-xs text-white/45">Mais um treino com este exercício e a linha aparece.</p>}
     </section>
   );
 }

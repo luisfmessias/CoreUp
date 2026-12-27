@@ -78,6 +78,7 @@ import { AvatarStudio } from "@/components/avatar/AvatarStudio";
 import { UserAvatar } from "@/components/avatar/UserAvatar";
 import { Badge } from "@/components/ui/Badge";
 import { ConfirmPanel } from "@/components/ui/ConfirmPanel";
+import { toast } from "@/components/ui/Toaster";
 import { IconButton } from "@/components/ui/IconButton";
 
 type CoreUpAppProps = {
@@ -299,6 +300,8 @@ export function CoreUpApp({ exercises: catalog }: CoreUpAppProps) {
     setPlanLoaded(false);
     setPlanError("");
 
+    // Histórico e medidas carregam junto com o plano, sem esperar por ele.
+    void loadActivity(authToken, () => cancelled);
     apiFetch(authToken, "/api/plan")
       .then(async (response) => {
         if (response.status === 401) {
@@ -327,7 +330,6 @@ export function CoreUpApp({ exercises: catalog }: CoreUpAppProps) {
         setActiveDayId(days[0]?.id ?? "");
         setPreferences(nextPreferences);
         setGeneratedPlan(generateWorkoutPlan(exercises, nextPreferences));
-        void loadActivity(authToken!);
       })
       .catch(() => {
         if (!cancelled) {
@@ -451,6 +453,7 @@ export function CoreUpApp({ exercises: catalog }: CoreUpAppProps) {
       setSavedDays(days);
       setActiveDayId(days[0]?.id ?? "");
       setActiveTab("plan");
+      toast("Treino salvo.");
       return null;
     } catch (error) {
       return error instanceof Error ? error.message : "Não foi possível salvar o plano.";
@@ -476,25 +479,33 @@ export function CoreUpApp({ exercises: catalog }: CoreUpAppProps) {
       return;
     }
 
-    setPlanError("");
-    const response = await apiFetch(authToken, `/api/workouts/${dayId}`, { method: "DELETE" }).catch(() => null);
-
-    if (!response || (!response.ok && response.status !== 404)) {
-      setPlanError("Não foi possível remover o treino.");
-      return;
-    }
-
+    // Some da tela na hora; se o servidor recusar, o dia volta.
+    const previousDays = savedDays;
     const nextDays = savedDays.filter((day) => day.id !== dayId);
     setSavedDays(nextDays);
     setActiveDayId(nextDays[0]?.id ?? "");
+    const response = await apiFetch(authToken, `/api/workouts/${dayId}`, { method: "DELETE" }).catch(() => null);
+
+    if (!response || (!response.ok && response.status !== 404)) {
+      setSavedDays(previousDays);
+      setActiveDayId(dayId);
+      toast("Não foi possível remover o dia. Tente de novo.", "error");
+      return;
+    }
+
+    toast("Dia removido do seu treino.");
   }
 
-  async function loadActivity(token: string) {
+  async function loadActivity(token: string, isCancelled: () => boolean) {
     const [historyResponse, summaryResponse, metricsResponse] = await Promise.all([
       apiFetch(token, "/api/history").catch(() => null),
       apiFetch(token, "/api/history/summary").catch(() => null),
       apiFetch(token, "/api/body-metrics").catch(() => null)
     ]);
+
+    if (isCancelled()) {
+      return;
+    }
 
     if (historyResponse?.ok) {
       setLogs(((await historyResponse.json()) as { history: ApiWorkoutLog[] }).history);
@@ -523,6 +534,7 @@ export function CoreUpApp({ exercises: catalog }: CoreUpAppProps) {
     const { log } = (await response.json()) as { log: ApiWorkoutLog };
     setLogs((current) => [log, ...current]);
     setHistoryEntries((current) => [toHistoryEntry(log), ...current]);
+    toast("Treino registrado no seu histórico.");
     return log;
   }
 
@@ -531,15 +543,21 @@ export function CoreUpApp({ exercises: catalog }: CoreUpAppProps) {
       return false;
     }
 
+    const removedLog = logs.find((log) => log.id === logId);
+    const removedEntry = historyEntries.find((entry) => entry.id === logId);
+    setLogs((current) => current.filter((log) => log.id !== logId));
+    setHistoryEntries((current) => current.filter((entry) => entry.id !== logId));
     const response = await apiFetch(authToken, `/api/history/${logId}`, { method: "DELETE" }).catch(() => null);
 
     if (!response?.ok && response?.status !== 404) {
-      setPlanError("Não foi possível apagar o registro.");
+      const newestFirst = (a: { performedAt: string }, b: { performedAt: string }) => b.performedAt.localeCompare(a.performedAt);
+      if (removedLog) setLogs((current) => [...current, removedLog].sort(newestFirst));
+      if (removedEntry) setHistoryEntries((current) => [...current, removedEntry].sort(newestFirst));
+      toast("Não foi possível apagar o registro. Tente de novo.", "error");
       return false;
     }
 
-    setLogs((current) => current.filter((log) => log.id !== logId));
-    setHistoryEntries((current) => current.filter((entry) => entry.id !== logId));
+    toast("Registro apagado.");
     return true;
   }
 
@@ -557,6 +575,7 @@ export function CoreUpApp({ exercises: catalog }: CoreUpAppProps) {
     const { metric } = (await response.json()) as { metric: ApiBodyMetric };
     setMetrics((current) => [metric, ...current]);
     setUser({ ...user, weightKg: metric.weightKg ?? user.weightKg });
+    toast("Medida registrada.");
     return null;
   }
 
@@ -580,6 +599,7 @@ export function CoreUpApp({ exercises: catalog }: CoreUpAppProps) {
 
     const updated = toWorkoutDay(data.workout);
     setSavedDays((current) => current.map((day) => (day.id === dayId ? updated : day)));
+    toast("Alterações do dia salvas.");
     return null;
   }
 
@@ -596,6 +616,7 @@ export function CoreUpApp({ exercises: catalog }: CoreUpAppProps) {
     }
 
     setUser(data.user);
+    toast(payload.avatar === undefined ? "Perfil atualizado." : "Foto do perfil atualizada.");
     return null;
   }
 
@@ -623,6 +644,7 @@ export function CoreUpApp({ exercises: catalog }: CoreUpAppProps) {
 
     setSavedDays([]);
     setActiveDayId("");
+    toast("Treino apagado.");
     return true;
   }
 
@@ -643,6 +665,7 @@ export function CoreUpApp({ exercises: catalog }: CoreUpAppProps) {
       }
 
       clearSession();
+      toast("Sua conta foi excluída.");
       return null;
     } catch {
       return "Não foi possível excluir a conta.";
@@ -650,9 +673,11 @@ export function CoreUpApp({ exercises: catalog }: CoreUpAppProps) {
   }
 
   function toggleFavorite(exerciseId: number) {
-    const nextFavoriteIds = preferences.favoriteExerciseIds.includes(exerciseId)
+    const isFavorite = preferences.favoriteExerciseIds.includes(exerciseId);
+    const nextFavoriteIds = isFavorite
       ? preferences.favoriteExerciseIds.filter((id) => id !== exerciseId)
       : [...preferences.favoriteExerciseIds, exerciseId];
+    toast(isFavorite ? "Exercício retirado dos favoritos." : "Exercício adicionado aos favoritos.");
 
     updatePreferences({ ...preferences, favoriteExerciseIds: nextFavoriteIds });
   }
@@ -715,6 +740,7 @@ export function CoreUpApp({ exercises: catalog }: CoreUpAppProps) {
       setAuthToken(data.token);
       setUser(data.user);
       setJustRequested(authMode === "register" && data.user.professional?.status === "PENDING");
+      toast(authMode === "register" ? "Conta criada. Boas-vindas ao CoreUp!" : "Você entrou na sua conta.");
       setAuthForm(emptyAuthForm);
     } catch (error) {
       setAuthError(error instanceof Error ? error.message : "Não foi possível entrar.");
@@ -736,6 +762,7 @@ export function CoreUpApp({ exercises: catalog }: CoreUpAppProps) {
     }
 
     clearSession();
+    toast("Você saiu da sua conta.");
   }
 
   function clearSession() {
@@ -789,6 +816,7 @@ export function CoreUpApp({ exercises: catalog }: CoreUpAppProps) {
 
     await apiFetch(authToken, "/api/notifications", { method: "PATCH", body: JSON.stringify({ ids }) }).catch(() => null);
     await reloadNotifications();
+    if (!ids) toast("Notificações marcadas como lidas.");
   }
 
   function openNotification(notification: AppNotification) {
@@ -1064,6 +1092,8 @@ export function CoreUpApp({ exercises: catalog }: CoreUpAppProps) {
               onAddMetric={addMetric}
               onLoadMemoryChange={(next) => updatePreferences({ ...preferences, loadMemory: next })}
               onDeleteLog={deleteLog}
+              weeklyGoal={preferences.weeklyGoal ?? Math.min(7, savedDays.length || 3)}
+              onWeeklyGoalChange={(weeklyGoal) => updatePreferences({ ...preferences, weeklyGoal })}
             />
           )}
           {activeTab === "profile" && (
@@ -2152,7 +2182,7 @@ function BuilderView({
         </>
       )}
 
-      <div className="glass-nav sticky bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-10 rounded-2xl p-3">
+      <div className="action-bar rounded-2xl p-3">
         <p className="mb-2 text-center text-xs text-white/50">
           {generatedPlan.days.length} {generatedPlan.days.length === 1 ? "dia" : "dias"} · {formatDuration(preferences.minutesPerSession)} · {goalLabel}
         </p>
@@ -2771,8 +2801,10 @@ function ProgressView({
   savedPlan,
   user,
   onAddMetric,
+  weeklyGoal,
   onDeleteLog,
-  onLoadMemoryChange
+  onLoadMemoryChange,
+  onWeeklyGoalChange
 }: {
   byId: Map<number, Exercise>;
   historyEntries: ApiHistoryEntry[];
@@ -2785,6 +2817,8 @@ function ProgressView({
   onAddMetric: (payload: { weightKg: number; bodyFat?: number }) => Promise<string | null>;
   onDeleteLog: (logId: string) => Promise<boolean>;
   onLoadMemoryChange: (memory: LoadMemory) => void;
+  weeklyGoal: number;
+  onWeeklyGoalChange: (goal: number) => void;
 }) {
   const [section, setSection] = useState<"progress" | "parameters">("progress");
   const weeklySets = Object.values(savedPlan.coverage).reduce((total, amount) => total + amount, 0);
@@ -2829,7 +2863,7 @@ function ProgressView({
         <ParametersPanel byId={byId} days={savedDays} logs={logs} memory={loadMemory} onChange={onLoadMemoryChange} />
       ) : (
         <>
-          <TrainingSummary entries={historyEntries} />
+          <TrainingSummary entries={historyEntries} weeklyGoal={weeklyGoal} onWeeklyGoalChange={onWeeklyGoalChange} />
           <LoadProgress byId={byId} logs={logs} />
           <BodySection currentWeight={user.weightKg} heightCm={user.heightCm} metrics={metrics} onAdd={onAddMetric} />
           <HistoryList byId={byId} logs={logs} onDelete={onDeleteLog} />
