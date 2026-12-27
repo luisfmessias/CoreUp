@@ -1,5 +1,5 @@
 import type { Exercise, WorkoutDay, WorkoutExercise } from "@/types/fitness";
-import { normalizeText } from "@/lib/text";
+import { exerciseGuide } from "@/lib/exercise-guide";
 
 export type TrainingGoal = "hipertrofia" | "forca" | "emagrecimento" | "saude";
 export type TrainingLevel = "iniciante" | "intermediario" | "avancado";
@@ -39,6 +39,7 @@ type DayBlueprint = {
   groups: string[];
   intensity: WorkoutDay["intensity"];
   keepFocus?: boolean;
+  needsCore?: boolean;
 };
 
 export type GeneratedPlan = {
@@ -47,7 +48,21 @@ export type GeneratedPlan = {
   notes: string[];
 };
 
-const dayLabels = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+// Dias espalhados pela semana para dar descanso entre os treinos.
+const dayLabelsByCount: Record<number, string[]> = {
+  1: ["Seg"],
+  2: ["Seg", "Qui"],
+  3: ["Seg", "Qua", "Sex"],
+  4: ["Seg", "Ter", "Qui", "Sex"],
+  5: ["Seg", "Ter", "Qua", "Qui", "Sex"],
+  6: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"],
+  7: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]
+};
+
+const warmupSeconds = 5 * 60;
+const setupSeconds = 90;
+const minExercisesPerDay = 3;
+const maxExercisesPerDay = 10;
 
 const mustCoverGroups = ["Peito", "Costas", "Quadríceps", "Posterior de Coxa", "Glúteos", "Ombros", "Abdômen"];
 
@@ -60,6 +75,8 @@ const equipmentAliases: Record<string, string[]> = {
     "Máquina",
     "Smith",
     "Polia",
+    "Barra fixa",
+    "Paralelas",
     "Anilha",
     "Peso corporal",
     "Elástico",
@@ -114,50 +131,29 @@ export const generatorOptions = {
 };
 
 export function generateWorkoutPlan(exercises: Exercise[], preferences: GeneratorPreferences): GeneratedPlan {
-  const blueprints = getBlueprints(preferences);
-  const pickedIds = new Set<number>();
+  const blueprints = ensureCore(getBlueprints(preferences));
+  const labels = dayLabelsByCount[blueprints.length] ?? dayLabelsByCount[7];
+  const usage: WeekUsage = { ids: new Set(), movements: new Map() };
   const favoriteIds = new Set(preferences.favoriteExerciseIds);
   const allowedEquipment = getAllowedEquipment(preferences.availableEquipment);
-  const candidates = exercises.filter((exercise) => allowedEquipment.has(exercise.equipamento));
-  const fallbackCandidates = candidates.length ? candidates : exercises;
-  const targetPerDay = getTargetExerciseCount(preferences.minutesPerSession, preferences.level);
+  const active = exercises.filter((exercise) => !exercise.arquivado);
+  const available = active.filter((exercise) => allowedEquipment.has(exercise.equipamento));
+  const byEquipment = available.length ? available : active;
+  const candidates =
+    preferences.level === "iniciante"
+      ? byEquipment.filter((exercise) => exercise.nivel !== "Avançado" || favoriteIds.has(exercise.id))
+      : byEquipment;
 
-  const days = blueprints.map((blueprint, dayIndex) => {
-    const dayExercises: WorkoutExercise[] = [];
-    const groups = expandGroupsForGoal(blueprint.groups, preferences.goal);
-
-    groups.forEach((group) => {
-      if (dayExercises.length >= targetPerDay) {
-        return;
-      }
-
-      const exercise = pickExercise(fallbackCandidates, group, groups, favoriteIds, pickedIds, dayExercises.length);
-
-      if (exercise) {
-        pickedIds.add(exercise.id);
-        dayExercises.push(prescribeExercise(exercise, preferences, dayExercises.length));
-      }
-    });
-
-    while (dayExercises.length < targetPerDay) {
-      const group = groups[dayExercises.length % groups.length];
-      const exercise = pickExercise(fallbackCandidates, group, groups, favoriteIds, pickedIds, dayExercises.length);
-
-      if (!exercise) {
-        break;
-      }
-
-      pickedIds.add(exercise.id);
-      dayExercises.push(prescribeExercise(exercise, preferences, dayExercises.length));
-    }
+  const days = blueprints.map((blueprint, dayIndex): WorkoutDay => {
+    const picked = pickDayExercises(candidates, blueprint, preferences, favoriteIds, usage);
 
     return {
       id: `gerado-${dayIndex + 1}`,
-      label: dayLabels[dayIndex] ?? `D${dayIndex + 1}`,
+      label: labels[dayIndex] ?? `D${dayIndex + 1}`,
       focus: blueprint.keepFocus ? blueprint.focus : getWorkoutTitle(blueprint.groups, blueprint.focus),
-      duration: `${preferences.minutesPerSession} min`,
+      duration: `${estimateWorkoutMinutes(picked)} min`,
       intensity: blueprint.intensity,
-      exercises: dayExercises
+      exercises: picked
     };
   });
 
@@ -166,8 +162,160 @@ export function generateWorkoutPlan(exercises: Exercise[], preferences: Generato
   return {
     days,
     coverage,
-    notes: buildPlanNotes(preferences, coverage)
+    notes: buildPlanNotes(preferences, coverage, days.length)
   };
+}
+
+type WeekUsage = { ids: Set<number>; movements: Map<string, number> };
+
+// Toda semana precisa de abdômen: quando a divisão não prevê, ele entra no dia de pernas ou no último dia.
+function ensureCore(blueprints: DayBlueprint[]) {
+  const planned = blueprints.findIndex((day) => day.groups.includes("Abdômen"));
+
+  if (planned !== -1) {
+    return blueprints.map((day, index) => (index === planned ? { ...day, needsCore: true } : day));
+  }
+
+  const legs = blueprints.findIndex((day) => day.groups.includes("Quadríceps"));
+  const target = legs === -1 ? blueprints.length - 1 : legs;
+  return blueprints.map((day, index) => (index === target ? { ...day, groups: [...day.groups, "Abdômen"], needsCore: true } : day));
+}
+
+function pickDayExercises(
+  candidates: Exercise[],
+  blueprint: DayBlueprint,
+  preferences: GeneratorPreferences,
+  favoriteIds: Set<number>,
+  usage: WeekUsage
+) {
+  const groups = expandGroupsForGoal(blueprint.groups, preferences.goal);
+  // Quem não pode ficar de fora por falta de tempo é escolhido logo depois dos dois primeiros grupos.
+  const required = groups.filter((group) => (group === "Abdômen" && blueprint.needsCore) || (group === "Cardio" && preferences.goal === "emagrecimento"));
+  const others = groups.filter((group) => !required.includes(group));
+  const pickOrder = [...others.slice(0, 2), ...required, ...others.slice(2)];
+  // Depois da primeira volta, só os grupos principais ganham mais exercícios.
+  const mainGroups = groups.filter((group) => !accessoryGroups.has(group));
+  const extraOrder = mainGroups.length ? mainGroups : groups;
+
+  const budget = preferences.minutesPerSession * 60 - warmupSeconds;
+  const picked: Array<{ exercise: Exercise; group: string; item: WorkoutExercise }> = [];
+  const dayMovements = new Set<string>();
+  const countByGroup = new Map<string, number>();
+  let used = 0;
+
+  const tryAdd = (group: string, allowVariation = false) => {
+    const position = countByGroup.get(group) ?? 0;
+    const blocked = allowVariation ? noMovements : dayMovements;
+    const exercise = pickExercise(candidates, group, favoriteIds, usage, blocked, position, preferences.level);
+
+    if (!exercise) {
+      return "none" as const;
+    }
+
+    const item = prescribeExercise(exercise, preferences, position);
+    const seconds = exerciseSeconds(item);
+
+    if (picked.length >= minExercisesPerDay && used + seconds > budget) {
+      return "full" as const;
+    }
+
+    const { movement } = exerciseGuide(exercise);
+    picked.push({ exercise, group, item });
+    dayMovements.add(movement);
+    usage.ids.add(exercise.id);
+    usage.movements.set(movement, (usage.movements.get(movement) ?? 0) + 1);
+    countByGroup.set(group, position + 1);
+    used += seconds;
+    return "added" as const;
+  };
+
+  let full = false;
+
+  for (const group of pickOrder) {
+    if (tryAdd(group) === "full") {
+      full = true;
+      break;
+    }
+  }
+
+  while (!full && picked.length < maxExercisesPerDay) {
+    let added = false;
+
+    for (const group of extraOrder) {
+      if (picked.length >= maxExercisesPerDay) {
+        break;
+      }
+
+      const result = tryAdd(group);
+
+      if (result === "full") {
+        full = true;
+        break;
+      }
+
+      added ||= result === "added";
+    }
+
+    if (!added) {
+      break;
+    }
+  }
+
+  // Com pouco equipamento pode faltar exercício: completa com abdômen e funcionais e, se ainda
+  // sobrar muito tempo, aceita variações do mesmo movimento.
+  for (const group of complementGroups) {
+    if (!full && picked.length < 4) {
+      full = tryAdd(group) === "full";
+    }
+  }
+
+  for (const group of [...extraOrder, ...extraOrder]) {
+    if (!full && picked.length < maxExercisesPerDay && used < budget * 0.7) {
+      full = tryAdd(group, true) === "full";
+    }
+  }
+
+  // Na execução, os grupos seguem a ordem do dia, com abdômen e cardio no final.
+  const rank = (group: string) => (groups.indexOf(group) + 50) % 50 + (accessoryGroups.has(group) ? 100 : 0) + (group === "Cardio" ? 100 : 0);
+  return [...picked].sort((a, b) => rank(a.group) - rank(b.group)).map(({ item }) => item);
+}
+
+const accessoryGroups = new Set(["Abdômen", "Cardio", "Antebraço", "Panturrilhas"]);
+const complementGroups = ["Abdômen", "Corpo Inteiro / Funcionais", "Abdômen", "Corpo Inteiro / Funcionais"];
+const compoundFirstGroups = new Set(["Peito", "Costas", "Ombros", "Quadríceps", "Posterior de Coxa", "Glúteos"]);
+const steadyCardio = new Set(["corrida", "bicicleta", "cardio-maquina"]);
+const heavyMovements = new Set([
+  "supino-reto",
+  "supino-inclinado",
+  "supino-declinado",
+  "agachamento",
+  "leg-press",
+  "levantamento-terra",
+  "levantamento-romeno",
+  "desenvolvimento",
+  "remada-inclinada",
+  "puxada-vertical",
+  "hip-thrust"
+]);
+const noMovements = new Set<string>();
+
+function upperBound(value: string) {
+  const numbers = value.match(/\d+/g)?.map(Number) ?? [];
+  return numbers.length ? Math.max(...numbers) : 0;
+}
+
+// Tempo de um exercício: execução das séries, pausas e a troca de aparelho.
+export function exerciseSeconds(item: { sets: number; reps: string; rest: string }) {
+  const amount = upperBound(item.reps) || 10;
+  const work = /min\s*$/i.test(item.reps) ? amount * 60 : /\d\s*s\s*$/i.test(item.reps) ? amount : amount * 4;
+  const rest = Number.parseInt(item.rest, 10) || 0;
+  const sets = Math.max(1, item.sets || 1);
+  return sets * work + (sets - 1) * rest + setupSeconds;
+}
+
+export function estimateWorkoutMinutes(items: Array<{ sets: number; reps: string; rest: string }>) {
+  const seconds = warmupSeconds + items.reduce((total, item) => total + exerciseSeconds(item), 0);
+  return Math.max(10, Math.round(seconds / 60 / 5) * 5);
 }
 
 export function getEquipmentList(exercises: Exercise[]) {
@@ -231,7 +379,7 @@ const singleFullBody: DayBlueprint = {
   id: "full",
   label: "Seg",
   focus: "Corpo todo",
-  groups: ["Quadríceps", "Peito", "Costas", "Ombros", "Posterior de Coxa", "Abdômen"],
+  groups: ["Quadríceps", "Peito", "Costas", "Posterior de Coxa", "Abdômen", "Ombros"],
   intensity: "Moderado",
   keepFocus: true
 };
@@ -265,7 +413,7 @@ const presetBlueprints: Record<TrainingPreset, DayBlueprint[]> = {
     { id: "back", label: "Ter", focus: "Costas", groups: ["Costas", "Bíceps", "Antebraço"], intensity: "Moderado" },
     { id: "legs", label: "Qua", focus: "Pernas", groups: ["Quadríceps", "Posterior de Coxa", "Glúteos"], intensity: "Forte" },
     { id: "chest-b", label: "Qui", focus: "Peito", groups: ["Peito", "Ombros", "Tríceps"], intensity: "Moderado" },
-    { id: "full", label: "Sex", focus: "Corpo todo", groups: ["Costas", "Peito", "Abdômen"], intensity: "Leve" }
+    { id: "full", label: "Sex", focus: "Peito, costas e abdômen", groups: ["Costas", "Peito", "Abdômen"], intensity: "Leve" }
   ],
   costas: [
     { id: "back-a", label: "Seg", focus: "Costas", groups: ["Costas", "Bíceps", "Antebraço"], intensity: "Forte" },
@@ -326,7 +474,6 @@ const presetBlueprints: Record<TrainingPreset, DayBlueprint[]> = {
   livre: []
 };
 
-// Ate 5 dias o resultado precisa continuar igual: os treinos avaliados por profissionais dependem dele.
 function getPresetBlueprints(preset: TrainingPreset, daysPerWeek: number): DayBlueprint[] {
   const base = presetBlueprints[preset];
 
@@ -344,26 +491,32 @@ function getPresetBlueprints(preset: TrainingPreset, daysPerWeek: number): DayBl
 }
 
 function getWorkoutTitle(groups: string[], fallback: string) {
-  const uniqueGroups = Array.from(new Set(groups));
+  const has = (...names: string[]) => names.every((name) => groups.includes(name));
+  const upper = ["Peito", "Costas", "Ombros"].some((group) => groups.includes(group));
+  const lower = ["Quadríceps", "Posterior de Coxa", "Glúteos"].some((group) => groups.includes(group));
 
-  if (uniqueGroups.length === 1) {
-    return uniqueGroups[0];
+  if (groups.length === 1) {
+    return groups[0];
   }
 
-  if (uniqueGroups.includes("Peito") && uniqueGroups.includes("Ombros") && uniqueGroups.includes("Tríceps")) {
+  if (upper && lower) {
+    return fallback;
+  }
+
+  if (has("Peito", "Costas")) {
+    return groups.length === 3 && has("Ombros") ? "Peito, costas e ombros" : fallback;
+  }
+
+  if (has("Peito", "Ombros", "Tríceps")) {
     return "Peito, ombro e tríceps";
   }
 
-  if (uniqueGroups.includes("Costas") && uniqueGroups.includes("Bíceps")) {
-    return uniqueGroups.includes("Antebraço") ? "Costas, bíceps e antebraço" : "Costas e bíceps";
+  if (has("Costas", "Bíceps")) {
+    return has("Antebraço") ? "Costas, bíceps e antebraço" : "Costas e bíceps";
   }
 
-  if (uniqueGroups.includes("Quadríceps") && uniqueGroups.includes("Posterior de Coxa")) {
-    return uniqueGroups.includes("Glúteos") ? "Quadríceps, posterior e glúteos" : "Quadríceps e posterior";
-  }
-
-  if (uniqueGroups.includes("Peito") && uniqueGroups.includes("Costas")) {
-    return "Peito, costas e ombros";
+  if (has("Quadríceps", "Posterior de Coxa")) {
+    return has("Glúteos") ? "Quadríceps, posterior e glúteos" : "Quadríceps e posterior";
   }
 
   return fallback;
@@ -371,11 +524,11 @@ function getWorkoutTitle(groups: string[], fallback: string) {
 
 function expandGroupsForGoal(groups: string[], goal: TrainingGoal) {
   if (goal === "emagrecimento") {
-    return [...groups, "Cardio", "Corpo Inteiro / Funcionais"];
+    return Array.from(new Set([...groups, "Cardio", "Corpo Inteiro / Funcionais"]));
   }
 
   if (goal === "saude") {
-    return [...groups, "Abdômen"];
+    return Array.from(new Set([...groups, "Abdômen"]));
   }
 
   return groups;
@@ -392,78 +545,91 @@ function getAllowedEquipment(selectedEquipment: string[]) {
   return allowed;
 }
 
-function getTargetExerciseCount(minutes: number, level: TrainingLevel) {
-  const base = minutes >= 120 ? 8 : minutes >= 90 ? 7 : minutes >= 60 ? 6 : minutes >= 45 ? 5 : minutes >= 30 ? 4 : 3;
-
-  if (level === "iniciante") {
-    return Math.max(Math.min(4, base), base - 1);
-  }
-
-  if (level === "avancado") {
-    return Math.min(9, base + 1);
-  }
-
-  return base;
-}
-
 function pickExercise(
   exercises: Exercise[],
   group: string,
-  allowedGroups: string[],
   favoriteIds: Set<number>,
-  pickedIds: Set<number>,
-  slotIndex: number
+  usage: WeekUsage,
+  dayMovements: Set<string>,
+  position: number,
+  level: TrainingLevel
 ) {
-  const sameGroup = exercises.filter((exercise) => exercise.grupoMuscular === group && !pickedIds.has(exercise.id));
-  const allowedGroupSet = new Set(allowedGroups);
-  const dayPool = exercises.filter((exercise) => allowedGroupSet.has(exercise.grupoMuscular) && !pickedIds.has(exercise.id));
-  const pool = sameGroup.length ? sameGroup : dayPool;
+  // Um movimento só aparece uma vez por dia; variações dele ficam para outro dia da semana.
+  const pool = exercises.filter(
+    (exercise) =>
+      exercise.grupoMuscular === group && !usage.ids.has(exercise.id) && !dayMovements.has(exerciseGuide(exercise).movement)
+  );
 
   return pool
-    .map((exercise) => ({
-      exercise,
-      score: getExerciseScore(exercise, group, favoriteIds, slotIndex)
-    }))
-    .sort((a, b) => b.score - a.score || a.exercise.nome.localeCompare(b.exercise.nome))[0]?.exercise;
+    .map((exercise) => ({ exercise, score: getExerciseScore(exercise, favoriteIds, usage, position, level) }))
+    .sort((a, b) => b.score - a.score || a.exercise.id - b.exercise.id)[0]?.exercise;
 }
 
-function getExerciseScore(exercise: Exercise, targetGroup: string, favoriteIds: Set<number>, slotIndex: number) {
-  let score = exercise.grupoMuscular === targetGroup ? 40 : 0;
+function getExerciseScore(exercise: Exercise, favoriteIds: Set<number>, usage: WeekUsage, position: number, level: TrainingLevel) {
+  const guide = exerciseGuide(exercise);
+  let score = favoriteIds.has(exercise.id) ? 80 : 0;
 
-  if (favoriteIds.has(exercise.id)) {
-    score += exercise.grupoMuscular === targetGroup ? 80 : 18;
-  }
-
-  if (slotIndex < 2 && isCompoundName(exercise.nome)) {
+  if (position === 0 && guide.compound && compoundFirstGroups.has(exercise.grupoMuscular)) {
     score += 16;
   }
 
-  if (normalizeText(exercise.nivel).includes("iniciante")) {
+  if (level !== "iniciante" && exercise.equipamento !== "Peso corporal" && compoundFirstGroups.has(exercise.grupoMuscular)) {
     score += 4;
   }
 
-  return score;
+  if (level === "iniciante" && exercise.nivel === "Iniciante") {
+    score += 8;
+  }
+
+  if (level === "intermediario" && exercise.nivel === "Avançado") {
+    score -= 12;
+  }
+
+  // O exercício principal pode repetir o padrão em outro dia; os complementares variam.
+  return position === 0 ? score : score - 6 * (usage.movements.get(guide.movement) ?? 0);
 }
 
-function isCompoundName(name: string) {
-  const normalized = normalizeText(name);
-  return ["supino", "agachamento", "terra", "remada", "barra", "leg press", "desenvolvimento", "levantamento"].some(
-    (term) => normalized.includes(term)
-  );
-}
+const goalPrescription: Record<TrainingGoal, { compound: [string, number]; isolation: [string, number] }> = {
+  hipertrofia: { compound: ["8-10", 90], isolation: ["10-15", 60] },
+  forca: { compound: ["6-8", 120], isolation: ["8-12", 75] },
+  emagrecimento: { compound: ["12-15", 60], isolation: ["12-15", 45] },
+  saude: { compound: ["10-12", 75], isolation: ["12-15", 60] }
+};
 
-function prescribeExercise(exercise: Exercise, preferences: GeneratorPreferences, slotIndex: number): WorkoutExercise {
-  const isCoreOrCardio = ["Abdômen", "Cardio", "Corpo Inteiro / Funcionais"].includes(exercise.grupoMuscular);
-  const heavy = preferences.goal === "forca" && slotIndex < 2 && !isCoreOrCardio;
+function prescribeExercise(exercise: Exercise, preferences: GeneratorPreferences, position: number): WorkoutExercise {
+  const guide = exerciseGuide(exercise);
+  const group = exercise.grupoMuscular;
   const beginner = preferences.level === "iniciante";
+  const base = { exerciseId: exercise.id, note: favoriteNote(exercise.id, preferences.favoriteExerciseIds) };
 
-  return {
-    exerciseId: exercise.id,
-    sets: beginner ? 3 : heavy ? 5 : 4,
-    reps: isCoreOrCardio ? (exercise.grupoMuscular === "Cardio" ? "8-12 min" : "30-45s") : heavy ? "4-6" : "8-12",
-    rest: heavy ? "120s" : isCoreOrCardio ? "45s" : "75s",
-    note: favoriteNote(exercise.id, preferences.favoriteExerciseIds)
-  };
+  if (group === "Cardio" && steadyCardio.has(guide.movement)) {
+    return { ...base, sets: 1, reps: beginner ? "8 min" : "10 min", rest: "60s" };
+  }
+
+  if (guide.timed) {
+    return { ...base, sets: beginner ? 2 : 3, reps: beginner ? "20-30s" : "30-45s", rest: "45s" };
+  }
+
+  if (["Abdômen", "Panturrilhas", "Antebraço"].includes(group)) {
+    return { ...base, sets: beginner ? 2 : 3, reps: "12-20", rest: "45s" };
+  }
+
+  const shortSession = preferences.minutesPerSession <= 40;
+  const heavy =
+    preferences.goal === "forca" &&
+    position === 0 &&
+    heavyMovements.has(guide.movement) &&
+    exercise.equipamento !== "Peso corporal";
+
+  if (heavy && !beginner) {
+    return { ...base, sets: shortSession ? 3 : 5, reps: "4-6", rest: "150s" };
+  }
+
+  const [reps, rest] = goalPrescription[preferences.goal][guide.compound ? "compound" : "isolation"];
+  // O exercício principal do grupo leva mais séries que os complementares.
+  const main = position === 0 && guide.compound;
+  const fullSets = beginner ? (main ? 3 : 2) : preferences.level === "avancado" ? (guide.compound ? 4 : 3) : main ? 4 : 3;
+  return { ...base, sets: shortSession ? Math.min(3, fullSets) : fullSets, reps, rest: `${rest}s` };
 }
 
 function favoriteNote(exerciseId: number, favorites: number[]) {
@@ -486,19 +652,22 @@ export function summarizePlanCoverage(days: WorkoutDay[], exercises: Exercise[])
   }, {});
 }
 
-export function buildPlanNotes(preferences: GeneratorPreferences, coverage: Record<string, number>) {
+export function buildPlanNotes(preferences: GeneratorPreferences, coverage: Record<string, number>, trainingDays: number) {
   const missing = mustCoverGroups.filter((group) => !coverage[group]);
+  const daysLabel = `${trainingDays} ${trainingDays === 1 ? "dia" : "dias"}`;
   const notes = [
-    "Cada sessão combina preferências do aluno com cobertura dos principais padrões de movimento.",
+    trainingDays === 1
+      ? "Com 1 dia de treino na semana, a sessão junta os principais grupos musculares."
+      : `Os ${daysLabel} de treino dividem os grupos musculares para dar tempo de recuperação.`,
     "Use carga que deixe 1 a 3 repetições em reserva na maior parte das séries."
   ];
 
-  if (preferences.daysPerWeek >= 2) {
-    notes.push("A semana respeita a base mínima de fortalecimento em pelo menos 2 dias.");
+  if (trainingDays >= 2) {
+    notes.push("A semana cumpre a recomendação mínima de fortalecimento em pelo menos 2 dias.");
   }
 
   if (missing.length) {
-    notes.push(`Revisar disponibilidade de exercícios para: ${missing.join(", ")}.`);
+    notes.push(`Esta semana não tem exercícios para: ${missing.join(", ")}. Para incluir, aumente os dias ou edite o treino.`);
   }
 
   if (preferences.goal === "emagrecimento") {

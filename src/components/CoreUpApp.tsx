@@ -35,7 +35,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState, type FormEvent,
 import { apiFetch, type AccountType, type AppNotification, type AuthUser } from "@/lib/api-client";
 import type { AvatarConfig } from "@/lib/avatar";
 import { brazilianStates } from "@/lib/professional";
-import { exerciseMap, getTodayWorkout, summarizeGroups } from "@/lib/exercise-view";
+import { exerciseMap, getNextWorkout, summarizeGroups } from "@/lib/exercise-view";
 import { loadScopeFor, toHistoryEntry, type ApiBodyMetric, type ApiHistoryEntry, type ApiWorkoutLog } from "@/lib/history";
 import {
   checkOptionalRange,
@@ -51,9 +51,10 @@ import {
 import { buildSearchIndex, searchExercises } from "@/lib/exercise-search";
 import { countLabel } from "@/lib/text";
 import { useIncrementalList } from "@/lib/use-incremental-list";
-import { toPlanDays, toWorkoutDay, type ApiWorkout } from "@/lib/plan-mapping";
+import { toPlanDays, toWorkoutDay, weekdayNames, type ApiWorkout } from "@/lib/plan-mapping";
 import {
   buildPlanNotes,
+  estimateWorkoutMinutes,
   generateWorkoutPlan,
   generatorOptions,
   getEquipmentList,
@@ -133,7 +134,10 @@ function validateAuthForm(form: AuthForm, mode: AuthMode): AuthFieldErrors {
   const isProfessional = form.accountType === "PROFESSIONAL";
   set("name", nameError(form.name, { fullName: isProfessional }));
   set("password", newPasswordError(form.password));
-  set("confirmPassword", form.confirmPassword === form.password ? null : "As senhas não conferem.");
+  set(
+    "confirmPassword",
+    !form.confirmPassword ? "Confirme sua senha." : form.confirmPassword === form.password ? null : "As senhas não conferem."
+  );
   set("heightCm", checkOptionalRange(form.heightCm, "A altura", limits.heightCm, "cm"));
   set("weightKg", checkOptionalRange(form.weightKg, "O peso", limits.weightKg, "kg"));
   set("acceptPrivacy", form.acceptPrivacy ? null : "Aceite a Política de Privacidade para criar a conta.");
@@ -243,11 +247,11 @@ export function CoreUpApp({ exercises: catalog }: CoreUpAppProps) {
   const byId = useMemo(() => exerciseMap(catalog), [catalog]);
   const savedPlan = useMemo<GeneratedPlan>(() => {
     const coverage = summarizePlanCoverage(savedDays, catalog);
-    return { days: savedDays, coverage, notes: buildPlanNotes(preferences, coverage) };
+    return { days: savedDays, coverage, notes: buildPlanNotes(preferences, coverage, savedDays.length) };
   }, [savedDays, catalog, preferences]);
   const plan = savedPlan.days;
-  const todayWorkout = useMemo(() => (plan.length ? getTodayWorkout(plan) : null), [plan]);
-  const selectedDay = plan.find((day) => day.id === activeDayId) ?? todayWorkout;
+  const nextWorkout = getNextWorkout(plan);
+  const selectedDay = plan.find((day) => day.id === activeDayId) ?? nextWorkout?.day ?? null;
   const groupSummary = useMemo(() => summarizeGroups(exercises), [exercises]);
   const groups = useMemo(() => ["Todos", favoritesFilter, ...Object.keys(groupSummary)], [groupSummary]);
   const equipment = useMemo(() => getEquipmentList(exercises), [exercises]);
@@ -563,7 +567,10 @@ export function CoreUpApp({ exercises: catalog }: CoreUpAppProps) {
 
     const response = await apiFetch(authToken, `/api/workouts/${dayId}`, {
       method: "PUT",
-      body: JSON.stringify({ exercises: exercisesPayload })
+      body: JSON.stringify({
+        exercises: exercisesPayload,
+        durationMin: estimateWorkoutMinutes(exercisesPayload.map((item) => ({ ...item, rest: String(item.restSeconds ?? 0) })))
+      })
     }).catch(() => null);
     const data = response ? ((await response.json().catch(() => ({}))) as { workout?: ApiWorkout; error?: string; details?: Array<{ message: string }> }) : {};
 
@@ -736,6 +743,11 @@ export function CoreUpApp({ exercises: catalog }: CoreUpAppProps) {
     preferencesDirty.current = false;
     setAuthToken(null);
     setUser(null);
+    setAuthMode("login");
+    setAuthForm(emptyAuthForm);
+    setAuthError("");
+    setAuthFieldErrors({});
+    setShowPassword(false);
     setActiveTab("home");
     setSavedDays([]);
     setActiveDayId("");
@@ -945,7 +957,7 @@ export function CoreUpApp({ exercises: catalog }: CoreUpAppProps) {
           )}
           {activeTab === "home" && (
             <HomeView
-              selectedWorkout={todayWorkout}
+              next={nextWorkout}
               byId={byId}
               groupSummary={groupSummary}
               savedPlan={savedPlan}
@@ -1318,7 +1330,7 @@ function AuthView({
                   value={authForm.education}
                 />
                 <p className="text-xs leading-relaxed text-white/50">
-                  Sua conta e criada na hora e você já pode usar o app. As funções profissionais, como avaliar
+                  Sua conta é criada na hora e você já pode usar o app. As funções profissionais, como avaliar
                   treinos, são liberadas depois que o administrador conferir o seu CREF.
                 </p>
               </fieldset>
@@ -1622,7 +1634,7 @@ function AppHeader({
 }
 
 type HomeViewProps = {
-  selectedWorkout: WorkoutDay | null;
+  next: { day: WorkoutDay; isToday: boolean } | null;
   byId: Map<number, Exercise>;
   groupSummary: Record<string, number>;
   savedPlan: GeneratedPlan;
@@ -1631,7 +1643,7 @@ type HomeViewProps = {
   onStartSession: (dayId: string) => void;
 };
 
-function HomeView({ selectedWorkout, byId, groupSummary, savedPlan, onOpenPlan, onOpenBuilder, onStartSession }: HomeViewProps) {
+function HomeView({ next, byId, groupSummary, savedPlan, onOpenPlan, onOpenBuilder, onStartSession }: HomeViewProps) {
   const totalGroups = Object.keys(groupSummary).length;
   const weeklySets = Object.values(savedPlan.coverage).reduce((total, amount) => total + amount, 0);
   const weeklyMinutes = savedPlan.days.reduce((total, day) => total + (Number.parseInt(day.duration, 10) || 0), 0);
@@ -1648,14 +1660,15 @@ function HomeView({ selectedWorkout, byId, groupSummary, savedPlan, onOpenPlan, 
 
   return (
     <section className="space-y-6">
-      {selectedWorkout ? (
+      {next ? (
         <TodayWorkout
-          workout={selectedWorkout}
+          isToday={next.isToday}
+          workout={next.day}
           byId={byId}
           notes={savedPlan.notes}
           weeklySets={weeklySets}
           onOpenPlan={onOpenPlan}
-          onStart={() => onStartSession(selectedWorkout.id)}
+          onStart={() => onStartSession(next.day.id)}
         />
       ) : (
         <EmptyPlan onOpenBuilder={onOpenBuilder} />
@@ -1705,6 +1718,7 @@ function EmptyPlan({ onOpenBuilder }: { onOpenBuilder: () => void }) {
 }
 
 type TodayWorkoutProps = {
+  isToday: boolean;
   workout: WorkoutDay;
   byId: Map<number, Exercise>;
   notes: string[];
@@ -1713,16 +1727,24 @@ type TodayWorkoutProps = {
   onStart: () => void;
 };
 
-function TodayWorkout({ workout, byId, notes, weeklySets, onOpenPlan, onStart }: TodayWorkoutProps) {
+function TodayWorkout({ isToday, workout, byId, notes, weeklySets, onOpenPlan, onStart }: TodayWorkoutProps) {
   return (
     <section className="glass-strong rounded-2xl p-5">
+      {!isToday && (
+        <div className="mb-4 border-b border-white/[0.07] pb-4">
+          <h2 className="text-lg font-semibold">Hoje é dia de descanso</h2>
+          <p className="mt-0.5 text-sm text-white/55">Próximo treino: {weekdayNames[workout.label] ?? workout.label}.</p>
+        </div>
+      )}
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-medium text-accent">Treino de hoje · {workout.label}</p>
+        <p className="text-xs font-medium text-accent">
+          {isToday ? "Treino de hoje" : "Próximo treino"} · {workout.label}
+        </p>
         <span className="text-xs text-white/45">{workout.intensity}</span>
       </div>
       <h2 className="mt-2 text-2xl font-semibold leading-tight tracking-tight">{workout.focus}</h2>
       <p className="mt-1 text-sm tabular-nums text-white/55">
-        {workout.duration} · {workout.exercises.length} exercícios · {weeklySets} séries na semana
+        {workout.duration} · {countLabel(workout.exercises.length, "exercício")} · {countLabel(weeklySets, "série")} na semana
       </p>
 
       <ul className="mt-4 divide-y divide-white/[0.07] border-t border-white/[0.07]">
@@ -1750,7 +1772,7 @@ function TodayWorkout({ workout, byId, notes, weeklySets, onOpenPlan, onStart }:
         type="button"
       >
         <Play size={16} fill="currentColor" />
-        Começar treino
+        {isToday ? "Começar treino" : "Treinar hoje mesmo assim"}
       </button>
       <button
         className="mt-2 flex h-10 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-medium text-white/70 transition hover:bg-white/[0.04] hover:text-white"
@@ -2426,7 +2448,7 @@ function PlanView({
             <div className="min-w-0">
               <h3 className="text-xl font-semibold leading-tight tracking-tight">{selectedDay.focus}</h3>
               <p className="mt-1 text-sm text-white/55">
-                {selectedDay.duration} · {selectedDay.exercises.length} exercícios
+                {selectedDay.duration} · {countLabel(selectedDay.exercises.length, "exercício")}
               </p>
             </div>
             <Badge tone={selectedDay.intensity === "Forte" ? "green" : "muted"}>{selectedDay.intensity}</Badge>
@@ -2507,7 +2529,7 @@ function PlanView({
       )}
 
       <section className="px-1">
-        <h3 className="text-sm font-medium text-white/80">Por que esse treino fecha</h3>
+        <h3 className="text-sm font-medium text-white/80">Sobre esta semana de treino</h3>
         <ul className="mt-3 space-y-2 border-l border-white/10 pl-3">
           {savedPlan.notes.map((note) => (
             <li key={note} className="text-sm leading-relaxed text-white/55">
@@ -2815,7 +2837,7 @@ function ProgressView({
           <section className="border-t border-white/[0.07] pt-5">
             <div className="flex items-baseline justify-between">
               <h3 className="text-sm font-medium text-white/80">Seu plano</h3>
-              <span className="text-xs tabular-nums text-white/45">{weeklySets} séries por semana</span>
+              <span className="text-xs tabular-nums text-white/45">{countLabel(weeklySets, "série")} por semana</span>
             </div>
             {savedPlan.days.length ? (
               <>
@@ -2903,7 +2925,7 @@ function ProfileEditor({
           value={height}
         />
       </label>
-      <p className="text-xs text-white/45">O peso e atualizado em Corpo, ao registrar uma medida.</p>
+      <p className="text-xs text-white/45">O peso é atualizado em Corpo, na aba Evolução, ao registrar uma medida.</p>
       {error && (
         <p className="text-sm text-red-300" role="alert">
           {error}

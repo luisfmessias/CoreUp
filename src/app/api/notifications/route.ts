@@ -1,8 +1,15 @@
+import type { NotificationType } from "@prisma/client";
 import { NextRequest } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { badRequest, json, unauthorized } from "@/lib/http";
 import { prisma } from "@/lib/prisma";
 import { markNotificationsSchema } from "@/lib/schemas";
+
+const notificationTitles: Record<NotificationType, string> = {
+  PROFESSIONAL_REQUEST_CREATED: "Nova solicitação de cadastro profissional",
+  PROFESSIONAL_REQUEST_APPROVED: "Cadastro profissional aprovado",
+  PROFESSIONAL_REQUEST_REJECTED: "Cadastro profissional rejeitado"
+};
 
 export async function GET(request: NextRequest) {
   const user = await getCurrentUser(request);
@@ -21,7 +28,15 @@ export async function GET(request: NextRequest) {
     prisma.notification.count({ where: { userId: user.id, readAt: null } })
   ]);
 
-  return json({ notifications, unreadCount });
+  return json({
+    // Registros antigos foram gravados sem acento: o título vem sempre do tipo.
+    notifications: notifications.map((notification) => ({
+      ...notification,
+      title: notificationTitles[notification.type],
+      message: notification.message.replace("Agora voce pode", "Agora você pode").replace("O administrador nao informou", "O administrador não informou")
+    })),
+    unreadCount
+  });
 }
 
 export async function PATCH(request: NextRequest) {

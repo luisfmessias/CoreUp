@@ -79,6 +79,7 @@ export async function PUT(
           title: payload.title,
           weekday: payload.weekday,
           notes: payload.notes,
+          durationMin: payload.durationMin,
           exercises: payload.exercises
             ? {
                 create: payload.exercises.map((exercise, index) => ({

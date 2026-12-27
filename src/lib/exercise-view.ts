@@ -6,9 +6,18 @@ export function exerciseMap(exercises: Exercise[]) {
 
 const weekdayLabels = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
-export function getTodayWorkout(plan: WorkoutDay[]) {
-  const today = weekdayLabels[new Date().getDay()];
-  return plan.find((day) => day.label === today) ?? plan[0];
+// Treino de hoje ou, em dia de descanso, o próximo da semana.
+export function getNextWorkout(plan: WorkoutDay[], now = new Date()) {
+  for (let offset = 0; offset < 7; offset += 1) {
+    const label = weekdayLabels[(now.getDay() + offset) % 7];
+    const day = plan.find((item) => item.label === label);
+
+    if (day) {
+      return { day, isToday: offset === 0 };
+    }
+  }
+
+  return plan[0] ? { day: plan[0], isToday: false } : null;
 }
 
 export function summarizeGroups(exercises: Exercise[]) {

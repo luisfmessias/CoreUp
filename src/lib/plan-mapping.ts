@@ -27,6 +27,16 @@ const weekdayByLabel: Record<string, Weekday> = {
   Dom: "SUNDAY"
 };
 
+export const weekdayNames: Record<string, string> = {
+  Seg: "segunda-feira",
+  Ter: "terça-feira",
+  Qua: "quarta-feira",
+  Qui: "quinta-feira",
+  Sex: "sexta-feira",
+  "Sáb": "sábado",
+  Dom: "domingo"
+};
+
 const labelByWeekday = Object.fromEntries(
   Object.entries(weekdayByLabel).map(([label, weekday]) => [weekday, label])
 ) as Record<Weekday, string>;

@@ -145,6 +145,7 @@ export const workoutSchema = z.object({
 });
 
 export const workoutUpdateSchema = workoutSchema.partial().extend({
+  durationMin: z.number().int().positive().max(limits.durationMin.max).optional(),
   exercises: z.array(workoutExerciseSchema).optional()
 });
 

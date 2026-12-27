@@ -1,0 +1,1365 @@
+{
+  "ppl-hipertrofia": [
+    {
+      "id": "gerado-1",
+      "label": "Seg",
+      "focus": "Peito, ombro e tríceps",
+      "duration": "50 min",
+      "intensity": "Forte",
+      "exercises": [
+        {
+          "exerciseId": 1,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 3,
+          "sets": 3,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 41,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 44,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 75,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 77,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        }
+      ]
+    },
+    {
+      "id": "gerado-2",
+      "label": "Ter",
+      "focus": "Costas, bíceps e antebraço",
+      "duration": "45 min",
+      "intensity": "Forte",
+      "exercises": [
+        {
+          "exerciseId": 22,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 24,
+          "sets": 3,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 27,
+          "sets": 3,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 59,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 61,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 91,
+          "sets": 3,
+          "reps": "12-20",
+          "rest": "45s"
+        }
+      ]
+    },
+    {
+      "id": "gerado-3",
+      "label": "Qua",
+      "focus": "Quadríceps, posterior e glúteos",
+      "duration": "45 min",
+      "intensity": "Forte",
+      "exercises": [
+        {
+          "exerciseId": 101,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 119,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 133,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 145,
+          "sets": 3,
+          "reps": "12-20",
+          "rest": "45s"
+        },
+        {
+          "exerciseId": 155,
+          "sets": 3,
+          "reps": "12-20",
+          "rest": "45s"
+        }
+      ]
+    },
+    {
+      "id": "gerado-4",
+      "label": "Qui",
+      "focus": "Peito, ombro e tríceps",
+      "duration": "50 min",
+      "intensity": "Moderado",
+      "exercises": [
+        {
+          "exerciseId": 2,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 5,
+          "sets": 3,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 42,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 45,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 76,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 78,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        }
+      ]
+    },
+    {
+      "id": "gerado-5",
+      "label": "Sex",
+      "focus": "Costas, bíceps e antebraço",
+      "duration": "45 min",
+      "intensity": "Moderado",
+      "exercises": [
+        {
+          "exerciseId": 23,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 32,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 36,
+          "sets": 3,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 60,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 62,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 92,
+          "sets": 3,
+          "reps": "12-20",
+          "rest": "45s"
+        }
+      ]
+    }
+  ],
+  "superiores-inferiores-forca": [
+    {
+      "id": "gerado-1",
+      "label": "Seg",
+      "focus": "Superiores A",
+      "duration": "60 min",
+      "intensity": "Forte",
+      "exercises": [
+        {
+          "exerciseId": 1,
+          "sets": 5,
+          "reps": "4-6",
+          "rest": "150s"
+        },
+        {
+          "exerciseId": 21,
+          "sets": 5,
+          "reps": "4-6",
+          "rest": "150s"
+        },
+        {
+          "exerciseId": 41,
+          "sets": 5,
+          "reps": "4-6",
+          "rest": "150s"
+        },
+        {
+          "exerciseId": 59,
+          "sets": 3,
+          "reps": "8-12",
+          "rest": "75s"
+        },
+        {
+          "exerciseId": 75,
+          "sets": 3,
+          "reps": "8-12",
+          "rest": "75s"
+        }
+      ]
+    },
+    {
+      "id": "gerado-2",
+      "label": "Ter",
+      "focus": "Quadríceps, posterior e glúteos",
+      "duration": "55 min",
+      "intensity": "Forte",
+      "exercises": [
+        {
+          "exerciseId": 101,
+          "sets": 5,
+          "reps": "4-6",
+          "rest": "150s"
+        },
+        {
+          "exerciseId": 119,
+          "sets": 5,
+          "reps": "4-6",
+          "rest": "150s"
+        },
+        {
+          "exerciseId": 133,
+          "sets": 5,
+          "reps": "4-6",
+          "rest": "150s"
+        },
+        {
+          "exerciseId": 145,
+          "sets": 3,
+          "reps": "12-20",
+          "rest": "45s"
+        }
+      ]
+    },
+    {
+      "id": "gerado-3",
+      "label": "Qui",
+      "focus": "Superiores B",
+      "duration": "55 min",
+      "intensity": "Moderado",
+      "exercises": [
+        {
+          "exerciseId": 22,
+          "sets": 5,
+          "reps": "4-6",
+          "rest": "150s"
+        },
+        {
+          "exerciseId": 2,
+          "sets": 5,
+          "reps": "4-6",
+          "rest": "150s"
+        },
+        {
+          "exerciseId": 42,
+          "sets": 5,
+          "reps": "4-6",
+          "rest": "150s"
+        },
+        {
+          "exerciseId": 91,
+          "sets": 3,
+          "reps": "12-20",
+          "rest": "45s"
+        }
+      ]
+    },
+    {
+      "id": "gerado-4",
+      "label": "Sex",
+      "focus": "Quadríceps, posterior e glúteos",
+      "duration": "55 min",
+      "intensity": "Moderado",
+      "exercises": [
+        {
+          "exerciseId": 140,
+          "sets": 4,
+          "reps": "6-8",
+          "rest": "120s"
+        },
+        {
+          "exerciseId": 135,
+          "sets": 3,
+          "reps": "8-12",
+          "rest": "75s"
+        },
+        {
+          "exerciseId": 120,
+          "sets": 5,
+          "reps": "4-6",
+          "rest": "150s"
+        },
+        {
+          "exerciseId": 102,
+          "sets": 5,
+          "reps": "4-6",
+          "rest": "150s"
+        },
+        {
+          "exerciseId": 155,
+          "sets": 3,
+          "reps": "12-20",
+          "rest": "45s"
+        }
+      ]
+    }
+  ],
+  "pernas-hipertrofia": [
+    {
+      "id": "gerado-1",
+      "label": "Seg",
+      "focus": "Pernas",
+      "duration": "50 min",
+      "intensity": "Forte",
+      "exercises": [
+        {
+          "exerciseId": 101,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 104,
+          "sets": 3,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 106,
+          "sets": 3,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 133,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 135,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 145,
+          "sets": 3,
+          "reps": "12-20",
+          "rest": "45s"
+        }
+      ]
+    },
+    {
+      "id": "gerado-2",
+      "label": "Ter",
+      "focus": "Peito, costas e ombros",
+      "duration": "50 min",
+      "intensity": "Moderado",
+      "exercises": [
+        {
+          "exerciseId": 1,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 3,
+          "sets": 3,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 22,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 24,
+          "sets": 3,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 41,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 44,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        }
+      ]
+    },
+    {
+      "id": "gerado-3",
+      "label": "Qua",
+      "focus": "Pernas",
+      "duration": "50 min",
+      "intensity": "Forte",
+      "exercises": [
+        {
+          "exerciseId": 119,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 121,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 127,
+          "sets": 3,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 140,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 136,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 155,
+          "sets": 3,
+          "reps": "12-20",
+          "rest": "45s"
+        }
+      ]
+    },
+    {
+      "id": "gerado-4",
+      "label": "Qui",
+      "focus": "Costas, bíceps e antebraço",
+      "duration": "55 min",
+      "intensity": "Moderado",
+      "exercises": [
+        {
+          "exerciseId": 23,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 27,
+          "sets": 3,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 32,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 59,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 61,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 62,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 91,
+          "sets": 3,
+          "reps": "12-20",
+          "rest": "45s"
+        }
+      ]
+    },
+    {
+      "id": "gerado-5",
+      "label": "Sex",
+      "focus": "Quadríceps e posterior",
+      "duration": "50 min",
+      "intensity": "Moderado",
+      "exercises": [
+        {
+          "exerciseId": 103,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 107,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 658,
+          "sets": 3,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 120,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 585,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 146,
+          "sets": 3,
+          "reps": "12-20",
+          "rest": "45s"
+        }
+      ]
+    }
+  ],
+  "livre-emagrecimento": [
+    {
+      "id": "gerado-1",
+      "label": "Seg",
+      "focus": "Corpo todo A",
+      "duration": "40 min",
+      "intensity": "Moderado",
+      "exercises": [
+        {
+          "exerciseId": 103,
+          "sets": 3,
+          "reps": "12-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 2,
+          "sets": 3,
+          "reps": "12-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 27,
+          "sets": 3,
+          "reps": "12-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 155,
+          "sets": 2,
+          "reps": "12-20",
+          "rest": "45s"
+        },
+        {
+          "exerciseId": 175,
+          "sets": 1,
+          "reps": "8 min",
+          "rest": "60s"
+        }
+      ]
+    },
+    {
+      "id": "gerado-2",
+      "label": "Qua",
+      "focus": "Corpo todo B",
+      "duration": "40 min",
+      "intensity": "Moderado",
+      "exercises": [
+        {
+          "exerciseId": 119,
+          "sets": 3,
+          "reps": "12-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 134,
+          "sets": 3,
+          "reps": "12-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 28,
+          "sets": 3,
+          "reps": "12-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 14,
+          "sets": 3,
+          "reps": "12-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 178,
+          "sets": 1,
+          "reps": "8 min",
+          "rest": "60s"
+        }
+      ]
+    },
+    {
+      "id": "gerado-3",
+      "label": "Sex",
+      "focus": "Corpo todo C",
+      "duration": "45 min",
+      "intensity": "Moderado",
+      "exercises": [
+        {
+          "exerciseId": 104,
+          "sets": 3,
+          "reps": "12-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 49,
+          "sets": 3,
+          "reps": "12-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 29,
+          "sets": 3,
+          "reps": "12-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 59,
+          "sets": 2,
+          "reps": "12-15",
+          "rest": "45s"
+        },
+        {
+          "exerciseId": 75,
+          "sets": 2,
+          "reps": "12-15",
+          "rest": "45s"
+        },
+        {
+          "exerciseId": 179,
+          "sets": 1,
+          "reps": "8 min",
+          "rest": "60s"
+        }
+      ]
+    }
+  ],
+  "peito-avancado": [
+    {
+      "id": "gerado-1",
+      "label": "Seg",
+      "focus": "Peito, ombro e tríceps",
+      "duration": "60 min",
+      "intensity": "Forte",
+      "exercises": [
+        {
+          "exerciseId": 1,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 3,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 5,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 41,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 44,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 75,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 77,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        }
+      ]
+    },
+    {
+      "id": "gerado-2",
+      "label": "Ter",
+      "focus": "Costas, bíceps e antebraço",
+      "duration": "60 min",
+      "intensity": "Moderado",
+      "exercises": [
+        {
+          "exerciseId": 21,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 24,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 27,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 59,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 61,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 62,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 91,
+          "sets": 3,
+          "reps": "12-20",
+          "rest": "45s"
+        }
+      ]
+    },
+    {
+      "id": "gerado-3",
+      "label": "Qua",
+      "focus": "Quadríceps, posterior e glúteos",
+      "duration": "55 min",
+      "intensity": "Forte",
+      "exercises": [
+        {
+          "exerciseId": 101,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 104,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 119,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 121,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 133,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 135,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        }
+      ]
+    },
+    {
+      "id": "gerado-4",
+      "label": "Qui",
+      "focus": "Peito, ombro e tríceps",
+      "duration": "55 min",
+      "intensity": "Moderado",
+      "exercises": [
+        {
+          "exerciseId": 2,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 6,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 17,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 42,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 45,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 76,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 78,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        }
+      ]
+    },
+    {
+      "id": "gerado-5",
+      "label": "Sex",
+      "focus": "Peito, costas e abdômen",
+      "duration": "60 min",
+      "intensity": "Leve",
+      "exercises": [
+        {
+          "exerciseId": 22,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 35,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 845,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 4,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 20,
+          "sets": 3,
+          "reps": "10-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 13,
+          "sets": 4,
+          "reps": "8-10",
+          "rest": "90s"
+        },
+        {
+          "exerciseId": 155,
+          "sets": 3,
+          "reps": "12-20",
+          "rest": "45s"
+        }
+      ]
+    }
+  ],
+  "costas-saude": [
+    {
+      "id": "gerado-1",
+      "label": "Seg",
+      "focus": "Costas, bíceps e antebraço",
+      "duration": "40 min",
+      "intensity": "Forte",
+      "exercises": [
+        {
+          "exerciseId": 27,
+          "sets": 3,
+          "reps": "10-12",
+          "rest": "75s"
+        },
+        {
+          "exerciseId": 29,
+          "sets": 2,
+          "reps": "10-12",
+          "rest": "75s"
+        },
+        {
+          "exerciseId": 604,
+          "sets": 2,
+          "reps": "10-12",
+          "rest": "75s"
+        },
+        {
+          "exerciseId": 59,
+          "sets": 2,
+          "reps": "12-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 61,
+          "sets": 2,
+          "reps": "12-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 91,
+          "sets": 2,
+          "reps": "12-20",
+          "rest": "45s"
+        },
+        {
+          "exerciseId": 155,
+          "sets": 2,
+          "reps": "12-20",
+          "rest": "45s"
+        }
+      ]
+    },
+    {
+      "id": "gerado-2",
+      "label": "Qua",
+      "focus": "Peito, ombro e tríceps",
+      "duration": "35 min",
+      "intensity": "Moderado",
+      "exercises": [
+        {
+          "exerciseId": 2,
+          "sets": 3,
+          "reps": "10-12",
+          "rest": "75s"
+        },
+        {
+          "exerciseId": 12,
+          "sets": 2,
+          "reps": "12-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 49,
+          "sets": 3,
+          "reps": "10-12",
+          "rest": "75s"
+        },
+        {
+          "exerciseId": 44,
+          "sets": 2,
+          "reps": "12-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 75,
+          "sets": 2,
+          "reps": "12-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 156,
+          "sets": 2,
+          "reps": "12-20",
+          "rest": "45s"
+        }
+      ]
+    },
+    {
+      "id": "gerado-3",
+      "label": "Sex",
+      "focus": "Quadríceps, posterior e glúteos",
+      "duration": "40 min",
+      "intensity": "Forte",
+      "exercises": [
+        {
+          "exerciseId": 103,
+          "sets": 3,
+          "reps": "10-12",
+          "rest": "75s"
+        },
+        {
+          "exerciseId": 104,
+          "sets": 2,
+          "reps": "10-12",
+          "rest": "75s"
+        },
+        {
+          "exerciseId": 119,
+          "sets": 3,
+          "reps": "10-12",
+          "rest": "75s"
+        },
+        {
+          "exerciseId": 121,
+          "sets": 2,
+          "reps": "12-15",
+          "rest": "60s"
+        },
+        {
+          "exerciseId": 134,
+          "sets": 3,
+          "reps": "10-12",
+          "rest": "75s"
+        },
+        {
+          "exerciseId": 157,
+          "sets": 2,
+          "reps": "12-20",
+          "rest": "45s"
+        }
+      ]
+    }
+  ],
+  "livre-saude-2dias": [
+    {
+      "id": "gerado-1",
+      "label": "Seg",
+      "focus": "Corpo todo A",
+      "duration": "40 min",
+      "intensity": "Moderado",
+      "exercises": [
+        {
+          "exerciseId": 101,
+          "sets": 3,
+          "reps": "10-12",
+          "rest": "75s"
+        },
+        {
+          "exerciseId": 1,
+          "sets": 3,
+          "reps": "10-12",
+          "rest": "75s"
+        },
+        {
+          "exerciseId": 22,
+          "sets": 3,
+          "reps": "10-12",
+          "rest": "75s"
+        },
+        {
+          "exerciseId": 133,
+          "sets": 3,
+          "reps": "10-12",
+          "rest": "75s"
+        },
+        {
+          "exerciseId": 155,
+          "sets": 3,
+          "reps": "12-20",
+          "rest": "45s"
+        }
+      ]
+    },
+    {
+      "id": "gerado-2",
+      "label": "Qui",
+      "focus": "Corpo todo B",
+      "duration": "40 min",
+      "intensity": "Moderado",
+      "exercises": [
+        {
+          "exerciseId": 119,
+          "sets": 3,
+          "reps": "10-12",
+          "rest": "75s"
+        },
+        {
+          "exerciseId": 41,
+          "sets": 3,
+          "reps": "10-12",
+          "rest": "75s"
+        },
+        {
+          "exerciseId": 23,
+          "sets": 3,
+          "reps": "10-12",
+          "rest": "75s"
+        },
+        {
+          "exerciseId": 2,
+          "sets": 3,
+          "reps": "10-12",
+          "rest": "75s"
+        },
+        {
+          "exerciseId": 145,
+          "sets": 3,
+          "reps": "12-20",
+          "rest": "45s"
+        }
+      ]
+    }
+  ],
+  "ppl-forca-avancado": [
+    {
+      "id": "gerado-1",
+      "label": "Seg",
+      "focus": "Peito, ombro e tríceps",
+      "duration": "55 min",
+      "intensity": "Forte",
+      "exercises": [
+        {
+          "exerciseId": 1,
+          "sets": 5,
+          "reps": "4-6",
+          "rest": "150s"
+        },
+        {
+          "exerciseId": 3,
+          "sets": 4,
+          "reps": "6-8",
+          "rest": "120s"
+        },
+        {
+          "exerciseId": 41,
+          "sets": 5,
+          "reps": "4-6",
+          "rest": "150s"
+        },
+        {
+          "exerciseId": 44,
+          "sets": 3,
+          "reps": "8-12",
+          "rest": "75s"
+        },
+        {
+          "exerciseId": 75,
+          "sets": 3,
+          "reps": "8-12",
+          "rest": "75s"
+        }
+      ]
+    },
+    {
+      "id": "gerado-2",
+      "label": "Ter",
+      "focus": "Costas, bíceps e antebraço",
+      "duration": "60 min",
+      "intensity": "Forte",
+      "exercises": [
+        {
+          "exerciseId": 21,
+          "sets": 5,
+          "reps": "4-6",
+          "rest": "150s"
+        },
+        {
+          "exerciseId": 24,
+          "sets": 4,
+          "reps": "6-8",
+          "rest": "120s"
+        },
+        {
+          "exerciseId": 27,
+          "sets": 4,
+          "reps": "6-8",
+          "rest": "120s"
+        },
+        {
+          "exerciseId": 59,
+          "sets": 3,
+          "reps": "8-12",
+          "rest": "75s"
+        },
+        {
+          "exerciseId": 61,
+          "sets": 3,
+          "reps": "8-12",
+          "rest": "75s"
+        },
+        {
+          "exerciseId": 91,
+          "sets": 3,
+          "reps": "12-20",
+          "rest": "45s"
+        }
+      ]
+    },
+    {
+      "id": "gerado-3",
+      "label": "Qui",
+      "focus": "Quadríceps, posterior e glúteos",
+      "duration": "60 min",
+      "intensity": "Forte",
+      "exercises": [
+        {
+          "exerciseId": 101,
+          "sets": 5,
+          "reps": "4-6",
+          "rest": "150s"
+        },
+        {
+          "exerciseId": 119,
+          "sets": 5,
+          "reps": "4-6",
+          "rest": "150s"
+        },
+        {
+          "exerciseId": 133,
+          "sets": 5,
+          "reps": "4-6",
+          "rest": "150s"
+        },
+        {
+          "exerciseId": 145,
+          "sets": 3,
+          "reps": "12-20",
+          "rest": "45s"
+        },
+        {
+          "exerciseId": 155,
+          "sets": 3,
+          "reps": "12-20",
+          "rest": "45s"
+        }
+      ]
+    },
+    {
+      "id": "gerado-4",
+      "label": "Sex",
+      "focus": "Peito, ombro e tríceps",
+      "duration": "55 min",
+      "intensity": "Moderado",
+      "exercises": [
+        {
+          "exerciseId": 2,
+          "sets": 5,
+          "reps": "4-6",
+          "rest": "150s"
+        },
+        {
+          "exerciseId": 5,
+          "sets": 4,
+          "reps": "6-8",
+          "rest": "120s"
+        },
+        {
+          "exerciseId": 42,
+          "sets": 5,
+          "reps": "4-6",
+          "rest": "150s"
+        },
+        {
+          "exerciseId": 45,
+          "sets": 3,
+          "reps": "8-12",
+          "rest": "75s"
+        },
+        {
+          "exerciseId": 76,
+          "sets": 3,
+          "reps": "8-12",
+          "rest": "75s"
+        }
+      ]
+    }
+  ]
+}

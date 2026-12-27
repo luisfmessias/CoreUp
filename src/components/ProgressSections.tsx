@@ -24,6 +24,7 @@ import {
   type ApiWorkoutLog
 } from "@/lib/history";
 import { checkOptionalRange, decimalInput, limits, parseDecimal } from "@/lib/limits";
+import { countLabel } from "@/lib/text";
 import type { LoadMemory } from "@/lib/workout-generator";
 import type { Exercise, WorkoutDay } from "@/types/fitness";
 import { ConfirmPanel } from "@/components/ui/ConfirmPanel";
@@ -444,7 +445,7 @@ export function HistoryList({
                 <span className="min-w-0">
                   <span className="block truncate text-[15px] font-medium">{logTitle(log)}</span>
                   <span className="block text-xs text-white/45">
-                    {formatLongDate(log.performedAt)} · {log.durationMin ?? "--"} min · {log.sets.length} séries
+                    {formatLongDate(log.performedAt)} · {log.durationMin ?? "--"} min · {countLabel(log.sets.length, "série")}
                     {volume ? ` · ${formatKg(Math.round(volume))}` : ""}
                   </span>
                 </span>

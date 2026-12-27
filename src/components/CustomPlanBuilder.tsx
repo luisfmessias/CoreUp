@@ -2,7 +2,9 @@
 
 import { Check, Loader2, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { estimateWorkoutMinutes } from "@/lib/workout-generator";
 import type { Exercise, WorkoutDay } from "@/types/fitness";
+import { countLabel } from "@/lib/text";
 import {
   ExerciseListEditor,
   findInvalidExercise,
@@ -31,8 +33,7 @@ function fromSavedDays(savedDays: WorkoutDay[]): CustomDay[] {
 }
 
 function estimateMinutes(items: EditedExercise[]) {
-  const seconds = items.reduce((total, item) => total + (Number(item.sets) || 0) * (45 + (Number(item.rest) || 60)), 0);
-  return Math.max(10, Math.round(seconds / 60 / 5) * 5);
+  return estimateWorkoutMinutes(items.map((item) => ({ ...item, sets: Number(item.sets) || 0 })));
 }
 
 export function CustomPlanBuilder({
@@ -107,7 +108,7 @@ export function CustomPlanBuilder({
     }
 
     for (const day of filled) {
-      const invalid = day.items.length > 20 ? `O treino de ${day.label} tem ${day.items.length} exercícios. O limite é 20 por dia.` : findInvalidExercise(day.items, byId);
+      const invalid = day.items.length > 20 ? `O treino de ${day.label} tem ${countLabel(day.items.length, "exercício")}. O limite é 20 por dia.` : findInvalidExercise(day.items, byId);
 
       if (invalid) {
         setSelectedKey(day.key);

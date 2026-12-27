@@ -125,7 +125,7 @@ export default function PrivacyPage() {
           </p>
           <ul>
             <li>
-              <strong>Excluir a conta:</strong> no próprio app, na aba Evolução, em &quot;Conta&quot;.
+              <strong>Excluir a conta:</strong> no próprio app, toque na sua foto para abrir o perfil e vá em &quot;Dados da conta&quot;.
             </li>
             <li>
               <strong>Demais pedidos:</strong> pelo e-mail <Email />. Respondemos em até 15 dias.
