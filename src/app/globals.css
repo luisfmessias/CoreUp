@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Camadas do avatar (centenas de SVGs): nao tem classes do Tailwind, entao ficam fora da varredura. */
+@source not "../../public/avatar";
+@source not "../../avatar-assets";
+
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --color-ink: #0b0d0c;
