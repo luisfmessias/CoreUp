@@ -13,12 +13,19 @@ export async function GET(request: NextRequest) {
     return response;
   }
 
-  const param = new URL(request.url).searchParams.get("status");
-  const status = statuses.find((value) => value === param);
+  const { searchParams } = new URL(request.url);
+  const status = statuses.find((value) => value === searchParams.get("status"));
+  const query = searchParams.get("q")?.trim().slice(0, 100) ?? "";
+  const contains = { contains: query, mode: "insensitive" as const };
 
   const [requests, grouped] = await Promise.all([
     prisma.professionalRequest.findMany({
-      where: status ? { status } : undefined,
+      where: {
+        status,
+        OR: query
+          ? [{ fullName: contains }, { crefKey: contains }, { crefNumber: contains }, { specialty: contains }, { user: { email: contains } }]
+          : undefined
+      },
       include: adminRequestInclude,
       orderBy: { createdAt: "desc" },
       take: 200

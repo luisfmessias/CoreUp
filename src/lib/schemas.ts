@@ -110,6 +110,14 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Informe sua senha.").max(limits.password.max, "E-mail ou senha inválidos.")
 });
 
+const authTokenSchema = z.string().min(20, "Link inválido.").max(100, "Link inválido.");
+
+export const forgotPasswordSchema = z.object({ email: emailSchema });
+
+export const resetPasswordSchema = z.object({ token: authTokenSchema, password: passwordSchema });
+
+export const verifyEmailSchema = z.object({ token: authTokenSchema });
+
 const reviewItemsSchema = z.array(z.string().trim().min(2).max(300)).max(10);
 
 export const workoutReviewSchema = z.object({

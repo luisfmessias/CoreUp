@@ -46,6 +46,19 @@ export async function decideProfessionalRequest(requestId: string, admin: User, 
         throw new DecisionError("Esta solicitação já foi analisada.", 409);
       }
 
+      await tx.auditLog.create({
+        data: {
+          action: decision.kind === "approve" ? "PROFESSIONAL_APPROVED" : "PROFESSIONAL_REJECTED",
+          actorId: admin.id,
+          actorName: admin.name,
+          requestId,
+          targetName: current.fullName,
+          targetCref: `${current.crefNumber}/${current.crefState}`,
+          reason: decision.kind === "reject" ? decision.reason || null : null,
+          createdAt: now
+        }
+      });
+
       if (current.userId) {
         if (decision.kind === "approve") {
           await tx.user.updateMany({

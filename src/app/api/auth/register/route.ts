@@ -1,6 +1,8 @@
 import { Prisma } from "@prisma/client";
-import { NextRequest } from "next/server";
+import { NextRequest, after } from "next/server";
 import { createSession } from "@/lib/auth";
+import { sendVerification } from "@/lib/auth-tokens";
+import { canSendEmail } from "@/lib/email";
 import { badRequest, json, tooManyRequests } from "@/lib/http";
 import { hashPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
@@ -51,6 +53,11 @@ export async function POST(request: NextRequest) {
     });
 
     const token = await createSession(user.id);
+
+    // Falha no e-mail não pode impedir o cadastro: dá para reenviar pelo perfil.
+    if (canSendEmail()) {
+      after(() => sendVerification(user).catch((error) => console.error(error)));
+    }
 
     return json({ user: toPublicUser(user), token }, 201);
   } catch (error) {

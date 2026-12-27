@@ -29,6 +29,7 @@ export type AuthUser = {
   id: string;
   name: string;
   email: string;
+  emailVerified: boolean;
   heightCm?: number | null;
   weightKg?: number | null;
   avatar: AvatarConfig | null;

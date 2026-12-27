@@ -14,6 +14,10 @@ export const limits = {
   loginByEmail: (email: string): Limit => ({ key: `login:email:${email}`, max: 5, windowMs: 15 * MINUTE }),
   loginByIp: (ip: string): Limit => ({ key: `login:ip:${ip}`, max: 20, windowMs: 15 * MINUTE }),
   registerByIp: (ip: string): Limit => ({ key: `register:ip:${ip}`, max: 5, windowMs: 60 * MINUTE }),
+  resetByEmail: (email: string): Limit => ({ key: `reset:email:${email}`, max: 3, windowMs: 60 * MINUTE }),
+  resetByIp: (ip: string): Limit => ({ key: `reset:ip:${ip}`, max: 10, windowMs: 60 * MINUTE }),
+  tokenByIp: (ip: string): Limit => ({ key: `token:ip:${ip}`, max: 20, windowMs: 15 * MINUTE }),
+  verifyByUser: (userId: string): Limit => ({ key: `verify:user:${userId}`, max: 3, windowMs: 60 * MINUTE }),
   deleteAccount: (userId: string): Limit => ({ key: `delete:user:${userId}`, max: 5, windowMs: 15 * MINUTE })
 };
 

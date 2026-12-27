@@ -18,6 +18,7 @@ model User {
   preferences           Json?
   avatar                Json?
   privacyAcceptedAt     DateTime?
+  emailVerifiedAt       DateTime?
   accountType           AccountType           @default(USER)
   onboardingCompletedAt DateTime?
   createdAt             DateTime              @default(now())
@@ -30,6 +31,48 @@ model User {
   reviewedRequests      ProfessionalRequest[] @relation("RequestReviewer")
   notifications         Notification[]
   workoutReviews        WorkoutReview[]
+  authTokens            AuthToken[]
+  auditLogs             AuditLog[]
+}
+
+// Links de redefinicao de senha e confirmacao de e-mail. O registro some ao ser usado.
+model AuthToken {
+  id        String        @id @default(cuid())
+  userId    String
+  type      AuthTokenType
+  tokenHash String        @unique
+  expiresAt DateTime
+  createdAt DateTime      @default(now())
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+}
+
+// Trilha das decisoes do administrador. Guarda os nomes em texto para sobreviver a exclusao das contas.
+model AuditLog {
+  id         String               @id @default(cuid())
+  action     AuditAction
+  actorId    String?
+  actorName  String
+  requestId  String?
+  targetName String
+  targetCref String
+  reason     String?
+  createdAt  DateTime             @default(now())
+  actor      User?                @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  request    ProfessionalRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+}
+
+enum AuthTokenType {
+  PASSWORD_RESET
+  EMAIL_VERIFICATION
+}
+
+enum AuditAction {
+  PROFESSIONAL_APPROVED
+  PROFESSIONAL_REJECTED
 }
 
 // Nao use onDelete: Cascade em userId: a solicitacao sobrevive a exclusao da conta para manter o CREF bloqueado.
@@ -51,6 +94,7 @@ model ProfessionalRequest {
   user            User?              @relation("RequestOwner", fields: [userId], references: [id], onDelete: SetNull)
   reviewedBy      User?              @relation("RequestReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
   notifications   Notification[]
+  auditLogs       AuditLog[]
 
   @@index([userId])
   @@index([status, createdAt])

@@ -14,6 +14,7 @@ export function toPublicUser(user: UserWithRequests) {
     id: user.id,
     name: user.name,
     email: user.email,
+    emailVerified: Boolean(user.emailVerifiedAt),
     heightCm: user.heightCm,
     weightKg: user.weightKg,
     avatar: readAvatar(user.avatar),
