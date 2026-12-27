@@ -2,8 +2,9 @@
 
 import { ExternalLink, Search, X } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { exerciseGuide } from "@/lib/exercise-guide";
+import { buildSearchIndex, searchExercises } from "@/lib/exercise-search";
 import { bestLoadFor, formatKg, formatShortDate, type ApiWorkoutLog } from "@/lib/history";
-import { normalizeText } from "@/lib/text";
 import { useIncrementalList } from "@/lib/use-incremental-list";
 import type { Exercise } from "@/types/fitness";
 
@@ -66,21 +67,58 @@ export function ExerciseSheet({
     .filter((session) => session.sets.length)
     .slice(0, 3);
   const best = bestLoadFor(logs, exercise.id);
+  const guide = exerciseGuide(exercise);
   const videoUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(`${exercise.nome} execução correta`)}`;
 
   return (
     <BottomSheet title={exercise.nome} onClose={onClose}>
       <p className="text-sm text-white/55">
-        {exercise.grupoMuscular} · {exercise.equipamento} · {exercise.nivel}
+        {exercise.equipamento} · {exercise.nivel}
       </p>
 
+      <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-xl border border-white/[0.07] p-3 text-sm">
+        <dt className="text-white/55">Músculo principal</dt>
+        <dd className="font-medium">{exercise.grupoMuscular}</dd>
+        <dt className="text-white/55">Também trabalha</dt>
+        <dd className="text-white/80">{guide.secondary.length ? guide.secondary.join(", ") : "Movimento isolado"}</dd>
+      </dl>
+
+      <section className="mt-5">
+        <h3 className="text-sm font-medium text-white/85">Como fazer</h3>
+        <ol className="mt-2 space-y-2.5">
+          {guide.steps.map((step, index) => (
+            <li key={step} className="flex gap-3 text-sm leading-relaxed text-white/75">
+              <span
+                aria-hidden="true"
+                className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-accent/15 text-xs font-semibold tabular-nums text-accent"
+              >
+                {index + 1}
+              </span>
+              {step}
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="mt-5">
+        <h3 className="text-sm font-medium text-white/85">Erros comuns</h3>
+        <ul className="mt-2 space-y-2">
+          {guide.mistakes.map((mistake) => (
+            <li key={mistake} className="flex gap-2.5 text-sm leading-relaxed text-white/70">
+              <X aria-hidden="true" className="mt-1 shrink-0 text-red-300/80" size={14} />
+              {mistake}
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <a
-        className="btn-primary mt-4 flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold"
+        className="btn-primary mt-5 flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold"
         href={videoUrl}
         rel="noopener noreferrer"
         target="_blank"
       >
-        Ver como fazer
+        Ver em vídeo
         <ExternalLink size={16} />
       </a>
       <p className="mt-1.5 text-center text-xs text-white/40">Abre vídeos deste exercício no YouTube.</p>
@@ -139,28 +177,26 @@ export function ExercisePicker({
   const [group, setGroup] = useState(initialGroup);
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
-  const searchIndex = useMemo(() => new Map(exercises.map((exercise) => [exercise.id, normalizeText(exercise.nome)])), [exercises]);
+  const searchIndex = useMemo(() => buildSearchIndex(exercises), [exercises]);
   const results = useMemo(() => {
-    const term = normalizeText(deferredQuery.trim());
     const excluded = new Set(excludeIds);
-
-    return exercises.filter(
-      (exercise) =>
-        !excluded.has(exercise.id) &&
-        (group === "Todos" || exercise.grupoMuscular === group) &&
-        (!term || searchIndex.get(exercise.id)?.includes(term))
+    const filtered = exercises.filter(
+      (exercise) => !excluded.has(exercise.id) && (group === "Todos" || exercise.grupoMuscular === group)
     );
+    return searchExercises(filtered, searchIndex, deferredQuery);
   }, [deferredQuery, excludeIds, exercises, group, searchIndex]);
   const { visible, hasMore, loadMore, sentinelRef, total } = useIncrementalList(results, `${group}|${deferredQuery}`);
 
   return (
     <BottomSheet title={title} onClose={onClose}>
       <label className="glass-field flex items-center gap-2 rounded-xl px-3 py-2.5">
-        <Search size={16} className="text-white/40" />
+        <Search aria-hidden="true" size={16} className="text-white/40" />
         <input
+          aria-label="Buscar exercício"
+          type="search"
           className="w-full bg-transparent text-[15px] outline-none placeholder:text-white/40"
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Buscar exercício"
+          placeholder="Nome, músculo ou equipamento"
           value={query}
         />
       </label>

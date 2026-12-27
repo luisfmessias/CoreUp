@@ -4,7 +4,8 @@ export type Exercise = {
   grupoMuscular: string;
   equipamento: string;
   nivel: string;
-  imagem: string;
+  // Duplicata fora da biblioteca: só existe para planos e históricos antigos continuarem com nome.
+  arquivado?: boolean;
 };
 
 export type WorkoutExercise = {

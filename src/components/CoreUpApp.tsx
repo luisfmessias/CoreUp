@@ -48,7 +48,8 @@ import {
   parseDecimal,
   textLengthError
 } from "@/lib/limits";
-import { normalizeText } from "@/lib/text";
+import { buildSearchIndex, searchExercises } from "@/lib/exercise-search";
+import { countLabel } from "@/lib/text";
 import { useIncrementalList } from "@/lib/use-incremental-list";
 import { toPlanDays, toWorkoutDay, type ApiWorkout } from "@/lib/plan-mapping";
 import {
@@ -178,8 +179,28 @@ function tabsFor(user: AuthUser) {
 
 const refreshIntervalMs = 30_000;
 const favoritesFilter = "Favoritos";
+const allEquipment = "Todos";
 
-export function CoreUpApp({ exercises }: CoreUpAppProps) {
+type LibrarySort = "padrao" | "nome" | "grupo" | "nivel";
+
+const librarySortOptions: Array<{ id: LibrarySort; label: string }> = [
+  { id: "padrao", label: "Mais comuns" },
+  { id: "nome", label: "Nome (A a Z)" },
+  { id: "grupo", label: "Grupo muscular" },
+  { id: "nivel", label: "Nível (mais fácil antes)" }
+];
+
+const levelOrder = ["Iniciante", "Intermediário", "Avançado"];
+
+const librarySorters: Record<Exclude<LibrarySort, "padrao">, (a: Exercise, b: Exercise) => number> = {
+  nome: (a, b) => a.nome.localeCompare(b.nome, "pt-BR"),
+  grupo: (a, b) => a.grupoMuscular.localeCompare(b.grupoMuscular, "pt-BR") || a.nome.localeCompare(b.nome, "pt-BR"),
+  nivel: (a, b) => levelOrder.indexOf(a.nivel) - levelOrder.indexOf(b.nivel) || a.nome.localeCompare(b.nome, "pt-BR")
+};
+
+export function CoreUpApp({ exercises: catalog }: CoreUpAppProps) {
+  // O catálogo completo só serve para dar nome a exercícios arquivados de planos e históricos antigos.
+  const exercises = useMemo(() => catalog.filter((exercise) => !exercise.arquivado), [catalog]);
   const [authToken, setAuthToken] = useState<string | null>(null);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [authMode, setAuthMode] = useState<AuthMode>("login");
@@ -207,6 +228,8 @@ export function CoreUpApp({ exercises }: CoreUpAppProps) {
   const [activeDayId, setActiveDayId] = useState("");
   const [query, setQuery] = useState("");
   const [selectedGroup, setSelectedGroup] = useState("Todos");
+  const [selectedEquipment, setSelectedEquipment] = useState(allEquipment);
+  const [librarySort, setLibrarySort] = useState<LibrarySort>("padrao");
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [adminRequestId, setAdminRequestId] = useState<string | null>(null);
@@ -217,11 +240,11 @@ export function CoreUpApp({ exercises }: CoreUpAppProps) {
   const [editingAvatar, setEditingAvatar] = useState(false);
   const onboardingDismissed = useRef(false);
 
-  const byId = useMemo(() => exerciseMap(exercises), [exercises]);
+  const byId = useMemo(() => exerciseMap(catalog), [catalog]);
   const savedPlan = useMemo<GeneratedPlan>(() => {
-    const coverage = summarizePlanCoverage(savedDays, exercises);
+    const coverage = summarizePlanCoverage(savedDays, catalog);
     return { days: savedDays, coverage, notes: buildPlanNotes(preferences, coverage) };
-  }, [savedDays, exercises, preferences]);
+  }, [savedDays, catalog, preferences]);
   const plan = savedPlan.days;
   const todayWorkout = useMemo(() => (plan.length ? getTodayWorkout(plan) : null), [plan]);
   const selectedDay = plan.find((day) => day.id === activeDayId) ?? todayWorkout;
@@ -229,8 +252,8 @@ export function CoreUpApp({ exercises }: CoreUpAppProps) {
   const groups = useMemo(() => ["Todos", favoritesFilter, ...Object.keys(groupSummary)], [groupSummary]);
   const equipment = useMemo(() => getEquipmentList(exercises), [exercises]);
   const favoriteExercises = useMemo(
-    () => exercises.filter((exercise) => preferences.favoriteExerciseIds.includes(exercise.id)),
-    [exercises, preferences.favoriteExerciseIds]
+    () => catalog.filter((exercise) => preferences.favoriteExerciseIds.includes(exercise.id)),
+    [catalog, preferences.favoriteExerciseIds]
   );
 
   useEffect(() => {
@@ -380,20 +403,19 @@ export function CoreUpApp({ exercises }: CoreUpAppProps) {
     return () => window.clearTimeout(timeout);
   }, [authToken, preferences]);
 
-  const searchIndex = useMemo(() => new Map(exercises.map((exercise) => [exercise.id, normalizeText(exercise.nome)])), [exercises]);
+  const searchIndex = useMemo(() => buildSearchIndex(catalog), [catalog]);
   const deferredQuery = useDeferredValue(query);
 
   const filteredExercises = useMemo(() => {
-    const term = normalizeText(deferredQuery.trim());
-    const showFavorites = selectedGroup === favoritesFilter;
-    const favorites = new Set(preferences.favoriteExerciseIds);
-
-    return exercises.filter(
+    const source = selectedGroup === favoritesFilter ? favoriteExercises : exercises;
+    const filtered = source.filter(
       (exercise) =>
-        (showFavorites ? favorites.has(exercise.id) : selectedGroup === "Todos" || exercise.grupoMuscular === selectedGroup) &&
-        (!term || searchIndex.get(exercise.id)?.includes(term))
+        (selectedGroup === favoritesFilter || selectedGroup === "Todos" || exercise.grupoMuscular === selectedGroup) &&
+        (selectedEquipment === allEquipment || exercise.equipamento === selectedEquipment)
     );
-  }, [exercises, deferredQuery, searchIndex, selectedGroup, preferences.favoriteExerciseIds]);
+    const found = searchExercises(filtered, searchIndex, deferredQuery);
+    return librarySort === "padrao" ? found : [...found].sort(librarySorters[librarySort]);
+  }, [exercises, favoriteExercises, deferredQuery, searchIndex, selectedGroup, selectedEquipment, librarySort]);
 
   function updatePreferences(nextPreferences: GeneratorPreferences) {
     preferencesDirty.current = true;
@@ -998,7 +1020,17 @@ export function CoreUpApp({ exercises }: CoreUpAppProps) {
               groups={groups}
               selectedGroup={selectedGroup}
               query={query}
-              listKey={`${selectedGroup}|${deferredQuery}`}
+              listKey={`${selectedGroup}|${selectedEquipment}|${librarySort}|${deferredQuery}`}
+              equipment={equipment}
+              selectedEquipment={selectedEquipment}
+              sort={librarySort}
+              onEquipmentChange={setSelectedEquipment}
+              onSortChange={setLibrarySort}
+              onClearFilters={() => {
+                setQuery("");
+                setSelectedGroup("Todos");
+                setSelectedEquipment(allEquipment);
+              }}
               favoriteExerciseIds={preferences.favoriteExerciseIds}
               onQueryChange={setQuery}
               onGroupChange={setSelectedGroup}
@@ -2494,7 +2526,13 @@ function LibraryView({
   selectedGroup,
   query,
   listKey,
+  equipment,
+  selectedEquipment,
+  sort,
   favoriteExerciseIds,
+  onEquipmentChange,
+  onSortChange,
+  onClearFilters,
   onQueryChange,
   onGroupChange,
   onFavoriteToggle,
@@ -2505,7 +2543,13 @@ function LibraryView({
   selectedGroup: string;
   query: string;
   listKey: string;
+  equipment: string[];
+  selectedEquipment: string;
+  sort: LibrarySort;
   favoriteExerciseIds: number[];
+  onEquipmentChange: (equipment: string) => void;
+  onSortChange: (sort: LibrarySort) => void;
+  onClearFilters: () => void;
   onQueryChange: (query: string) => void;
   onGroupChange: (group: string) => void;
   onFavoriteToggle: (exerciseId: number) => void;
@@ -2522,11 +2566,13 @@ function LibraryView({
       </div>
 
       <label className="glass-field flex items-center gap-3 rounded-xl px-4 py-3">
-        <Search size={18} className="text-white/40" />
+        <Search aria-hidden="true" size={18} className="text-white/40" />
         <input
+          aria-label="Buscar exercício"
           className="w-full bg-transparent text-[15px] outline-none placeholder:text-white/40"
           onChange={(event) => onQueryChange(event.target.value)}
-          placeholder="Buscar exercício"
+          placeholder="Nome, músculo ou equipamento"
+          type="search"
           value={query}
         />
       </label>
@@ -2549,11 +2595,35 @@ function LibraryView({
         ))}
       </div>
 
-      {total > 0 && (
-        <p aria-live="polite" className="-mb-2 text-xs text-white/45">
-          {total} {total === 1 ? "exercício" : "exercícios"}
+      <div className="grid grid-cols-2 gap-2">
+        <FilterSelect
+          label="Equipamento"
+          options={[allEquipment, ...equipment].map((item) => ({ id: item, label: item }))}
+          value={selectedEquipment}
+          onChange={onEquipmentChange}
+        />
+        <FilterSelect
+          label="Ordenar por"
+          options={librarySortOptions}
+          value={sort}
+          onChange={(value) => onSortChange(value as LibrarySort)}
+        />
+      </div>
+
+      <div className="-mb-2 flex items-center justify-between gap-3">
+        <p aria-live="polite" className="text-xs text-white/45">
+          {total === 0
+            ? "Nenhum resultado"
+            : visible.length < total
+              ? `Mostrando ${visible.length} de ${total} exercícios`
+              : countLabel(total, "exercício")}
         </p>
-      )}
+        {(query || selectedGroup !== "Todos" || selectedEquipment !== allEquipment) && (
+          <button className="text-xs text-white/70 underline underline-offset-4 hover:text-white" onClick={onClearFilters} type="button">
+            Limpar filtros
+          </button>
+        )}
+      </div>
 
       {selectedGroup !== favoritesFilter && total === 0 && (
         <p className="rounded-2xl border border-white/[0.07] p-5 text-center text-sm text-white/55">Nenhum exercício encontrado.</p>
@@ -2563,7 +2633,7 @@ function LibraryView({
         <p className="rounded-2xl border border-white/[0.07] p-5 text-center text-sm leading-relaxed text-white/55">
           {favoriteExerciseIds.length
             ? "Nenhum favorito com esse nome."
-            : "Você ainda não favoritou nenhum exercício. Toque no coração ao lado de um exercício para salva-lo aqui."}
+            : "Você ainda não favoritou nenhum exercício. Toque no coração ao lado de um exercício para salvá-lo aqui."}
         </p>
       )}
 
@@ -2577,14 +2647,15 @@ function LibraryView({
               </span>
             </button>
             <button
-              aria-label={`Favoritar ${exercise.nome}`}
-              className={`grid size-10 shrink-0 place-items-center rounded-full transition hover:bg-white/[0.06] ${
+              aria-label={favorites.has(exercise.id) ? `Tirar ${exercise.nome} dos favoritos` : `Favoritar ${exercise.nome}`}
+              aria-pressed={favorites.has(exercise.id)}
+              className={`grid size-11 shrink-0 place-items-center rounded-full transition hover:bg-white/[0.06] ${
                 favorites.has(exercise.id) ? "text-accent" : "text-white/35 hover:text-white/70"
               }`}
               onClick={() => onFavoriteToggle(exercise.id)}
               type="button"
             >
-              <Heart size={17} fill={favorites.has(exercise.id) ? "currentColor" : "none"} />
+              <Heart size={20} fill={favorites.has(exercise.id) ? "currentColor" : "none"} />
             </button>
           </article>
         ))}
@@ -2596,11 +2667,43 @@ function LibraryView({
             onClick={loadMore}
             type="button"
           >
-            Carregar mais
+            Carregar mais ({total - visible.length} restantes)
           </button>
         </div>
       )}
     </section>
+  );
+}
+
+function FilterSelect({
+  label,
+  options,
+  value,
+  onChange
+}: {
+  label: string;
+  options: Array<{ id: string; label: string }>;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="block min-w-0">
+      <span className="mb-1 block text-xs text-white/55">{label}</span>
+      <span className="relative block">
+        <select
+          className="glass-field h-11 w-full appearance-none truncate rounded-xl pl-3 pr-9 text-sm text-white outline-none [&>option]:bg-[#161a18]"
+          onChange={(event) => onChange(event.target.value)}
+          value={value}
+        >
+          {options.map((option) => (
+            <option key={option.id} value={option.id}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-3.5 text-white/55" size={16} />
+      </span>
+    </label>
   );
 }
 

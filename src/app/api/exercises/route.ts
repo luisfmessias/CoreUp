@@ -1,19 +1,21 @@
 import { NextRequest } from "next/server";
-import { exerciseList, normalizeText } from "@/lib/exercises";
+import { buildSearchIndex, searchExercises } from "@/lib/exercise-search";
+import { activeExerciseList, normalizeText } from "@/lib/exercises";
 import { json } from "@/lib/http";
+
+const searchIndex = buildSearchIndex(activeExerciseList);
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
-  const query = normalizeText(searchParams.get("q") ?? "");
+  const query = searchParams.get("q") ?? "";
   const group = normalizeText(searchParams.get("grupoMuscular") ?? "");
   const level = normalizeText(searchParams.get("nivel") ?? "");
 
-  const exercises = exerciseList.filter((exercise) => {
-    const matchesQuery = query ? normalizeText(exercise.nome).includes(query) : true;
+  const exercises = searchExercises(activeExerciseList, searchIndex, query).filter((exercise) => {
     const matchesGroup = group ? normalizeText(exercise.grupoMuscular) === group : true;
     const matchesLevel = level ? normalizeText(exercise.nivel) === level : true;
 
-    return matchesQuery && matchesGroup && matchesLevel;
+    return matchesGroup && matchesLevel;
   });
 
   return json({

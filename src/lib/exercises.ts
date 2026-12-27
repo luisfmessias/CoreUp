@@ -1,16 +1,9 @@
 import exercises from "@/data/exercises.json";
 import { normalizeText } from "@/lib/text";
+import type { Exercise } from "@/types/fitness";
 
 export { normalizeText };
-
-export type Exercise = {
-  id: number;
-  nome: string;
-  grupoMuscular: string;
-  equipamento: string;
-  nivel: string;
-  imagem: string;
-};
+export type { Exercise };
 
 const equipmentNames: Record<string, string> = {
   barra: "Barra",
@@ -49,6 +42,9 @@ export const exerciseList: Exercise[] = (exercises as Exercise[]).map((exercise)
   ...exercise,
   equipamento: normalizeEquipment(exercise.equipamento)
 }));
+
+// Sem as duplicatas arquivadas: é o que aparece na biblioteca, na busca e no gerador.
+export const activeExerciseList = exerciseList.filter((exercise) => !exercise.arquivado);
 
 const exerciseById = new Map(exerciseList.map((exercise) => [exercise.id, exercise]));
 
