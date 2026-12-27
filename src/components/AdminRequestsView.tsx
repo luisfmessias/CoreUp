@@ -1,11 +1,12 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight, Loader2, Search } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { apiFetch, formatDateTime } from "@/lib/api-client";
 import { requestStatusLabels, type RequestStatus } from "@/lib/professional";
 import { Badge } from "@/components/ui/Badge";
 import { IconButton } from "@/components/ui/IconButton";
+import { toast } from "@/components/ui/Toaster";
 
 type AdminRequest = {
   id: string;
@@ -21,6 +22,16 @@ type AdminRequest = {
   createdAt: string;
   reviewedAt: string | null;
   reviewedBy: string | null;
+};
+
+type AuditEntry = {
+  id: string;
+  action: "PROFESSIONAL_APPROVED" | "PROFESSIONAL_REJECTED";
+  actorName: string;
+  targetName: string;
+  targetCref: string;
+  reason: string | null;
+  createdAt: string;
 };
 
 type Filter = RequestStatus | "ALL";
@@ -41,34 +52,50 @@ export function AdminRequestsView({
   initialRequestId: string | null;
   onChanged: () => void;
 }) {
+  const [section, setSection] = useState<"requests" | "audit">("requests");
   const [filter, setFilter] = useState<Filter>("PENDING");
+  const [search, setSearch] = useState("");
+  const [query, setQuery] = useState("");
+  const latestLoad = useRef(0);
   const [requests, setRequests] = useState<AdminRequest[]>([]);
   const [counts, setCounts] = useState<Record<RequestStatus, number>>({ PENDING: 0, APPROVED: 0, REJECTED: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState<AdminRequest | null>(null);
 
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setQuery(search.trim()), 300);
+    return () => window.clearTimeout(timeout);
+  }, [search]);
+
   const load = useCallback(async () => {
+    // Só a busca mais recente atualiza a tela, mesmo que uma antiga responda depois.
+    const loadId = ++latestLoad.current;
     setLoading(true);
     setError("");
 
     try {
-      const query = filter === "ALL" ? "" : `?status=${filter}`;
-      const response = await apiFetch(authToken, `/api/admin/professional-requests${query}`);
+      const params = new URLSearchParams();
+      if (filter !== "ALL") params.set("status", filter);
+      if (query) params.set("q", query);
+      const response = await apiFetch(authToken, `/api/admin/professional-requests?${params}`);
 
       if (!response.ok) {
         throw new Error();
       }
 
       const data = (await response.json()) as { requests: AdminRequest[]; counts: Record<RequestStatus, number> };
-      setRequests(data.requests);
-      setCounts(data.counts);
+
+      if (loadId === latestLoad.current) {
+        setRequests(data.requests);
+        setCounts(data.counts);
+      }
     } catch {
-      setError("Não foi possível carregar as solicitações.");
+      if (loadId === latestLoad.current) setError("Não foi possível carregar as solicitações.");
     } finally {
-      setLoading(false);
+      if (loadId === latestLoad.current) setLoading(false);
     }
-  }, [authToken, filter]);
+  }, [authToken, filter, query]);
 
   useEffect(() => {
     void load();
@@ -115,81 +142,193 @@ export function AdminRequestsView({
   return (
     <section className="space-y-5">
       <div>
-        <p className="text-sm text-white/45">Administração</p>
+        <p className="text-sm text-white/55">Administração</p>
         <h2 className="text-2xl font-semibold tracking-tight">Cadastros profissionais</h2>
         <p className="mt-1 text-sm leading-relaxed text-white/55">
           Confira cada registro no site do CONFEF ou do CREF do estado antes de aprovar.
         </p>
       </div>
 
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-        {filters.map((option) => {
-          const count = option.id === "ALL" ? total : counts[option.id];
-
-          return (
-            <button
-              key={option.id}
-              aria-pressed={filter === option.id}
-              className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
-                filter === option.id ? "chip-active" : "border-white/[0.08] text-white/60 hover:border-white/20 hover:text-white"
-              }`}
-              onClick={() => setFilter(option.id)}
-              type="button"
-            >
-              {option.label} <span className="tabular-nums text-white/50">{count}</span>
-            </button>
-          );
-        })}
+      <div aria-label="Seções da administração" className="glass-inset grid grid-cols-2 gap-1 rounded-xl p-1 lg:max-w-[430px]" role="group">
+        {(
+          [
+            ["requests", "Solicitações"],
+            ["audit", "Histórico"]
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            aria-pressed={section === id}
+            className={`h-10 rounded-lg text-sm font-semibold transition ${
+              section === id ? "bg-white/90 text-[#06100b]" : "text-white/65 hover:text-white"
+            }`}
+            onClick={() => setSection(id)}
+            type="button"
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
-      {loading ? (
-        <div className="flex items-center gap-2 py-6 text-sm text-white/55">
-          <Loader2 className="animate-spin text-accent" size={16} />
-          Carregando solicitações
-        </div>
-      ) : error ? (
-        <p className="rounded-xl border border-red-400/25 bg-red-500/10 px-4 py-3 text-sm text-red-100" role="alert">
-          {error}
-        </p>
-      ) : requests.length ? (
-        <ul className="space-y-3">
-          {requests.map((request) => (
-            <li key={request.id}>
+      {section === "audit" ? (
+        <AuditTrail authToken={authToken} />
+      ) : (
+      <>
+        <label className="glass-field flex items-center gap-3 rounded-xl px-4 py-3">
+          <Search aria-hidden="true" className="text-white/55" size={18} />
+          <input
+            aria-label="Buscar solicitação"
+            className="w-full bg-transparent text-[15px] outline-none placeholder:text-white/50"
+            maxLength={100}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Nome, e-mail ou CREF"
+            type="search"
+            value={search}
+          />
+        </label>
+
+        <div className="flex flex-wrap gap-2">
+          {filters.map((option) => {
+            const count = option.id === "ALL" ? total : counts[option.id];
+
+            return (
               <button
-                className="glass w-full rounded-2xl p-4 text-left transition hover:border-white/15 hover:bg-white/[0.05]"
-                onClick={() => {
-                  setSelected(request);
-                  window.scrollTo({ top: 0 });
-                }}
+                key={option.id}
+                aria-pressed={filter === option.id}
+                className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
+                  filter === option.id ? "chip-active" : "border-white/[0.08] text-white/60 hover:border-white/20 hover:text-white"
+                }`}
+                onClick={() => setFilter(option.id)}
                 type="button"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h3 className="truncate text-[15px] font-semibold">{request.fullName}</h3>
-                    <p className="truncate text-xs text-white/50">{request.email ?? "Conta excluída"}</p>
-                  </div>
-                  <StatusBadge status={request.status} />
-                </div>
-                <p className="mt-3 text-sm tabular-nums text-white/80">
-                  CREF {request.crefNumber}/{request.crefState}
-                </p>
-                <p className="mt-0.5 truncate text-xs text-white/50">
-                  {request.specialty} · {request.education}
-                </p>
-                <div className="mt-3 flex items-center justify-between border-t border-white/[0.07] pt-3 text-xs text-white/45">
-                  Enviada em {formatDateTime(request.createdAt)}
-                  <ChevronRight size={16} className="text-white/35" />
-                </div>
+                {option.label} <span className="tabular-nums text-white/60">{count}</span>
               </button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="rounded-2xl border border-white/[0.07] p-5 text-center text-sm text-white/55">
-          {filter === "PENDING" ? "Nenhuma solicitação aguardando análise." : "Nenhuma solicitação neste filtro."}
-        </p>
+            );
+          })}
+        </div>
+
+        {loading ? (
+          <div className="flex items-center gap-2 py-6 text-sm text-white/55">
+            <Loader2 className="animate-spin text-accent" size={16} />
+            Carregando solicitações
+          </div>
+        ) : error ? (
+          <p className="rounded-xl border border-red-400/25 bg-red-500/10 px-4 py-3 text-sm text-red-100" role="alert">
+            {error}
+          </p>
+        ) : requests.length ? (
+          <ul className="grid gap-3 lg:grid-cols-2">
+            {requests.map((request) => (
+              <li key={request.id}>
+                <button
+                  className="glass w-full rounded-2xl p-4 text-left transition hover:border-white/15 hover:bg-white/[0.05]"
+                  onClick={() => {
+                    setSelected(request);
+                    window.scrollTo({ top: 0 });
+                  }}
+                  type="button"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="truncate text-[15px] font-semibold">{request.fullName}</h3>
+                      <p className="truncate text-xs text-white/60">{request.email ?? "Conta excluída"}</p>
+                    </div>
+                    <StatusBadge status={request.status} />
+                  </div>
+                  <p className="mt-3 text-sm tabular-nums text-white/80">
+                    CREF {request.crefNumber}/{request.crefState}
+                  </p>
+                  <p className="mt-0.5 truncate text-xs text-white/60">
+                    {request.specialty} · {request.education}
+                  </p>
+                  <div className="mt-3 flex items-center justify-between border-t border-white/[0.07] pt-3 text-xs text-white/55">
+                    Enviada em {formatDateTime(request.createdAt)}
+                    <ChevronRight size={16} className="text-white/55" />
+                  </div>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="rounded-2xl border border-white/[0.07] p-5 text-center text-sm text-white/55">
+            {query
+              ? "Nenhuma solicitação encontrada para essa busca neste filtro."
+              : filter === "PENDING"
+                ? "Nenhuma solicitação aguardando análise."
+                : "Nenhuma solicitação neste filtro."}
+          </p>
+        )}
+      </>
       )}
     </section>
+  );
+}
+
+function AuditTrail({ authToken }: { authToken: string }) {
+  const [entries, setEntries] = useState<AuditEntry[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    apiFetch(authToken, "/api/admin/audit")
+      .then(async (response) => {
+        if (!response.ok) throw new Error();
+        const data = (await response.json()) as { entries: AuditEntry[] };
+        if (!cancelled) setEntries(data.entries);
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authToken]);
+
+  if (failed) {
+    return (
+      <p className="rounded-xl border border-red-400/25 bg-red-500/10 px-4 py-3 text-sm text-red-100" role="alert">
+        Não foi possível carregar o histórico.
+      </p>
+    );
+  }
+
+  if (!entries) {
+    return (
+      <div className="flex items-center gap-2 py-6 text-sm text-white/55">
+        <Loader2 className="animate-spin text-accent" size={16} />
+        Carregando histórico
+      </div>
+    );
+  }
+
+  if (!entries.length) {
+    return <p className="rounded-2xl border border-white/[0.07] p-5 text-center text-sm text-white/55">Nenhuma decisão registrada ainda.</p>;
+  }
+
+  return (
+    <div>
+      <p className="text-sm leading-relaxed text-white/55">
+        Quem aprovou ou rejeitou cada cadastro e quando. Mostra as 200 decisões mais recentes, que não podem ser editadas pelo app.
+      </p>
+      <ol className="mt-3 divide-y divide-white/[0.07] border-y border-white/[0.07]">
+        {entries.map((entry) => (
+          <li key={entry.id} className="py-3.5">
+            <div className="flex items-start justify-between gap-3">
+              <p className="min-w-0 break-words text-sm font-medium">
+                {entry.targetName} <span className="font-normal tabular-nums text-white/60">· CREF {entry.targetCref}</span>
+              </p>
+              <StatusBadge status={entry.action === "PROFESSIONAL_APPROVED" ? "APPROVED" : "REJECTED"} />
+            </div>
+            <p className="mt-1 text-xs text-white/60">
+              Por {entry.actorName} em {formatDateTime(entry.createdAt)}
+            </p>
+            {entry.reason && <p className="mt-1 text-sm leading-relaxed text-white/70">Motivo: {entry.reason}</p>}
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
@@ -230,6 +369,7 @@ function RequestDetail({
       }
 
       setRejecting(false);
+      toast(action === "approve" ? "Cadastro aprovado." : "Cadastro rejeitado.");
       onDecided(data.request);
     } catch (decideError) {
       setError(decideError instanceof Error ? decideError.message : "Não foi possível registrar a decisão.");
@@ -313,7 +453,7 @@ function RequestDetail({
               <label className="block">
                 <span className="mb-1.5 block text-xs text-white/55">Motivo (opcional)</span>
                 <textarea
-                  className="glass-field block w-full resize-y rounded-xl px-3 py-2.5 text-[15px] text-white outline-none placeholder:text-white/35"
+                  className="glass-field block w-full resize-y rounded-xl px-3 py-2.5 text-[15px] text-white outline-none placeholder:text-white/50"
                   maxLength={500}
                   onChange={(event) => setReason(event.target.value)}
                   placeholder="Ex.: registro não encontrado no CREF informado"
@@ -344,7 +484,7 @@ function RequestDetail({
           )}
 
           {request.accountDeleted && (
-            <p className="text-xs text-white/50">A conta foi excluída pelo usuário. Só é possível rejeitar a solicitação.</p>
+            <p className="text-xs text-white/60">A conta foi excluída pelo usuário. Só é possível rejeitar a solicitação.</p>
           )}
           {error && (
             <p className="rounded-xl border border-red-400/25 bg-red-500/10 px-3 py-2.5 text-sm text-red-100" role="alert">
@@ -360,7 +500,7 @@ function RequestDetail({
 function Info({ label, children }: { label: string; children: ReactNode }) {
   return (
     <>
-      <dt className="text-white/45">{label}</dt>
+      <dt className="text-white/55">{label}</dt>
       <dd className="min-w-0 break-words text-white/85">{children}</dd>
     </>
   );
