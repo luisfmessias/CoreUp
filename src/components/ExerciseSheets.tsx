@@ -6,6 +6,7 @@ import { exerciseGuide } from "@/lib/exercise-guide";
 import { buildSearchIndex, searchExercises } from "@/lib/exercise-search";
 import { bestLoadFor, formatKg, formatShortDate, type ApiWorkoutLog } from "@/lib/history";
 import { useIncrementalList } from "@/lib/use-incremental-list";
+import { useModalFocus } from "@/lib/use-modal-focus";
 import type { Exercise } from "@/types/fitness";
 
 const safetyTips = [
@@ -17,24 +18,38 @@ const safetyTips = [
 
 function BottomSheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const latestClose = useRef(onClose);
+
+  useEffect(() => {
+    latestClose.current = onClose;
+  });
+
+  useModalFocus(dialogRef);
 
   useEffect(() => {
     closeRef.current?.focus();
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKeyDown = (event: KeyboardEvent) => event.key === "Escape" && onClose();
+    const onKeyDown = (event: KeyboardEvent) => event.key === "Escape" && latestClose.current();
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [onClose]);
+  }, []);
 
   return (
-    <div aria-label={title} aria-modal="true" className="fixed inset-0 z-40 flex items-end justify-center" role="dialog">
+    <div
+      ref={dialogRef}
+      aria-label={title}
+      aria-modal="true"
+      className="fixed inset-0 z-40 flex items-end justify-center lg:items-center"
+      role="dialog"
+    >
       <button aria-label="Fechar" className="absolute inset-0 bg-black/60" onClick={onClose} tabIndex={-1} type="button" />
-      <div className="relative flex max-h-[85dvh] w-full max-w-[430px] flex-col rounded-t-3xl border-t border-white/10 bg-[#121614] pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="relative flex max-h-[85dvh] w-full max-w-[430px] flex-col rounded-t-3xl border-t border-white/10 bg-[#121614] pb-[max(1rem,env(safe-area-inset-bottom))] lg:max-w-[560px] lg:rounded-3xl lg:border">
         <div className="flex items-start justify-between gap-3 px-5 pb-3 pt-5">
           <h2 className="text-lg font-semibold leading-tight">{title}</h2>
           <button
@@ -121,18 +136,18 @@ export function ExerciseSheet({
         Ver em vídeo
         <ExternalLink size={16} />
       </a>
-      <p className="mt-1.5 text-center text-xs text-white/40">Abre vídeos deste exercício no YouTube.</p>
+      <p className="mt-1.5 text-center text-xs text-white/55">Abre vídeos deste exercício no YouTube.</p>
 
       <section className="mt-5 border-t border-white/[0.07] pt-4">
         <div className="flex items-baseline justify-between">
           <h3 className="text-sm font-medium text-white/85">Seu histórico</h3>
-          {best > 0 && <span className="text-xs text-white/50">Melhor carga: {formatKg(best)}</span>}
+          {best > 0 && <span className="text-xs text-white/60">Melhor carga: {formatKg(best)}</span>}
         </div>
         {sessions.length ? (
           <ul className="mt-2 space-y-1.5">
             {sessions.map((session) => (
               <li key={session.date} className="flex justify-between gap-3 text-sm">
-                <span className="text-white/50">{formatShortDate(session.date)}</span>
+                <span className="text-white/60">{formatShortDate(session.date)}</span>
                 <span className="text-right tabular-nums text-white/80">
                   {session.sets.map((set) => `${set.loadKg ? formatKg(set.loadKg) : "-"} × ${set.reps ?? "-"}`).join("  ·  ")}
                 </span>
@@ -140,7 +155,7 @@ export function ExerciseSheet({
             ))}
           </ul>
         ) : (
-          <p className="mt-2 text-sm text-white/50">Você ainda não registrou este exercício.</p>
+          <p className="mt-2 text-sm text-white/60">Você ainda não registrou este exercício.</p>
         )}
       </section>
 
@@ -190,11 +205,11 @@ export function ExercisePicker({
   return (
     <BottomSheet title={title} onClose={onClose}>
       <label className="glass-field flex items-center gap-2 rounded-xl px-3 py-2.5">
-        <Search aria-hidden="true" size={16} className="text-white/40" />
+        <Search aria-hidden="true" size={16} className="text-white/55" />
         <input
           aria-label="Buscar exercício"
           type="search"
-          className="w-full bg-transparent text-[15px] outline-none placeholder:text-white/40"
+          className="w-full bg-transparent text-[15px] outline-none placeholder:text-white/50"
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Nome, músculo ou equipamento"
           value={query}
@@ -225,7 +240,7 @@ export function ExercisePicker({
             >
               <span className="min-w-0">
                 <span className="block truncate text-[15px] font-medium">{exercise.nome}</span>
-                <span className="block text-xs text-white/45">
+                <span className="block text-xs text-white/55">
                   {exercise.grupoMuscular} · {exercise.equipamento}
                 </span>
               </span>
@@ -233,7 +248,7 @@ export function ExercisePicker({
             </button>
           </li>
         ))}
-        {!total && <li className="py-6 text-center text-sm text-white/50">Nenhum exercício encontrado.</li>}
+        {!total && <li className="py-6 text-center text-sm text-white/60">Nenhum exercício encontrado.</li>}
       </ul>
       {hasMore && (
         <div ref={sentinelRef} className="flex justify-center pb-3">

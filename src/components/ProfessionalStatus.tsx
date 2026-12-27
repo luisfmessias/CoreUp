@@ -6,6 +6,7 @@ import { apiFetch, formatDateTime, type AuthUser, type ProfessionalInfo } from "
 import { crefError, limits, nameError, textLengthError } from "@/lib/limits";
 import { brazilianStates, requestStatusLabels, requestStatusMessages } from "@/lib/professional";
 import { Badge } from "@/components/ui/Badge";
+import { toast } from "@/components/ui/Toaster";
 
 export function ProfessionalStatusCard({
   professional,
@@ -38,20 +39,20 @@ export function ProfessionalStatusCard({
       <p className="mt-2 text-sm leading-relaxed text-white/70">{requestStatusMessages[status]}</p>
       {status === "REJECTED" && (
         <p className="mt-3 rounded-xl border border-white/[0.08] px-3 py-2.5 text-sm text-white/80">
-          <span className="block text-xs text-white/45">Motivo informado pelo administrador</span>
+          <span className="block text-xs text-white/55">Motivo informado pelo administrador</span>
           {professional.rejectionReason || "Nenhum motivo foi informado."}
         </p>
       )}
       <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs">
-        <dt className="text-white/45">CREF</dt>
+        <dt className="text-white/55">CREF</dt>
         <dd className="tabular-nums text-white/75">
           {professional.crefNumber}/{professional.crefState}
         </dd>
-        <dt className="text-white/45">Enviada em</dt>
+        <dt className="text-white/55">Enviada em</dt>
         <dd className="text-white/75">{formatDateTime(professional.createdAt)}</dd>
         {professional.reviewedAt && (
           <>
-            <dt className="text-white/45">Analisada em</dt>
+            <dt className="text-white/55">Analisada em</dt>
             <dd className="text-white/75">{formatDateTime(professional.reviewedAt)}</dd>
           </>
         )}
@@ -104,6 +105,7 @@ export function ProfessionalRequestForm({
         throw new Error(data.details?.[0]?.message ?? data.error ?? "Não foi possível enviar a solicitação.");
       }
 
+      toast("Solicitação enviada para análise.");
       onSubmitted(data.user);
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Não foi possível enviar a solicitação.");
@@ -115,7 +117,7 @@ export function ProfessionalRequestForm({
     <label className="block">
       <span className="mb-1.5 block text-sm font-medium text-white/85">{label}</span>
       <input
-        className="glass-field h-11 w-full rounded-xl px-3 text-[15px] text-white outline-none placeholder:text-white/35"
+        className="glass-field h-11 w-full rounded-xl px-3 text-[15px] text-white outline-none placeholder:text-white/50"
         maxLength={maxLength}
         onChange={(event) => setForm({ ...form, [key]: key === "crefNumber" ? event.target.value.toUpperCase() : event.target.value })}
         placeholder={placeholder}
@@ -128,7 +130,7 @@ export function ProfessionalRequestForm({
     <form className="mt-4 space-y-3 rounded-xl border border-white/[0.08] p-4" onSubmit={handleSubmit}>
       <div>
         <p className="text-sm font-medium">Solicitar conta profissional</p>
-        <p className="mt-0.5 text-xs leading-relaxed text-white/50">
+        <p className="mt-0.5 text-xs leading-relaxed text-white/60">
           O administrador confere o registro no CREF antes de liberar as funções profissionais.
         </p>
       </div>

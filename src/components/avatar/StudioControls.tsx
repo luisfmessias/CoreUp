@@ -9,8 +9,8 @@ export function StudioSection({ title, hint, children }: { title: string; hint?:
   return (
     <section className="space-y-3">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-white/50">{title}</h3>
-        {hint && <span className="text-xs text-white/35">{hint}</span>}
+        <h3 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-white/60">{title}</h3>
+        {hint && <span className="text-xs text-white/55">{hint}</span>}
       </div>
       {children}
     </section>

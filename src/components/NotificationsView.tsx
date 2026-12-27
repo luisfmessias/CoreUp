@@ -26,7 +26,7 @@ export function NotificationsView({
       </IconButton>
       <div className="flex items-end justify-between gap-3">
         <div>
-          <p className="text-sm text-white/45">{unreadCount ? `${unreadCount} não lidas` : "Tudo lido"}</p>
+          <p className="text-sm text-white/55">{unreadCount ? `${unreadCount} não lidas` : "Tudo lido"}</p>
           <h2 className="text-2xl font-semibold tracking-tight">Notificações</h2>
         </div>
         {unreadCount > 0 && (
@@ -57,7 +57,7 @@ export function NotificationsView({
                       {notification.title}
                     </span>
                     <span className="mt-0.5 block text-sm leading-relaxed text-white/60">{notification.message}</span>
-                    <span className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-white/40">
+                    <span className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-white/55">
                       {formatDateTime(notification.createdAt)}
                       {notification.request && (
                         <Badge tone={notification.request.status === "APPROVED" ? "green" : "muted"}>
@@ -66,7 +66,7 @@ export function NotificationsView({
                       )}
                     </span>
                   </span>
-                  <ChevronRight className="mt-1 shrink-0 text-white/30" size={16} />
+                  <ChevronRight className="mt-1 shrink-0 text-white/55" size={16} />
                 </button>
               </li>
             );

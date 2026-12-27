@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import type { AuthUser } from "@/lib/api-client";
+import { useModalFocus } from "@/lib/use-modal-focus";
 import { generatorOptions, type TrainingGoal } from "@/lib/workout-generator";
 import { BrandMark } from "@/components/ui/BrandMark";
 
@@ -56,6 +57,7 @@ export function Onboarding({
   const pointerStart = useRef<number | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const isLast = current === total - 1;
+  useModalFocus(dialogRef);
 
   const goTo = (index: number) => setCurrent(Math.min(Math.max(index, 0), total - 1));
 
@@ -363,7 +365,7 @@ function BuilderVisual() {
           </Appear>
         ))}
       </div>
-      <Appear delay={480} className="flex justify-center text-white/30">
+      <Appear delay={480} className="flex justify-center text-white/55">
         <ArrowRight className="rotate-90" size={18} />
       </Appear>
       <Appear delay={620}>
@@ -395,10 +397,10 @@ function PlanVisual() {
       <MockCard>
         <div className="flex items-center justify-between">
           <p className="text-xs font-medium text-accent">Treino de hoje · Seg</p>
-          <CalendarDays className="text-white/40" size={16} />
+          <CalendarDays className="text-white/55" size={16} />
         </div>
         <p className="mt-2 text-lg font-semibold leading-tight">Peito, ombro e tríceps</p>
-        <p className="mt-0.5 text-xs text-white/50">1h · 5 exercícios</p>
+        <p className="mt-0.5 text-xs text-white/60">1h · 5 exercícios</p>
         <ul className="mt-3 divide-y divide-white/[0.07] border-t border-white/[0.07]">
           {rows.map(([name, prescription], index) => (
             <Appear key={name} delay={200 + index * 140}>
@@ -424,7 +426,7 @@ function LibraryVisual() {
   return (
     <div className="mx-auto w-full max-w-[320px] space-y-3">
       <Appear>
-        <div className="glass-field flex h-11 items-center gap-2 rounded-xl px-3 text-sm text-white/40">
+        <div className="glass-field flex h-11 items-center gap-2 rounded-xl px-3 text-sm text-white/55">
           <Search size={16} />
           Buscar exercício
         </div>
@@ -443,10 +445,10 @@ function LibraryVisual() {
             <li className="flex items-center justify-between gap-3 py-2.5">
               <span>
                 <span className="block text-sm font-medium">{name}</span>
-                <span className="block text-xs text-white/45">{meta}</span>
+                <span className="block text-xs text-white/55">{meta}</span>
               </span>
               <Heart
-                className={favorite ? "text-accent" : "text-white/30"}
+                className={favorite ? "text-accent" : "text-white/55"}
                 fill={favorite ? "currentColor" : "none"}
                 size={17}
               />
@@ -513,7 +515,7 @@ function NavigationVisual({ active, isAdmin }: { active: boolean; isAdmin: boole
   return (
     <div className="mx-auto w-full max-w-[340px] space-y-5">
       <div className="flex items-center justify-end gap-2">
-        <span className="text-xs text-white/45">Notificações</span>
+        <span className="text-xs text-white/55">Notificações</span>
         <span className="grid size-9 place-items-center rounded-full bg-white/[0.06] text-white/75">
           <Bell size={16} />
         </span>
@@ -527,7 +529,7 @@ function NavigationVisual({ active, isAdmin }: { active: boolean; isAdmin: boole
             key={tab.label}
             aria-label={`${tab.label}: ${tab.caption}`}
             className={`flex h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-full transition-colors duration-300 ${
-              index === highlight ? "bg-white/[0.12] text-accent" : "text-white/50"
+              index === highlight ? "bg-white/[0.12] text-accent" : "text-white/60"
             }`}
             onClick={() => setHighlight(index)}
             type="button"

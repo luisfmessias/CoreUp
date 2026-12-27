@@ -106,10 +106,10 @@ export function ExerciseListEditor({
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="truncate text-[15px] font-semibold">
-                      <span className="mr-2 tabular-nums text-white/35">{index + 1}</span>
+                      <span className="mr-2 tabular-nums text-white/55">{index + 1}</span>
                       {exercise?.nome}
                     </p>
-                    <p className="text-xs text-white/45">
+                    <p className="text-xs text-white/55">
                       {exercise?.grupoMuscular} · {exercise?.equipamento}
                     </p>
                   </div>
@@ -309,7 +309,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[11px] text-white/45">{label}</span>
+      <span className="mb-1 block text-[11px] text-white/55">{label}</span>
       <input
         className="glass-field h-10 w-full min-w-0 rounded-lg px-2.5 text-[15px] tabular-nums text-white outline-none"
         inputMode={inputMode}

@@ -29,6 +29,7 @@ import {
   type FacePart
 } from "@/lib/avatar";
 import { browColorOf, beardColorOf, type AvatarFraming } from "@/lib/avatar-render";
+import { useModalFocus } from "@/lib/use-modal-focus";
 import { AvatarArt } from "@/components/avatar/AvatarArt";
 import { UserAvatar } from "@/components/avatar/UserAvatar";
 import {
@@ -107,6 +108,8 @@ export function AvatarStudio({
   const [error, setError] = useState("");
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalFocus(dialogRef);
   const scrollRef = useRef<HTMLDivElement>(null);
   const dirty = JSON.stringify(draft) !== JSON.stringify(start);
   const latest = useRef({ dirty, saving, confirmingDiscard, onClose });
@@ -202,7 +205,7 @@ export function AvatarStudio({
   }
 
   return createPortal(
-    <div aria-label="Editar foto do perfil" aria-modal="true" className="fixed inset-0 z-50 bg-ink" role="dialog">
+    <div ref={dialogRef} aria-label="Editar foto do perfil" aria-modal="true" className="fixed inset-0 z-50 bg-ink" role="dialog">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(28rem_14rem_at_50%_-4rem,rgba(124,198,160,0.14),transparent_70%)]" />
       <div className="relative mx-auto flex h-dvh w-full max-w-[430px] flex-col">
         <header className="flex items-center justify-between gap-3 px-4 pb-3 pt-[max(1rem,env(safe-area-inset-top))]">
@@ -440,7 +443,7 @@ function LetterEditor({
           <input
             autoCapitalize="characters"
             autoComplete="off"
-            className="w-full bg-transparent text-center text-3xl font-semibold uppercase tracking-[0.3em] text-white outline-none placeholder:text-white/25"
+            className="w-full bg-transparent text-center text-3xl font-semibold uppercase tracking-[0.3em] text-white outline-none placeholder:text-white/50"
             maxLength={avatarLetterMax * 2}
             onChange={(event) => onChange({ letter: cleanLetter(event.target.value) })}
             placeholder={initials.charAt(0)}
@@ -731,12 +734,12 @@ function Review({
                 onClick={() => onStep(row.step)}
                 type="button"
               >
-                <span className="w-16 shrink-0 text-xs font-medium uppercase tracking-[0.06em] text-white/45">{row.label}</span>
+                <span className="w-16 shrink-0 text-xs font-medium uppercase tracking-[0.06em] text-white/55">{row.label}</span>
                 <span className="min-w-0 flex-1 truncate text-sm text-white/85">{row.value}</span>
                 {row.colors.map((color) => (
                   <ColorDot key={color} color={color} />
                 ))}
-                <ChevronRight className="shrink-0 text-white/30" size={16} />
+                <ChevronRight className="shrink-0 text-white/55" size={16} />
               </button>
             </li>
           ))}

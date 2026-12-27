@@ -189,7 +189,7 @@ export function ProfessionalReviewsView({
   return (
     <section className="space-y-5">
       <div>
-        <p className="text-sm text-white/45">Treinos avaliados</p>
+        <p className="text-sm text-white/55">Treinos avaliados</p>
         <h2 className="text-2xl font-semibold tracking-tight">Avaliação Profissional</h2>
         <p className="mt-1 text-sm leading-relaxed text-white/55">
           {isProfessional
@@ -294,7 +294,7 @@ export function ProfessionalReviewsView({
 function FilterRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <p className="mb-1.5 text-xs text-white/45">{label}</p>
+      <p className="mb-1.5 text-xs text-white/55">{label}</p>
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">{children}</div>
     </div>
   );
@@ -336,11 +336,11 @@ function WorkoutCard({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="text-[15px] font-semibold leading-snug">{workout.name}</h3>
-          <p className="mt-0.5 text-xs text-white/50">
+          <p className="mt-0.5 text-xs text-white/60">
             {goalLabels[workout.goal]} · {levelLabels[workout.level]} · {countLabel(workout.daysPerWeek, "dia")} · {countLabel(workout.exerciseCount, "exercício")}
           </p>
         </div>
-        <ChevronRight size={18} className="mt-0.5 shrink-0 text-white/35" />
+        <ChevronRight size={18} className="mt-0.5 shrink-0 text-white/55" />
       </div>
 
       {workout.average !== null && latest ? (
@@ -348,7 +348,7 @@ function WorkoutCard({
           <div className="mt-3 flex items-center gap-2">
             <Stars rating={Math.round(workout.average)} />
             <span className="text-sm font-medium tabular-nums">{formatAverage(workout.average)}</span>
-            <span className="text-xs text-white/45">
+            <span className="text-xs text-white/55">
               {workout.reviews.length} {workout.reviews.length === 1 ? "avaliação" : "avaliações"}
             </span>
             {mine && <span className="ml-auto text-xs text-accent">Você avaliou</span>}
@@ -357,7 +357,7 @@ function WorkoutCard({
           <ProfessionalLine professional={latest.professional} />
         </>
       ) : (
-        <p className="mt-3 text-sm text-white/50">
+        <p className="mt-3 text-sm text-white/60">
           Ainda sem avaliação.{isProfessional && <span className="text-accent"> Seja o primeiro a avaliar.</span>}
         </p>
       )}
@@ -369,7 +369,7 @@ function ProfessionalLine({ professional }: { professional: ApiReview["professio
   return (
     <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-white/[0.07] pt-3">
       <span className="text-sm font-medium">{professional.name}</span>
-      <span className="text-xs text-white/45">{professional.specialty}</span>
+      <span className="text-xs text-white/55">{professional.specialty}</span>
       <RoleBadge role={professional.role} />
     </div>
   );
@@ -457,12 +457,12 @@ function WorkoutReviewDetail({
           <div className="mt-4 flex items-center gap-2">
             <Stars rating={Math.round(workout.average)} size={18} />
             <span className="text-base font-semibold tabular-nums">{formatAverage(workout.average)}</span>
-            <span className="text-sm text-white/45">
+            <span className="text-sm text-white/55">
               média de {workout.reviews.length} {workout.reviews.length === 1 ? "avaliação" : "avaliações"}
             </span>
           </div>
         ) : (
-          <p className="mt-4 text-sm text-white/50">Este treino ainda não foi avaliado.</p>
+          <p className="mt-4 text-sm text-white/60">Este treino ainda não foi avaliado.</p>
         )}
 
         {isProfessional && !editing && (
@@ -554,11 +554,11 @@ function WorkoutDays({
               <span className="w-8 shrink-0 text-sm font-medium text-accent">{day.label}</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium">{day.focus}</span>
-                <span className="block text-xs text-white/45">
+                <span className="block text-xs text-white/55">
                   {day.duration} · {countLabel(day.exercises.length, "exercício")}
                 </span>
               </span>
-              <ChevronRight aria-hidden="true" className="shrink-0 text-white/45 transition group-open:rotate-90" size={18} />
+              <ChevronRight aria-hidden="true" className="shrink-0 text-white/55 transition group-open:rotate-90" size={18} />
             </summary>
             <ul className="divide-y divide-white/[0.07] border-t border-white/[0.07] px-4">
               {day.exercises.map((item) => {
@@ -573,13 +573,13 @@ function WorkoutDays({
                     >
                       <span className="min-w-0">
                         <span className="block text-sm">{exercise?.nome}</span>
-                        <span className="block text-xs text-white/45">
+                        <span className="block text-xs text-white/55">
                           {exercise?.grupoMuscular} · {exercise?.equipamento}
                         </span>
                       </span>
                       <span className="shrink-0 text-right text-sm tabular-nums text-white/75">
                         {item.reps.endsWith("min") ? item.reps : `${item.sets} × ${item.reps}`}
-                        <span className="block text-xs text-white/45">pausa {item.rest}</span>
+                        <span className="block text-xs text-white/55">pausa {item.rest}</span>
                       </span>
                     </button>
                   </li>
@@ -603,7 +603,7 @@ function ReviewArticle({ review }: { review: ApiReview }) {
         <RoleBadge role={professional.role} />
         {review.isMine && <span className="text-xs text-accent">Sua avaliação</span>}
       </div>
-      <p className="mt-0.5 text-xs text-white/50">
+      <p className="mt-0.5 text-xs text-white/60">
         {professional.specialty}
         {professional.crefNumber && ` · CREF ${professional.crefNumber}/${professional.crefState}`}
       </p>
@@ -611,7 +611,7 @@ function ReviewArticle({ review }: { review: ApiReview }) {
       <div className="mt-3 flex items-center gap-2">
         <Stars rating={review.rating} />
         <span className="text-sm font-medium tabular-nums">{review.rating},0</span>
-        <span className="text-xs text-white/35">{formatDate(review.updatedAt)}</span>
+        <span className="text-xs text-white/55">{formatDate(review.updatedAt)}</span>
       </div>
       {new Date(review.updatedAt) < new Date(reviewablePlansRevisedAt) && (
         <p className="mt-2 text-xs text-white/60">Feita antes da última revisão dos exercícios deste treino.</p>
@@ -624,12 +624,12 @@ function ReviewArticle({ review }: { review: ApiReview }) {
         title="Pontos positivos"
       />
       <DetailList
-        icon={<CircleAlert aria-hidden="true" className="text-white/45" size={16} />}
+        icon={<CircleAlert aria-hidden="true" className="text-white/55" size={16} />}
         items={review.limitations}
         title="Possíveis limitações"
       />
       <DetailList
-        icon={<Lightbulb aria-hidden="true" className="text-white/45" size={16} />}
+        icon={<Lightbulb aria-hidden="true" className="text-white/55" size={16} />}
         items={review.recommendations}
         title="Recomendações"
       />
@@ -875,16 +875,16 @@ function ReviewTextarea({
   return (
     <label className="mt-4 block">
       <span className="block text-sm font-medium text-white/85">{label}</span>
-      <span className="block text-xs text-white/45">{hint}</span>
+      <span className="block text-xs text-white/55">{hint}</span>
       <textarea
-        className="glass-field mt-2 block w-full resize-y rounded-xl px-3 py-2.5 text-[15px] leading-relaxed text-white outline-none placeholder:text-white/35"
+        className="glass-field mt-2 block w-full resize-y rounded-xl px-3 py-2.5 text-[15px] leading-relaxed text-white outline-none placeholder:text-white/50"
         maxLength={maxLength}
         onChange={(event) => onChange(event.target.value)}
         rows={rows}
         value={value}
       />
       {maxLength <= 1000 && (
-        <span className="mt-1 block text-right text-[11px] tabular-nums text-white/40">
+        <span className="mt-1 block text-right text-[11px] tabular-nums text-white/55">
           {value.length}/{maxLength}
         </span>
       )}

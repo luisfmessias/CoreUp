@@ -208,7 +208,7 @@ export function CustomPlanBuilder({
         <label className="block">
           <span className="mb-1.5 block text-xs text-white/55">Nome do treino</span>
           <input
-            className="glass-field h-11 w-full rounded-xl px-3 text-[15px] text-white outline-none placeholder:text-white/35"
+            className="glass-field h-11 w-full rounded-xl px-3 text-[15px] text-white outline-none placeholder:text-white/50"
             maxLength={60}
             onChange={(event) => updateSelected({ title: event.target.value })}
             placeholder="Ex.: Peito e tríceps"
@@ -248,7 +248,7 @@ export function CustomPlanBuilder({
       )}
 
       <div className="action-bar rounded-2xl p-3">
-        <p className="mb-2 text-center text-xs text-white/50">
+        <p className="mb-2 text-center text-xs text-white/60">
           {filledDays} {filledDays === 1 ? "dia" : "dias"} com treino · {totalExercises} {totalExercises === 1 ? "exercício" : "exercícios"}
           {hasSavedPlan && " · substitui o treino atual"}
         </p>

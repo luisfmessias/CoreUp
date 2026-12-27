@@ -75,7 +75,7 @@ export function LineChart({
           {ticks.map((tick) => (
             <g key={tick}>
               <line stroke="rgba(255,255,255,0.07)" strokeWidth="1" x1={pad.left} x2={width - pad.right} y1={y(tick)} y2={y(tick)} />
-              <text className="fill-white/40 text-[10px] tabular-nums" textAnchor="end" x={pad.left - 6} y={y(tick) + 3}>
+              <text className="fill-white/60 text-[10px] tabular-nums" textAnchor="end" x={pad.left - 6} y={y(tick) + 3}>
                 {Math.round(tick)}
               </text>
             </g>
@@ -105,11 +105,11 @@ export function LineChart({
             {formatValue(points[last].value)}
           </text>
 
-          <text className="fill-white/40 text-[10px]" textAnchor="start" x={pad.left} y={height - 4}>
+          <text className="fill-white/60 text-[10px]" textAnchor="start" x={pad.left} y={height - 4}>
             {points[0].label}
           </text>
           {points.length > 1 && (
-            <text className="fill-white/40 text-[10px]" textAnchor="end" x={width - pad.right} y={height - 4}>
+            <text className="fill-white/60 text-[10px]" textAnchor="end" x={width - pad.right} y={height - 4}>
               {points[last].label}
             </text>
           )}
@@ -131,7 +131,7 @@ export function LineChart({
         <summary className="cursor-pointer select-none hover:text-white/80">Ver dados em tabela</summary>
         <table className="mt-2 w-full text-left">
           <thead>
-            <tr className="text-white/40">
+            <tr className="text-white/55">
               <th className="py-1 font-normal">Data</th>
               <th className="py-1 text-right font-normal">Valor</th>
             </tr>

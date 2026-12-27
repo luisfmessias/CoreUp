@@ -438,7 +438,7 @@ export function WorkoutSession({
                 )}
                 <span className="min-w-0">
                   <span className="block truncate text-[15px] font-semibold">{exercise?.nome}</span>
-                  <span className={`block text-xs ${complete ? "font-medium text-accent" : "text-white/50"}`}>
+                  <span className={`block text-xs ${complete ? "font-medium text-accent" : "text-white/60"}`}>
                     {complete
                       ? "Concluído"
                       : open
@@ -449,7 +449,7 @@ export function WorkoutSession({
               </button>
               <button
                 aria-label={`Como fazer ${exercise?.nome ?? "o exercício"}`}
-                className="grid size-10 shrink-0 place-items-center rounded-full text-white/50 transition hover:bg-white/[0.06] hover:text-white"
+                className="grid size-10 shrink-0 place-items-center rounded-full text-white/60 transition hover:bg-white/[0.06] hover:text-white"
                 onClick={() => onOpenExercise(item.exerciseId)}
                 title="Ajuda: como fazer"
                 type="button"
@@ -471,7 +471,7 @@ export function WorkoutSession({
             {open && (
               <div className="px-4 pb-4" id={panelId}>
                 {last && !timed && (
-                  <p className="-mt-1 text-xs text-white/40">
+                  <p className="-mt-1 text-xs text-white/55">
                     Última vez{loadScope ? " neste treino" : ""}:{" "}
                     {last.sets.map((set) => `${set.loadKg ? formatKg(set.loadKg) : "sem carga"} × ${set.reps ?? "-"}`).join(" · ")}
                   </p>
@@ -479,7 +479,7 @@ export function WorkoutSession({
 
                 <div className="mt-3 space-y-2">
                   {!timed && (
-                    <div className="grid grid-cols-[2rem_1fr_1fr_2.75rem] gap-2 px-1 text-[11px] text-white/40">
+                    <div className="grid grid-cols-[2rem_1fr_1fr_2.75rem] gap-2 px-1 text-[11px] text-white/55">
                       <span>Série</span>
                       <span>Carga (kg)</span>
                       <span>Reps</span>
@@ -503,11 +503,11 @@ export function WorkoutSession({
                           </span>
                         ) : (
                           <>
-                            <span className="text-center text-sm tabular-nums text-white/50">{setIndex + 1}</span>
+                            <span className="text-center text-sm tabular-nums text-white/60">{setIndex + 1}</span>
                             <input
                               aria-invalid={badLoad}
                               aria-label={`Carga da série ${setIndex + 1} de ${exercise?.nome}, até ${limits.loadKg.max} kg`}
-                              className={`glass-field h-10 w-full min-w-0 rounded-lg px-2.5 text-[15px] tabular-nums text-white outline-none placeholder:text-white/30 ${
+                              className={`glass-field h-10 w-full min-w-0 rounded-lg px-2.5 text-[15px] tabular-nums text-white outline-none placeholder:text-white/50 ${
                                 badLoad ? "border-red-400/70" : ""
                               }`}
                               inputMode="decimal"
@@ -518,7 +518,7 @@ export function WorkoutSession({
                             <input
                               aria-invalid={badReps}
                               aria-label={`Repetições da série ${setIndex + 1} de ${exercise?.nome}, até ${limits.reps.max}`}
-                              className={`glass-field h-10 w-full min-w-0 rounded-lg px-2.5 text-[15px] tabular-nums text-white outline-none placeholder:text-white/30 ${
+                              className={`glass-field h-10 w-full min-w-0 rounded-lg px-2.5 text-[15px] tabular-nums text-white outline-none placeholder:text-white/50 ${
                                 badReps ? "border-red-400/70" : ""
                               }`}
                               inputMode="numeric"
@@ -534,7 +534,7 @@ export function WorkoutSession({
                           aria-label={`Marcar série ${setIndex + 1} de ${exercise?.nome} como feita`}
                           aria-pressed={set.done}
                           className={`mx-auto grid size-10 place-items-center rounded-lg border transition ${
-                            set.done ? "border-accent bg-accent text-on-accent" : "border-white/15 text-white/30 hover:border-white/30"
+                            set.done ? "border-accent bg-accent text-on-accent" : "border-white/15 text-white/55 hover:border-white/30"
                           }`}
                           onClick={() => toggleDone(exerciseIndex, setIndex)}
                           type="button"
@@ -645,7 +645,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="px-2 py-3">
       <p className="text-lg font-semibold tabular-nums">{value}</p>
-      <p className="text-xs text-white/50">{label}</p>
+      <p className="text-xs text-white/60">{label}</p>
     </div>
   );
 }

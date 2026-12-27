@@ -124,7 +124,7 @@ export function TrainingSummary({
         {stats.map((stat) => (
           <div key={stat.label} className="px-2 first:pl-0">
             <p className="text-2xl font-semibold tabular-nums">{stat.value}</p>
-            <p className="text-xs leading-tight text-white/50">{stat.label}</p>
+            <p className="text-xs leading-tight text-white/60">{stat.label}</p>
           </div>
         ))}
       </div>
@@ -188,7 +188,7 @@ export function TrainingSummary({
           <p aria-live="polite" className="text-sm font-medium first-letter:uppercase">
             {monthLabel}
           </p>
-          <p className="text-xs tabular-nums text-white/50">
+          <p className="text-xs tabular-nums text-white/60">
             {trainedDays} {trainedDays === 1 ? "dia" : "dias"} com treino
           </p>
         </div>
@@ -203,7 +203,7 @@ export function TrainingSummary({
         </button>
       </div>
 
-      <div aria-hidden="true" className="mt-3 grid grid-cols-7 gap-1.5 text-center text-[11px] text-white/40">
+      <div aria-hidden="true" className="mt-3 grid grid-cols-7 gap-1.5 text-center text-[11px] text-white/55">
         {weekdayInitials.map((initial, index) => (
           <span key={index}>{initial}</span>
         ))}
@@ -240,7 +240,7 @@ export function TrainingSummary({
             <span
               key={key}
               className={`grid h-9 place-items-center rounded-md bg-white/[0.05] text-xs tabular-nums ${
-                date > today ? "text-white/20" : "text-white/40"
+                date > today ? "text-white/20" : "text-white/55"
               } ${ring}`}
             >
               {date.getDate()}
@@ -263,7 +263,7 @@ export function TrainingSummary({
               </p>
               <button
                 aria-label="Fechar"
-                className="-m-1.5 grid size-7 shrink-0 place-items-center rounded-full text-white/50 transition hover:bg-white/10 hover:text-white"
+                className="-m-1.5 grid size-7 shrink-0 place-items-center rounded-full text-white/60 transition hover:bg-white/10 hover:text-white"
                 onClick={() => setOpen(null)}
                 type="button"
               >
@@ -280,15 +280,15 @@ export function TrainingSummary({
                     <p className="text-sm font-semibold leading-snug">{logTitle(entry)}</p>
                     <dl className="mt-1.5 grid grid-cols-3 gap-2 text-xs">
                       <div>
-                        <dt className="text-white/45">Início</dt>
+                        <dt className="text-white/55">Início</dt>
                         <dd className="font-medium tabular-nums">{start ? formatTime(start) : "--"}</dd>
                       </div>
                       <div>
-                        <dt className="text-white/45">Fim</dt>
+                        <dt className="text-white/55">Fim</dt>
                         <dd className="font-medium tabular-nums">{formatTime(end)}</dd>
                       </div>
                       <div>
-                        <dt className="text-white/45">Duração</dt>
+                        <dt className="text-white/55">Duração</dt>
                         <dd className="font-medium tabular-nums">{entry.durationMin ? formatDuration(entry.durationMin) : "--"}</dd>
                       </div>
                     </dl>
@@ -329,7 +329,7 @@ export function LoadProgress({ logs, byId }: { logs: ApiWorkoutLog[]; byId: Map<
     return (
       <section className="border-t border-white/[0.07] pt-5">
         <h3 className="text-sm font-medium text-white/80">Evolução por exercício</h3>
-        <p className="mt-2 text-sm text-white/50">Registre a carga das séries durante o treino para acompanhar sua evolução.</p>
+        <p className="mt-2 text-sm text-white/60">Registre a carga das séries durante o treino para acompanhar sua evolução.</p>
       </section>
     );
   }
@@ -356,7 +356,7 @@ export function LoadProgress({ logs, byId }: { logs: ApiWorkoutLog[]; byId: Map<
               </option>
             ))}
           </select>
-          <ChevronDown className="pointer-events-none absolute right-2.5 top-2.5 text-white/50" size={16} />
+          <ChevronDown className="pointer-events-none absolute right-2.5 top-2.5 text-white/60" size={16} />
         </label>
       </div>
       <div className="mt-3 grid grid-cols-3 divide-x divide-white/[0.07] rounded-xl border border-white/[0.07]">
@@ -379,7 +379,7 @@ export function LoadProgress({ logs, byId }: { logs: ApiWorkoutLog[]; byId: Map<
           </button>
         ))}
       </div>
-      <p className="mb-2 mt-3 text-xs text-white/45">{metricInfo.description}</p>
+      <p className="mb-2 mt-3 text-xs text-white/55">{metricInfo.description}</p>
       {series.length > 0 ? (
         <LineChart
           key={`${exerciseId}-${metric}`}
@@ -390,7 +390,7 @@ export function LoadProgress({ logs, byId }: { logs: ApiWorkoutLog[]; byId: Map<
       ) : (
         <p className="py-4 text-sm text-white/55">Registre carga e repetições deste exercício para ver esta medida.</p>
       )}
-      {series.length === 1 && <p className="mt-2 text-xs text-white/45">Mais um treino com este exercício e a linha aparece.</p>}
+      {series.length === 1 && <p className="mt-2 text-xs text-white/55">Mais um treino com este exercício e a linha aparece.</p>}
     </section>
   );
 }
@@ -455,7 +455,7 @@ export function BodySection({
 
       {series.length > 0 && (
         <div className="mt-4">
-          <p className="mb-2 text-xs text-white/45">Peso ao longo do tempo</p>
+          <p className="mb-2 text-xs text-white/55">Peso ao longo do tempo</p>
           <LineChart formatValue={formatKg} points={series} title="Peso ao longo do tempo" />
         </div>
       )}
@@ -541,12 +541,12 @@ export function HistoryList({
               >
                 <span className="min-w-0">
                   <span className="block truncate text-[15px] font-medium">{logTitle(log)}</span>
-                  <span className="block text-xs text-white/45">
+                  <span className="block text-xs text-white/55">
                     {formatLongDate(log.performedAt)} · {log.durationMin ?? "--"} min · {countLabel(log.sets.length, "série")}
                     {volume ? ` · ${formatKg(Math.round(volume))}` : ""}
                   </span>
                 </span>
-                <ChevronDown className={`mt-1 shrink-0 text-white/40 transition ${open ? "rotate-180" : ""}`} size={16} />
+                <ChevronDown className={`mt-1 shrink-0 text-white/55 transition ${open ? "rotate-180" : ""}`} size={16} />
               </button>
 
               {open && (
@@ -554,7 +554,7 @@ export function HistoryList({
                   {[...grouped.entries()].map(([exerciseId, sets]) => (
                     <p key={exerciseId} className="flex justify-between gap-3 text-sm">
                       <span className="truncate text-white/75">{byId.get(exerciseId)?.nome ?? "Exercício"}</span>
-                      <span className="shrink-0 tabular-nums text-white/50">
+                      <span className="shrink-0 tabular-nums text-white/60">
                         {sets.map((set) => (set.loadKg ? `${set.loadKg}×${set.reps ?? "-"}` : set.reps ? `${set.reps}` : "ok")).join(" · ")}
                       </span>
                     </p>
@@ -607,7 +607,7 @@ function BodyStat({ label, value }: { label: string; value: string }) {
   return (
     <div className="px-3 py-3">
       <p className="text-lg font-semibold tabular-nums">{value}</p>
-      <p className="text-xs text-white/50">{label}</p>
+      <p className="text-xs text-white/60">{label}</p>
     </div>
   );
 }
@@ -629,7 +629,7 @@ function NumberInput({
     <label className="block">
       <span className="mb-1 block text-xs text-white/55">{label}</span>
       <input
-        className="glass-field h-10 w-full rounded-lg px-3 text-[15px] tabular-nums text-white outline-none placeholder:text-white/30"
+        className="glass-field h-10 w-full rounded-lg px-3 text-[15px] tabular-nums text-white outline-none placeholder:text-white/50"
         inputMode="decimal"
         onChange={(event) => onChange(decimalInput(event.target.value, integerDigits, 1))}
         placeholder={placeholder}
@@ -707,7 +707,7 @@ export function ParametersPanel({
               <span className="min-w-0">
                 <span className="block text-[15px] font-medium">
                   {option.title}
-                  {option.id === "workout" && <span className="ml-2 text-xs font-normal text-white/45">padrão</span>}
+                  {option.id === "workout" && <span className="ml-2 text-xs font-normal text-white/55">padrão</span>}
                 </span>
                 <span className="mt-0.5 block text-sm leading-relaxed text-white/55">{option.description}</span>
               </span>
@@ -754,10 +754,10 @@ export function ParametersPanel({
                           <span className="block text-sm font-medium tabular-nums">
                             {first.loadKg ? formatKg(first.loadKg) : "-"} × {first.reps ?? "-"}
                           </span>
-                          <span className="block text-[11px] text-white/40">de {formatLongDate(last.performedAt)}</span>
+                          <span className="block text-[11px] text-white/55">de {formatLongDate(last.performedAt)}</span>
                         </span>
                       ) : (
-                        <span className="shrink-0 text-xs text-white/40">Sem registro ainda</span>
+                        <span className="shrink-0 text-xs text-white/55">Sem registro ainda</span>
                       )}
                     </li>
                   );

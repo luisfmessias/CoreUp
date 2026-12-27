@@ -3,6 +3,7 @@
 import { Loader2 } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
+import { useModalFocus } from "@/lib/use-modal-focus";
 
 export function ConfirmDialog({
   title,
@@ -20,6 +21,7 @@ export function ConfirmDialog({
   onConfirm: () => void;
 }) {
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const latest = useRef({ busy, onCancel });
   const titleId = useId();
   const descriptionId = useId();
@@ -28,8 +30,9 @@ export function ConfirmDialog({
     latest.current = { busy, onCancel };
   });
 
+  useModalFocus(dialogRef);
+
   useEffect(() => {
-    const previousFocus = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     cancelRef.current?.focus();
     document.body.style.overflow = "hidden";
@@ -41,7 +44,6 @@ export function ConfirmDialog({
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
-      previousFocus?.focus();
     };
   }, []);
 
@@ -49,6 +51,7 @@ export function ConfirmDialog({
     <div className="fixed inset-0 z-50 grid place-items-center p-5">
       <button aria-label="Fechar" className="absolute inset-0 bg-black/65" disabled={busy} onClick={onCancel} tabIndex={-1} type="button" />
       <div
+        ref={dialogRef}
         aria-describedby={descriptionId}
         aria-labelledby={titleId}
         aria-modal="true"
