@@ -2,13 +2,16 @@
 
 import { ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Lightbulb, Loader2, Star, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
-import { reviewableWorkouts, type ReviewableWorkout } from "@/data/reviewable-workouts";
+import { reviewablePlans, reviewablePlansRevisedAt, reviewableWorkouts, type ReviewableWorkout } from "@/data/reviewable-workouts";
 import { apiFetch, canReviewWorkouts, type AuthUser } from "@/lib/api-client";
 import { ProfessionalStatusCard } from "@/components/ProfessionalStatus";
-import { generateWorkoutPlan, generatorOptions, type TrainingGoal, type TrainingLevel } from "@/lib/workout-generator";
+import { countLabel } from "@/lib/text";
+import { generatorOptions, type TrainingGoal, type TrainingLevel } from "@/lib/workout-generator";
 import type { Exercise, WorkoutDay } from "@/types/fitness";
 import { Badge } from "@/components/ui/Badge";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { IconButton } from "@/components/ui/IconButton";
+import { toast } from "@/components/ui/Toaster";
 
 type ApiReview = {
   id: string;
@@ -62,14 +65,25 @@ function formatDate(value: string) {
   return new Date(value).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" });
 }
 
+const catalogWorkouts = reviewableWorkouts.map((workout) => {
+  const days = reviewablePlans[workout.key] ?? [];
+  return { ...workout, days, exerciseCount: days.reduce((total, day) => total + day.exercises.length, 0) };
+});
+
 export function ProfessionalReviewsView({
-  exercises,
+  byId,
   authToken,
-  user
+  hasSavedPlan,
+  user,
+  onOpenExercise,
+  onUseWorkout
 }: {
-  exercises: Exercise[];
+  byId: Map<number, Exercise>;
   authToken: string;
+  hasSavedPlan: boolean;
   user: AuthUser;
+  onOpenExercise: (exerciseId: number) => void;
+  onUseWorkout: (days: WorkoutDay[]) => Promise<string | null>;
 }) {
   const isProfessional = canReviewWorkouts(user);
   const [reviews, setReviews] = useState<ApiReview[]>([]);
@@ -111,31 +125,10 @@ export function ProfessionalReviewsView({
     };
   }, [authToken]);
 
-  const generated = useMemo(
-    () =>
-      reviewableWorkouts.map((workout) => {
-        const plan = generateWorkoutPlan(exercises, {
-          goal: workout.goal,
-          level: workout.level,
-          planPreset: workout.preset,
-          daysPerWeek: workout.daysPerWeek,
-          minutesPerSession: workout.minutesPerSession,
-          availableEquipment: ["Academia"],
-          favoriteExerciseIds: []
-        });
-
-        return {
-          ...workout,
-          days: plan.days,
-          exerciseCount: plan.days.reduce((total, day) => total + day.exercises.length, 0)
-        };
-      }),
-    [exercises]
-  );
 
   const catalog = useMemo<CatalogWorkout[]>(
     () =>
-      generated.map((workout) => {
+      catalogWorkouts.map((workout) => {
         const workoutReviews = reviews.filter((review) => review.workoutKey === workout.key);
         const average = workoutReviews.length
           ? workoutReviews.reduce((total, review) => total + review.rating, 0) / workoutReviews.length
@@ -143,7 +136,7 @@ export function ProfessionalReviewsView({
 
         return { ...workout, reviews: workoutReviews, average };
       }),
-    [generated, reviews]
+    [reviews]
   );
 
   const visible = catalog.filter((workout) => isProfessional || workout.reviews.length > 0);
@@ -180,8 +173,12 @@ export function ProfessionalReviewsView({
     return (
       <WorkoutReviewDetail
         authToken={authToken}
+        byId={byId}
+        hasSavedPlan={hasSavedPlan}
         isProfessional={isProfessional}
         workout={selected}
+        onOpenExercise={onOpenExercise}
+        onUseWorkout={onUseWorkout}
         onBack={() => openWorkout(null)}
         onDeleted={handleDeleted}
         onSaved={handleSaved}
@@ -340,7 +337,7 @@ function WorkoutCard({
         <div className="min-w-0">
           <h3 className="text-[15px] font-semibold leading-snug">{workout.name}</h3>
           <p className="mt-0.5 text-xs text-white/50">
-            {goalLabels[workout.goal]} · {levelLabels[workout.level]} · {workout.exerciseCount} exercícios
+            {goalLabels[workout.goal]} · {levelLabels[workout.level]} · {countLabel(workout.daysPerWeek, "dia")} · {countLabel(workout.exerciseCount, "exercício")}
           </p>
         </div>
         <ChevronRight size={18} className="mt-0.5 shrink-0 text-white/35" />
@@ -401,20 +398,42 @@ function Stars({ rating, size = 15 }: { rating: number; size?: number }) {
 function WorkoutReviewDetail({
   workout,
   authToken,
+  byId,
+  hasSavedPlan,
   isProfessional,
   onBack,
+  onOpenExercise,
+  onUseWorkout,
   onSaved,
   onDeleted
 }: {
   workout: CatalogWorkout;
   authToken: string;
+  byId: Map<number, Exercise>;
+  hasSavedPlan: boolean;
   isProfessional: boolean;
+  onOpenExercise: (exerciseId: number) => void;
+  onUseWorkout: (days: WorkoutDay[]) => Promise<string | null>;
   onBack: () => void;
   onSaved: (review: ApiReview) => void;
   onDeleted: (workoutKey: string) => void;
 }) {
   const myReview = workout.reviews.find((review) => review.isMine) ?? null;
   const [editing, setEditing] = useState(false);
+  const [confirmingUse, setConfirmingUse] = useState(false);
+  const [applying, setApplying] = useState(false);
+
+  async function applyWorkout() {
+    setApplying(true);
+    const message = await onUseWorkout(workout.days);
+
+    // Quando dá certo o app muda para a aba Treino e esta tela sai.
+    if (message) {
+      setApplying(false);
+      setConfirmingUse(false);
+      toast(message, "error");
+    }
+  }
 
   return (
     <section className="space-y-5">
@@ -431,7 +450,7 @@ function WorkoutReviewDetail({
         </p>
         <h2 className="mt-2 text-2xl font-semibold leading-tight tracking-tight">{workout.name}</h2>
         <p className="mt-1 text-sm tabular-nums text-white/55">
-          {workout.daysPerWeek} dias por semana · {workout.minutesPerSession} min · {workout.exerciseCount} exercícios
+          {countLabel(workout.daysPerWeek, "dia")} por semana · {workout.minutesPerSession} min · {countLabel(workout.exerciseCount, "exercício")}
         </p>
 
         {workout.average !== null ? (
@@ -455,7 +474,35 @@ function WorkoutReviewDetail({
             {myReview ? "Editar minha avaliação" : "Avaliar este treino"}
           </button>
         )}
+        {!editing && (
+          <button
+            className={`flex h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold ${
+              isProfessional
+                ? "mt-2 border border-white/10 text-white/85 transition hover:bg-white/[0.05]"
+                : "btn-primary mt-5"
+            }`}
+            disabled={applying}
+            onClick={() => (hasSavedPlan ? setConfirmingUse(true) : void applyWorkout())}
+            type="button"
+          >
+            {applying && <Loader2 className="animate-spin" size={16} />}
+            Usar este treino
+          </button>
+        )}
       </section>
+
+      {confirmingUse && (
+        <ConfirmDialog
+          busy={applying}
+          confirmLabel="Substituir"
+          description="Este treino entra no lugar do que está na aba Treino. Seu histórico continua salvo."
+          title="Trocar o seu treino atual?"
+          onCancel={() => setConfirmingUse(false)}
+          onConfirm={() => void applyWorkout()}
+        />
+      )}
+
+      <WorkoutDays byId={byId} days={workout.days} onOpenExercise={onOpenExercise} />
 
       {isProfessional && editing && (
         <ReviewForm
@@ -484,19 +531,64 @@ function WorkoutReviewDetail({
           ))}
         </section>
       )}
+    </section>
+  );
+}
 
-      <section className="border-t border-white/[0.07] pt-5">
-        <h3 className="text-sm font-medium text-white/80">Treino avaliado</h3>
-        <ul className="mt-3 divide-y divide-white/[0.07]">
-          {workout.days.map((day) => (
-            <li key={day.id} className="flex items-baseline justify-between gap-3 py-2.5">
-              <span className="w-9 shrink-0 text-xs text-white/45">{day.label}</span>
-              <span className="min-w-0 flex-1 truncate text-sm">{day.focus}</span>
-              <span className="shrink-0 text-xs tabular-nums text-white/45">{day.exercises.length} exercícios</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+function WorkoutDays({
+  days,
+  byId,
+  onOpenExercise
+}: {
+  days: WorkoutDay[];
+  byId: Map<number, Exercise>;
+  onOpenExercise: (exerciseId: number) => void;
+}) {
+  return (
+    <section>
+      <h3 className="text-sm font-medium text-white/80">Exercícios do treino</h3>
+      <div className="mt-3 space-y-2">
+        {days.map((day, index) => (
+          <details key={day.id} className="glass group rounded-2xl" open={index === 0}>
+            <summary className="flex cursor-pointer list-none items-center gap-3 rounded-2xl p-4 [&::-webkit-details-marker]:hidden">
+              <span className="w-8 shrink-0 text-sm font-medium text-accent">{day.label}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium">{day.focus}</span>
+                <span className="block text-xs text-white/45">
+                  {day.duration} · {countLabel(day.exercises.length, "exercício")}
+                </span>
+              </span>
+              <ChevronRight aria-hidden="true" className="shrink-0 text-white/45 transition group-open:rotate-90" size={18} />
+            </summary>
+            <ul className="divide-y divide-white/[0.07] border-t border-white/[0.07] px-4">
+              {day.exercises.map((item) => {
+                const exercise = byId.get(item.exerciseId);
+
+                return (
+                  <li key={item.exerciseId}>
+                    <button
+                      className="flex w-full items-center justify-between gap-3 py-3 text-left transition hover:opacity-80"
+                      onClick={() => onOpenExercise(item.exerciseId)}
+                      type="button"
+                    >
+                      <span className="min-w-0">
+                        <span className="block text-sm">{exercise?.nome}</span>
+                        <span className="block text-xs text-white/45">
+                          {exercise?.grupoMuscular} · {exercise?.equipamento}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-right text-sm tabular-nums text-white/75">
+                        {item.reps.endsWith("min") ? item.reps : `${item.sets} × ${item.reps}`}
+                        <span className="block text-xs text-white/45">pausa {item.rest}</span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
+        ))}
+      </div>
     </section>
   );
 }
@@ -521,6 +613,9 @@ function ReviewArticle({ review }: { review: ApiReview }) {
         <span className="text-sm font-medium tabular-nums">{review.rating},0</span>
         <span className="text-xs text-white/35">{formatDate(review.updatedAt)}</span>
       </div>
+      {new Date(review.updatedAt) < new Date(reviewablePlansRevisedAt) && (
+        <p className="mt-2 text-xs text-white/60">Feita antes da última revisão dos exercícios deste treino.</p>
+      )}
       <p className="mt-2 text-[15px] leading-relaxed text-white/80">{review.comment}</p>
 
       <DetailList
@@ -590,6 +685,7 @@ function ReviewForm({
   const [limitations, setLimitations] = useState(initial?.limitations.join("\n") ?? "");
   const [recommendations, setRecommendations] = useState(initial?.recommendations.join("\n") ?? "");
   const [saving, setSaving] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [error, setError] = useState("");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -638,6 +734,7 @@ function ReviewForm({
       }
 
       onSaved(data.review);
+      toast(initial ? "Avaliação atualizada." : "Avaliação publicada.");
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Não foi possível salvar a avaliação.");
     } finally {
@@ -657,7 +754,9 @@ function ReviewForm({
       }
 
       onDeleted();
+      toast("Avaliação removida.");
     } catch {
+      setConfirmingDelete(false);
       setError("Não foi possível remover a avaliação.");
       setSaving(false);
     }
@@ -737,12 +836,22 @@ function ReviewForm({
         <button
           className="mt-3 -ml-2 flex h-10 items-center gap-2 rounded-lg px-2 text-sm font-medium text-red-300/90 transition hover:bg-red-500/10"
           disabled={saving}
-          onClick={handleDelete}
+          onClick={() => setConfirmingDelete(true)}
           type="button"
         >
           <Trash2 size={16} />
           Remover minha avaliação
         </button>
+      )}
+      {confirmingDelete && (
+        <ConfirmDialog
+          busy={saving}
+          confirmLabel="Remover"
+          description="Sua nota e seus comentários deixam de aparecer para os usuários."
+          title="Remover sua avaliação?"
+          onCancel={() => setConfirmingDelete(false)}
+          onConfirm={() => void handleDelete()}
+        />
       )}
     </form>
   );

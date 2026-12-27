@@ -1078,7 +1078,16 @@ export function CoreUpApp({ exercises: catalog }: CoreUpAppProps) {
               onOpenExercise={setExerciseSheetId}
             />
           )}
-          {activeTab === "reviews" && <ProfessionalReviewsView authToken={authToken} exercises={exercises} user={user} />}
+          {activeTab === "reviews" && (
+            <ProfessionalReviewsView
+              authToken={authToken}
+              byId={byId}
+              hasSavedPlan={savedDays.length > 0}
+              user={user}
+              onOpenExercise={setExerciseSheetId}
+              onUseWorkout={persistPlan}
+            />
+          )}
           {activeTab === "progress" && (
             <ProgressView
               byId={byId}
