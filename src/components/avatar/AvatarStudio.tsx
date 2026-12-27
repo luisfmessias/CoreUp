@@ -1,38 +1,38 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Dices, Loader2, Smile, Type, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Dices, Loader2, RotateCcw, Smile, Type, X, ZoomIn, ZoomOut } from "lucide-react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
-  accessoryGroups,
   avatarAvailable,
-  bodyOptions,
   avatarLetterMax,
   avatarManifest,
   backgrounds,
   cleanLetter,
   defaultAvatar,
-  genderLabels,
+  defaultCharacter,
+  faceOptions,
+  genderBase,
   hairColors,
   hairOptions,
-  headOptions,
+  hasBeard,
   initialsOf,
   NONE,
   normalizeCharacter,
   outfitColors,
   outfitOptions,
-  partOptions,
-  poseOptions,
   randomCharacter,
   skinTones,
   switchGender,
   type AvatarConfig,
   type CharacterConfig,
-  type Option
+  type FacePart
 } from "@/lib/avatar";
-import { AvatarArt, type AvatarFraming } from "@/components/avatar/AvatarArt";
+import { browColorOf, beardColorOf, type AvatarFraming } from "@/lib/avatar-render";
+import { AvatarArt } from "@/components/avatar/AvatarArt";
 import { UserAvatar } from "@/components/avatar/UserAvatar";
 import {
+  ColorPicker,
   ColorSwatch,
   OptionGrid,
   OptionTile,
@@ -43,33 +43,15 @@ import {
 } from "@/components/avatar/StudioControls";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
-type StepId = "gender" | "body" | "skin" | "hair" | "face" | "details" | "outfit" | "pose" | "background";
+type StepId = "skin" | "hair" | "face" | "outfit" | "review";
 
-const allSteps: Array<{ id: StepId; label: string }> = [
-  { id: "gender", label: "Gênero" },
-  { id: "body", label: "Corpo" },
+const steps: Array<{ id: StepId; label: string }> = [
   { id: "skin", label: "Pele" },
   { id: "hair", label: "Cabelo" },
   { id: "face", label: "Rosto" },
-  { id: "details", label: "Detalhes" },
   { id: "outfit", label: "Roupa" },
-  { id: "pose", label: "Pose" },
-  { id: "background", label: "Fundo" }
+  { id: "review", label: "Revisão" }
 ];
-
-/** Etapas sem escolha no catalogo atual (um so genero, uma so pose, sem acessorios) ficam de fora. */
-function stepsFor({ gender, body }: CharacterConfig) {
-  return allSteps.filter((item) => {
-    if (item.id === "gender") return avatarManifest.genders.length > 1;
-    if (item.id === "body") return bodyOptions(gender).length > 1;
-    if (item.id === "details") return accessoryGroups(gender, body).length > 0;
-    if (item.id === "pose") return poseOptions(gender, body).length > 1;
-    return true;
-  });
-}
-
-type PartChoice = "eyes" | "brows" | "nose" | "mouth" | "beard";
-type FacePart = "head" | PartChoice;
 
 const facePartLabels: Record<FacePart, string> = {
   head: "Formato",
@@ -80,16 +62,20 @@ const facePartLabels: Record<FacePart, string> = {
   beard: "Barba"
 };
 
-function faceOptions(part: FacePart, { gender, body }: CharacterConfig): Option[] {
-  if (part === "head") return headOptions(gender);
-  const options = partOptions(part, gender, body);
-  return part === "beard" && options.length ? [{ id: NONE, label: "Sem barba" }, ...options] : options;
-}
+/** Enquadramento das miniaturas de cada parte do rosto. */
+const faceFraming: Record<FacePart, AvatarFraming> = {
+  head: "head",
+  eyes: "eyes",
+  brows: "brows",
+  nose: "nose",
+  mouth: "mouth",
+  beard: "beard"
+};
 
-/** So aparecem as partes com escolha de verdade (o formato do rosto, so com mais de um). */
-function facePartsFor(character: CharacterConfig): Array<{ id: FacePart; label: string }> {
+/** Partes do rosto com escolha para o genero (barba so onde o kit tem). */
+function facePartsFor(gender: string): Array<{ id: FacePart; label: string }> {
   return (Object.keys(facePartLabels) as FacePart[])
-    .filter((part) => faceOptions(part, character).length > (part === "head" ? 1 : 0))
+    .filter((part) => faceOptions(part, gender).length > 0)
     .map((id) => ({ id, label: facePartLabels[id] }));
 }
 
@@ -108,11 +94,15 @@ export function AvatarStudio({
 }) {
   const start = useMemo(() => initial ?? defaultAvatar(), [initial]);
   const [draft, setDraft] = useState<AvatarConfig>(start);
-  const [currentStep, setStep] = useState<StepId>(() => stepsFor(start.character)[0].id);
+  const [step, setStep] = useState<StepId>("skin");
   const [visited, setVisited] = useState<Set<StepId>>(
-    () => new Set(initial?.mode === "character" ? allSteps.map((item) => item.id) : [])
+    () => new Set(initial?.mode === "character" ? steps.map((item) => item.id) : [])
   );
-  const [facePart, setFacePart] = useState<FacePart>("eyes");
+  const [facePart, setFacePart] = useState<FacePart>("head");
+  const [zoomed, setZoomed] = useState(false);
+  // Ultima escolha de cada genero, para ir e voltar sem perder o que foi montado.
+  const [byGender, setByGender] = useState<Record<string, CharacterConfig>>({});
+  const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
@@ -121,8 +111,6 @@ export function AvatarStudio({
   const dirty = JSON.stringify(draft) !== JSON.stringify(start);
   const latest = useRef({ dirty, saving, confirmingDiscard, onClose });
   const character = draft.character;
-  const steps = stepsFor(character);
-  const step = steps.some((item) => item.id === currentStep) ? currentStep : steps[0].id;
   const stepIndex = steps.findIndex((item) => item.id === step);
   const lastStep = stepIndex === steps.length - 1;
 
@@ -152,7 +140,13 @@ export function AvatarStudio({
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 });
-  }, [step, draft.mode]);
+  }, [step, facePart, draft.mode]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(""), 1800);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
   function requestClose() {
     if (saving) return;
@@ -173,9 +167,24 @@ export function AvatarStudio({
     }));
   }
 
+  function changeGender(gender: string) {
+    if (gender === character.gender) return;
+    setByGender((current) => ({ ...current, [character.gender]: character }));
+    setCharacter(byGender[gender] ?? switchGender(character, gender));
+    if (facePart === "beard" && !hasBeard(gender)) setFacePart("head");
+  }
+
+  function reset() {
+    setCharacter(defaultCharacter(character.gender));
+    setZoomed(false);
+    setNotice("Avatar restaurado");
+  }
+
   function goTo(next: StepId) {
     setVisited((current) => new Set(current).add(step));
     setStep(next);
+    // O rosto ampliado ajuda nas partes do rosto; nas outras etapas o corpo inteiro aparece.
+    setZoomed(next === "face");
   }
 
   async function save() {
@@ -220,7 +229,15 @@ export function AvatarStudio({
         </header>
 
         <div className="px-4">
-          <Preview draft={draft} name={name} onRandomize={() => setCharacter(randomCharacter(character.gender))} />
+          <Preview
+            draft={draft}
+            name={name}
+            notice={notice}
+            onRandomize={() => setCharacter(randomCharacter(character.gender))}
+            onReset={reset}
+            onZoom={() => setZoomed((value) => !value)}
+            zoomed={zoomed}
+          />
           {error && (
             <p className="mt-2 text-center text-sm text-red-300" role="alert">
               {error}
@@ -245,28 +262,27 @@ export function AvatarStudio({
                 label="Etapas do avatar"
                 numbered
                 onChange={goTo}
-                options={steps.map((item) => ({
-                  ...item,
-                  done: visited.has(item.id)
-                }))}
+                options={steps.map((item) => ({ ...item, done: visited.has(item.id) }))}
                 value={step}
               />
             </div>
           )}
         </div>
 
-        <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain px-4 pb-6 pt-4">
+        <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain px-4 pb-8 pt-4">
           <div key={draft.mode === "character" ? step : "letter"} className="animate-fade-up space-y-6">
             {draft.mode === "initial" ? (
               <LetterEditor draft={draft} name={name} onChange={update} />
             ) : (
               <CharacterStep
-                background={draft.background}
-                character={character}
+                draft={draft}
                 facePart={facePart}
+                name={name}
                 onBackground={(background) => update({ background })}
                 onChange={setCharacter}
                 onFacePart={setFacePart}
+                onGender={changeGender}
+                onStep={goTo}
                 step={step}
               />
             )}
@@ -322,42 +338,81 @@ export function AvatarStudio({
 
 /* --------------------------------- Preview --------------------------------- */
 
-function Preview({ draft, name, onRandomize }: { draft: AvatarConfig; name: string; onRandomize: () => void }) {
+function StageButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      aria-label={label}
+      className="grid size-10 place-items-center rounded-full bg-black/35 text-white backdrop-blur-md transition hover:bg-black/50 active:scale-95"
+      onClick={onClick}
+      title={label}
+      type="button"
+    >
+      {children}
+    </button>
+  );
+}
+
+function Preview({
+  draft,
+  name,
+  zoomed,
+  notice,
+  onZoom,
+  onRandomize,
+  onReset
+}: {
+  draft: AvatarConfig;
+  name: string;
+  zoomed: boolean;
+  notice: string;
+  onZoom: () => void;
+  onRandomize: () => void;
+  onReset: () => void;
+}) {
   if (draft.mode === "initial") {
     return (
-      <div className="glass relative grid h-[min(28dvh,224px)] place-items-center overflow-hidden rounded-[28px]">
+      <div className="glass relative grid h-[min(30dvh,250px)] place-items-center overflow-hidden rounded-[28px]">
         <UserAvatar avatar={draft} className="shadow-[0_18px_40px_-18px_rgba(0,0,0,0.8)]" name={name} size="xl" />
       </div>
     );
   }
 
   return (
-    <div className="relative h-[min(28dvh,224px)] overflow-hidden rounded-[28px] border border-white/[0.08]">
+    <div className="relative h-[min(34dvh,290px)] overflow-hidden rounded-[28px] border border-white/[0.08] bg-[radial-gradient(70%_60%_at_50%_42%,rgba(124,198,160,0.16),transparent_72%),linear-gradient(180deg,#141917,#0e1110)]">
       <AvatarArt
-        background={draft.background}
         character={draft.character}
-        className="size-full"
-        fit="meet"
-        framing="full"
+        className="absolute inset-x-0 bottom-0 top-2 transition-[filter] duration-200"
+        framing={zoomed ? "face" : "full"}
         label="Prévia do avatar"
       />
-      <div className="absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-black/35 py-1 pl-1 pr-3 backdrop-blur-md">
-        <UserAvatar avatar={draft} className="ring-2 ring-white/25" name={name} size="sm" />
+      <div className="absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-black/40 py-1 pl-1 pr-3 backdrop-blur-md">
+        <UserAvatar avatar={draft} className="ring-2 ring-white/25" name={name} size="md" />
         <span className="text-[11px] font-medium leading-tight text-white/85">
-          Como fica
+          Foto de
           <br />
-          no perfil
+          perfil
         </span>
       </div>
-      <button
-        aria-label="Gerar avatar aleatório"
-        className="absolute right-3 top-3 grid size-10 place-items-center rounded-full bg-black/35 text-white backdrop-blur-md transition hover:bg-black/50 active:rotate-12 active:scale-95"
-        onClick={onRandomize}
-        title="Aleatório"
-        type="button"
+      <div className="absolute right-3 top-3 flex flex-col gap-2">
+        <StageButton label="Gerar avatar aleatório" onClick={onRandomize}>
+          <Dices size={19} />
+        </StageButton>
+        <StageButton label={zoomed ? "Mostrar corpo" : "Ampliar rosto"} onClick={onZoom}>
+          {zoomed ? <ZoomOut size={19} /> : <ZoomIn size={19} />}
+        </StageButton>
+        <StageButton label="Restaurar avatar inicial" onClick={onReset}>
+          <RotateCcw size={18} />
+        </StageButton>
+      </div>
+      <p
+        aria-live="polite"
+        className={`absolute left-1/2 top-3 -translate-x-1/2 rounded-full bg-black/55 px-3 py-1 text-xs font-medium text-white backdrop-blur-md transition-opacity ${
+          notice ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+        role="status"
       >
-        <Dices size={19} />
-      </button>
+        {notice}
+      </p>
     </div>
   );
 }
@@ -447,236 +502,246 @@ function BackgroundPicker({
 
 /* --------------------------------- Avatar ---------------------------------- */
 
-function Thumb({ character, framing }: { character: CharacterConfig; framing: AvatarFraming }) {
-  return <AvatarArt character={character} className="size-full" fit={framing === "full" ? "meet" : "slice"} framing={framing} />;
-}
-
-function TileGrid<Id extends string>({
+function TileGrid({
   label,
   options,
   value,
   preview,
   framing,
-  columns = 3,
   onSelect
 }: {
   label: string;
-  options: ReadonlyArray<{ id: Id; label: string }>;
-  value: Id;
-  preview: (id: Id) => CharacterConfig;
+  options: ReadonlyArray<{ id: string; label: string }>;
+  value: string;
+  preview: (id: string) => CharacterConfig;
   framing: AvatarFraming;
-  columns?: 2 | 3 | 4;
-  onSelect: (id: Id) => void;
+  onSelect: (id: string) => void;
 }) {
   return (
-    <OptionGrid columns={columns} label={label}>
+    <OptionGrid columns={3} label={label}>
       {options.map((option) => (
-        <OptionTile
-          key={option.id}
-          aspect={framing === "full" ? "tall" : "square"}
-          label={option.label}
-          onSelect={() => onSelect(option.id)}
-          selected={value === option.id}
-        >
-          <Thumb character={preview(option.id)} framing={framing} />
+        <OptionTile key={option.id} label={option.label} onSelect={() => onSelect(option.id)} selected={value === option.id}>
+          <AvatarArt character={preview(option.id)} className="size-full" framing={framing} lazy />
         </OptionTile>
       ))}
     </OptionGrid>
   );
 }
 
+const count = (options: ReadonlyArray<{ id: string }>) => options.filter((option) => option.id !== NONE).length;
+
 function CharacterStep({
   step,
-  character,
-  background,
+  draft,
+  name,
   facePart,
   onChange,
+  onGender,
   onBackground,
-  onFacePart
+  onFacePart,
+  onStep
 }: {
   step: StepId;
-  character: CharacterConfig;
-  background: AvatarConfig["background"];
+  draft: AvatarConfig;
+  name: string;
   facePart: FacePart;
   onChange: (patch: Partial<CharacterConfig>) => void;
+  onGender: (gender: string) => void;
   onBackground: (value: AvatarConfig["background"]) => void;
   onFacePart: (part: FacePart) => void;
+  onStep: (step: StepId) => void;
 }) {
-  const { gender, body, pose } = character;
+  const character = draft.character;
+  // As miniaturas acompanham a escolha com prioridade menor que a previa principal (ex.: arrastando o seletor de cor).
+  const thumbBase = useDeferredValue(character);
+  const { gender } = character;
 
   switch (step) {
-    case "gender":
-      return (
-        <StudioSection hint="Ajusta corpo, cabelos e roupas" title="Gênero">
-          <TileGrid
-            columns={2}
-            framing="full"
-            label="Gênero"
-            onSelect={(next) => onChange(switchGender(character, next))}
-            options={avatarManifest.genders.map((id) => ({
-              id,
-              label: genderLabels[id] ?? id
-            }))}
-            preview={(next) => switchGender(character, next)}
-            value={gender}
-          />
-        </StudioSection>
-      );
-
-    case "body":
-      return (
-        <StudioSection title="Tipo de corpo">
-          <TileGrid
-            framing="full"
-            label="Tipo de corpo"
-            onSelect={(next) => onChange({ body: next })}
-            options={bodyOptions(gender)}
-            preview={(next) => normalizeCharacter({ ...character, body: next })}
-            value={body}
-          />
-        </StudioSection>
-      );
-
     case "skin":
       return (
-        <StudioSection title="Cor da pele">
-          <SwatchRow label="Cor da pele">
-            {skinTones.map((tone) => (
-              <ColorSwatch
-                key={tone.id}
-                color={tone.color}
-                label={tone.label}
-                onSelect={() => onChange({ skin: tone.id })}
-                selected={character.skin === tone.id}
-                size="lg"
+        <>
+          {avatarManifest.genders.length > 1 && (
+            <StudioSection hint="Corpo, cortes e roupas" title="Base do avatar">
+              <SegmentedControl
+                label="Base do avatar"
+                onChange={onGender}
+                options={avatarManifest.genders.map((id) => ({ id, label: genderBase(id).label }))}
+                value={gender}
               />
-            ))}
-          </SwatchRow>
-        </StudioSection>
+            </StudioSection>
+          )}
+          <ColorPicker onChange={(skin) => skin && onChange({ skin })} swatches={skinTones} title="Cor da pele" value={character.skin} />
+        </>
       );
 
-    case "hair":
+    case "hair": {
+      const options = [...hairOptions(gender), { id: NONE, label: "Sem cabelo" }];
       return (
         <>
-          <StudioSection title="Cor do cabelo">
-            <SwatchRow label="Cor do cabelo">
-              {hairColors.map((color) => (
-                <ColorSwatch
-                  key={color.id}
-                  color={color.color}
-                  label={color.label}
-                  onSelect={() => onChange({ hairColor: color.id })}
-                  selected={character.hairColor === color.id}
-                />
-              ))}
-            </SwatchRow>
-          </StudioSection>
-          <StudioSection title="Corte">
+          <ColorPicker
+            onChange={(hairColor) => hairColor && onChange({ hairColor })}
+            swatches={hairColors}
+            title="Cor do cabelo"
+            value={character.hairColor}
+          />
+          <StudioSection hint={`${count(options)} cortes`} title="Corte">
             <TileGrid
-              framing="head"
+              framing="hair"
               label="Corte de cabelo"
               onSelect={(hair) => onChange({ hair })}
-              options={[...hairOptions(gender, body), { id: NONE, label: "Careca" }]}
-              preview={(hair) => ({ ...character, hair })}
+              options={options}
+              preview={(hair) => ({ ...thumbBase, hair })}
               value={character.hair}
             />
           </StudioSection>
         </>
       );
+    }
 
     case "face": {
-      const parts = facePartsFor(character);
+      const parts = facePartsFor(gender);
       const part = parts.some((item) => item.id === facePart) ? facePart : parts[0]?.id;
       if (!part) return null;
-      const options = faceOptions(part, character);
+      const base = faceOptions(part, gender);
+      const options = part === "beard" ? [{ id: NONE, label: "Sem barba" }, ...base] : base;
 
       return (
         <>
-          {parts.length > 1 && <PillTabs label="Parte do rosto" onChange={onFacePart} options={parts} value={part} />}
-          <TileGrid
-            framing="face"
-            label={parts.find((item) => item.id === part)?.label ?? "Rosto"}
-            onSelect={(id) => onChange({ [part]: id })}
-            options={options}
-            preview={(id) => ({ ...character, [part]: id })}
-            value={character[part]}
-          />
+          <PillTabs label="Parte do rosto" onChange={onFacePart} options={parts} value={part} />
+          {part === "brows" && (
+            <ColorPicker
+              follow={{ label: "Igual ao cabelo", color: character.hairColor }}
+              onChange={(browColor) => onChange({ browColor })}
+              swatches={hairColors}
+              title="Cor das sobrancelhas"
+              value={character.browColor}
+            />
+          )}
+          {part === "beard" && (
+            <ColorPicker
+              follow={{ label: "Igual ao cabelo", color: character.hairColor }}
+              onChange={(beardColor) => onChange({ beardColor })}
+              swatches={hairColors}
+              title="Cor da barba"
+              value={character.beardColor}
+            />
+          )}
+          <StudioSection hint={`${count(options)} opções`} title={facePartLabels[part]}>
+            <TileGrid
+              framing={faceFraming[part]}
+              label={facePartLabels[part]}
+              onSelect={(id) => onChange({ [part]: id })}
+              options={options}
+              preview={(id) => ({ ...thumbBase, [part]: id })}
+              value={character[part]}
+            />
+          </StudioSection>
         </>
       );
     }
 
-    case "details":
-      return (
-        <>
-          <p className="text-sm leading-relaxed text-white/50">Tudo aqui é opcional. Escolha só o que combina com você.</p>
-          {accessoryGroups(gender, body).map((group) => {
-            const choose = (id: string) => ({
-              ...character.accessories,
-              [group.slot]: id
-            });
-            return (
-              <StudioSection key={group.slot} title={group.label}>
-                <TileGrid
-                  framing="bust"
-                  label={group.label}
-                  onSelect={(id) => onChange({ accessories: choose(id) })}
-                  options={[{ id: NONE, label: "Nenhum" }, ...group.items]}
-                  preview={(id) => ({ ...character, accessories: choose(id) })}
-                  value={character.accessories[group.slot] ?? NONE}
-                />
-              </StudioSection>
-            );
-          })}
-        </>
-      );
-
     case "outfit":
       return (
         <>
-          <StudioSection title="Cor da roupa">
-            <SwatchRow label="Cor da roupa">
-              {outfitColors.map((color) => (
-                <ColorSwatch
-                  key={color.id}
-                  color={color.color}
-                  label={color.label}
-                  onSelect={() => onChange({ outfitColor: color.id })}
-                  selected={character.outfitColor === color.id}
-                />
-              ))}
-            </SwatchRow>
-          </StudioSection>
-          <StudioSection title="Peça">
+          <ColorPicker
+            onChange={(outfitColor) => outfitColor && onChange({ outfitColor })}
+            swatches={outfitColors}
+            title="Cor da roupa"
+            value={character.outfitColor}
+          />
+          <StudioSection hint={`${outfitOptions(gender).length} peças`} title="Peça">
             <TileGrid
-              framing="bust"
+              framing="outfit"
               label="Roupa"
               onSelect={(outfit) => onChange({ outfit })}
-              options={outfitOptions(gender, body, pose)}
-              preview={(outfit) => ({ ...character, outfit })}
+              options={outfitOptions(gender)}
+              preview={(outfit) => ({ ...thumbBase, outfit })}
               value={character.outfit}
             />
           </StudioSection>
         </>
       );
 
-    case "pose":
-      return (
-        <StudioSection title="Pose">
-          <TileGrid
-            framing="full"
-            label="Pose"
-            onSelect={(next) => onChange({ pose: next })}
-            options={poseOptions(gender, body)}
-            preview={(next) => normalizeCharacter({ ...character, pose: next })}
-            value={pose}
-          />
-        </StudioSection>
-      );
-
-    case "background":
-      return <BackgroundPicker value={background} onChange={onBackground} />;
+    case "review":
+      return <Review draft={draft} name={name} onBackground={onBackground} onStep={onStep} />;
 
     default:
       return null;
   }
+}
+
+/* --------------------------------- Revisao --------------------------------- */
+
+function labelOf(list: ReadonlyArray<{ id: string; label: string }>, id: string, none: string) {
+  return id === NONE ? none : (list.find((item) => item.id === id)?.label ?? "—");
+}
+
+function ColorDot({ color }: { color: string }) {
+  return <span aria-hidden="true" className="inline-block size-3 shrink-0 rounded-full ring-1 ring-white/20" style={{ background: color }} />;
+}
+
+function Review({
+  draft,
+  name,
+  onBackground,
+  onStep
+}: {
+  draft: AvatarConfig;
+  name: string;
+  onBackground: (value: AvatarConfig["background"]) => void;
+  onStep: (step: StepId) => void;
+}) {
+  const character = draft.character;
+  const { gender } = character;
+  const rows: Array<{ step: StepId; label: string; value: string; colors: string[] }> = [
+    { step: "skin", label: "Pele", value: genderBase(gender).label, colors: [character.skin] },
+    { step: "hair", label: "Cabelo", value: labelOf(hairOptions(gender), character.hair, "Sem cabelo"), colors: [character.hairColor] },
+    {
+      step: "face",
+      label: "Rosto",
+      value: [
+        labelOf(faceOptions("head", gender), character.head, ""),
+        labelOf(faceOptions("eyes", gender), character.eyes, ""),
+        labelOf(faceOptions("mouth", gender), character.mouth, "")
+      ].join(" · "),
+      colors: [browColorOf(character)]
+    },
+    ...(hasBeard(gender)
+      ? [{ step: "face" as const, label: "Barba", value: labelOf(faceOptions("beard", gender), character.beard, "Sem barba"), colors: character.beard === NONE ? [] : [beardColorOf(character)] }]
+      : []),
+    { step: "outfit", label: "Roupa", value: labelOf(outfitOptions(gender), character.outfit, ""), colors: [character.outfitColor] }
+  ];
+
+  return (
+    <>
+      <StudioSection title="Como fica no app">
+        <div className="glass flex items-end justify-center gap-5 rounded-3xl px-4 py-5">
+          {(["xl", "lg", "md", "sm"] as const).map((size) => (
+            <UserAvatar key={size} avatar={draft} name={name} size={size} />
+          ))}
+        </div>
+      </StudioSection>
+      <BackgroundPicker value={draft.background} onChange={onBackground} />
+      <StudioSection title="Resumo">
+        <ul className="glass divide-y divide-white/[0.06] overflow-hidden rounded-2xl">
+          {rows.map((row) => (
+            <li key={row.label}>
+              <button
+                className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-white/[0.04]"
+                onClick={() => onStep(row.step)}
+                type="button"
+              >
+                <span className="w-16 shrink-0 text-xs font-medium uppercase tracking-[0.06em] text-white/45">{row.label}</span>
+                <span className="min-w-0 flex-1 truncate text-sm text-white/85">{row.value}</span>
+                {row.colors.map((color) => (
+                  <ColorDot key={color} color={color} />
+                ))}
+                <ChevronRight className="shrink-0 text-white/30" size={16} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </StudioSection>
+    </>
+  );
 }

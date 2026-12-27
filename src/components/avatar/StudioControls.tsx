@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, type LucideIcon } from "lucide-react";
+import { Check, Link2, Plus, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 
 /* Controles proprios do editor de avatar. Seguem o visual do app (vidro escuro + destaque menta). */
@@ -156,7 +156,13 @@ export function OptionTile({
       type="button"
     >
       <span className={`block w-full ${aspect === "tall" ? "aspect-[10/11]" : "aspect-square"}`}>{children}</span>
-      <span className={`block truncate px-2 pb-2 pt-1 text-center text-xs font-medium ${selected ? "text-white" : "text-white/60"}`}>{label}</span>
+      <span
+        className={`line-clamp-2 flex h-[34px] items-center justify-center px-1.5 pb-1.5 text-center text-[11.5px] font-medium leading-[1.2] ${
+          selected ? "text-white" : "text-white/65"
+        }`}
+      >
+        {label}
+      </span>
       {selected && <SelectedBadge />}
     </button>
   );
@@ -219,6 +225,81 @@ export function SwatchRow({ label, children }: { label: string; children: ReactN
     <div aria-label={label} className="flex flex-wrap gap-3" role="radiogroup">
       {children}
     </div>
+  );
+}
+
+/**
+ * Cor com tons sugeridos e seletor livre. As sombras sao calculadas na montagem a partir da cor escolhida.
+ * Com `follow`, a primeira opcao faz a cor acompanhar outra (ex.: sobrancelha igual ao cabelo) e value = null.
+ */
+export function ColorPicker({
+  title,
+  value,
+  swatches,
+  onChange,
+  follow
+}: {
+  title: string;
+  value: string | null;
+  swatches: ReadonlyArray<{ color: string; label: string }>;
+  onChange: (color: string | null) => void;
+  follow?: { label: string; color: string };
+}) {
+  const current = value ?? follow?.color ?? "#000000";
+  const custom = value !== null && !swatches.some((swatch) => swatch.color === value);
+  const currentLabel =
+    value === null && follow ? follow.label : (swatches.find((swatch) => swatch.color === value)?.label ?? "Personalizada");
+
+  return (
+    <StudioSection hint={currentLabel} title={title}>
+      <div aria-label={title} className="-mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1 pt-1" role="radiogroup">
+        {follow && (
+          <button
+            aria-checked={value === null}
+            aria-label={follow.label}
+            className={`relative grid size-11 shrink-0 place-items-center rounded-full transition active:scale-95 ${
+              value === null ? "ring-2 ring-accent ring-offset-[3px] ring-offset-[#0b0d0c]" : "ring-1 ring-white/10 hover:ring-white/30"
+            }`}
+            onClick={() => onChange(null)}
+            role="radio"
+            style={{ background: `conic-gradient(from 200deg, ${follow.color} 0 50%, ${follow.color}aa 50% 100%)` }}
+            title={follow.label}
+            type="button"
+          >
+            <Link2 className={isLight(follow.color) ? "text-black/70" : "text-white"} size={17} strokeWidth={2.6} />
+          </button>
+        )}
+        <label
+          className={`relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-full transition active:scale-95 ${
+            custom ? "ring-2 ring-accent ring-offset-[3px] ring-offset-[#0b0d0c]" : "ring-1 ring-white/15 hover:ring-white/30"
+          }`}
+          style={{
+            background: custom ? current : "conic-gradient(#f87171, #fbbf24, #a3e635, #34d399, #38bdf8, #818cf8, #e879f9, #f87171)"
+          }}
+          title="Escolher outra cor"
+        >
+          <span className="grid size-6 place-items-center rounded-full bg-black/45 text-white">
+            {custom ? <Check size={14} strokeWidth={3} /> : <Plus size={15} strokeWidth={2.6} />}
+          </span>
+          <input
+            aria-label={`${title}: escolher outra cor`}
+            className="absolute inset-0 size-full cursor-pointer opacity-0"
+            onChange={(event) => onChange(event.target.value.toUpperCase())}
+            type="color"
+            value={current.toLowerCase()}
+          />
+        </label>
+        {swatches.map((swatch) => (
+          <ColorSwatch
+            key={swatch.color}
+            color={swatch.color}
+            label={swatch.label}
+            onSelect={() => onChange(swatch.color)}
+            selected={value === swatch.color}
+          />
+        ))}
+      </div>
+    </StudioSection>
   );
 }
 

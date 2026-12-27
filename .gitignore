@@ -26,3 +26,6 @@ next-env.d.ts
 # sistema operacional
 .DS_Store
 Thumbs.db
+
+# mapa opcional gerado por avatar-assets/gerar-mapa.mjs (o app usa public/avatar)
+/avatar-assets/camadas.mjs

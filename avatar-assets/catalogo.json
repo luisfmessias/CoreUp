@@ -1,0 +1,1374 @@
+{
+  "versao": "2.0",
+  "viewBox": "0 0 1024 1024",
+  "bases": {
+    "m": {
+      "nome": "Masculino",
+      "tipo": "atletico",
+      "pose": "relaxado",
+      "corpo": "corpo/m/atletico/relaxado.svg",
+      "cabelos": [
+        {
+          "id": "topete",
+          "nome": "Topete",
+          "arquivo": "cabelo-frente/m/topete.svg"
+        },
+        {
+          "id": "curto",
+          "nome": "Curto",
+          "arquivo": "cabelo-frente/curto.svg"
+        },
+        {
+          "id": "americano",
+          "nome": "Americano cacheado",
+          "arquivo": "cabelo-frente/m/americano.svg"
+        },
+        {
+          "id": "degrade",
+          "nome": "Degradê",
+          "arquivo": "cabelo-frente/m/degrade.svg"
+        },
+        {
+          "id": "lateral",
+          "nome": "Risca lateral",
+          "arquivo": "cabelo-frente/lateral.svg"
+        },
+        {
+          "id": "surfista",
+          "nome": "Surfista",
+          "arquivo": "cabelo-frente/m/surfista.svg",
+          "tras": "cabelo-tras/m/surfista.svg"
+        },
+        {
+          "id": "trancas-raiz",
+          "nome": "Tranças raiz",
+          "arquivo": "cabelo-frente/m/trancas-raiz.svg"
+        },
+        {
+          "id": "partido",
+          "nome": "Cortininha",
+          "arquivo": "cabelo-frente/m/partido.svg"
+        },
+        {
+          "id": "raspado",
+          "nome": "Raspado",
+          "arquivo": "cabelo-frente/raspado.svg"
+        },
+        {
+          "id": "undercut",
+          "nome": "Undercut",
+          "arquivo": "cabelo-frente/m/undercut.svg"
+        },
+        {
+          "id": "dreads",
+          "nome": "Dreads",
+          "arquivo": "cabelo-frente/dreads.svg",
+          "tras": "cabelo-tras/dreads.svg"
+        },
+        {
+          "id": "medio-ondulado",
+          "nome": "Médio ondulado",
+          "arquivo": "cabelo-frente/medio-ondulado.svg",
+          "tras": "cabelo-tras/medio-ondulado.svg"
+        },
+        {
+          "id": "black-power",
+          "nome": "Black power",
+          "arquivo": "cabelo-frente/black-power.svg",
+          "tras": "cabelo-tras/black-power.svg"
+        },
+        {
+          "id": "militar",
+          "nome": "Militar",
+          "arquivo": "cabelo-frente/m/militar.svg"
+        },
+        {
+          "id": "arrepiado",
+          "nome": "Arrepiado",
+          "arquivo": "cabelo-frente/m/arrepiado.svg"
+        },
+        {
+          "id": "mullet",
+          "nome": "Mullet",
+          "arquivo": "cabelo-frente/m/mullet.svg",
+          "tras": "cabelo-tras/m/mullet.svg"
+        },
+        {
+          "id": "pompadour",
+          "nome": "Pompadour",
+          "arquivo": "cabelo-frente/m/pompadour.svg"
+        },
+        {
+          "id": "caesar",
+          "nome": "Franja reta",
+          "arquivo": "cabelo-frente/m/caesar.svg"
+        },
+        {
+          "id": "samurai",
+          "nome": "Samurai",
+          "arquivo": "cabelo-frente/m/samurai.svg",
+          "tras": "cabelo-tras/m/samurai.svg"
+        },
+        {
+          "id": "moicano",
+          "nome": "Moicano",
+          "arquivo": "cabelo-frente/moicano.svg"
+        },
+        {
+          "id": "cacheado",
+          "nome": "Cacheado",
+          "arquivo": "cabelo-frente/cacheado.svg"
+        },
+        {
+          "id": "coque",
+          "nome": "Coque",
+          "arquivo": "cabelo-frente/coque.svg",
+          "tras": "cabelo-tras/coque.svg"
+        },
+        {
+          "id": "rabo-de-cavalo",
+          "nome": "Rabo de cavalo",
+          "arquivo": "cabelo-frente/rabo-de-cavalo.svg",
+          "tras": "cabelo-tras/rabo-de-cavalo.svg"
+        },
+        {
+          "id": "coque-alto",
+          "nome": "Coque alto",
+          "arquivo": "cabelo-frente/coque-alto.svg",
+          "tras": "cabelo-tras/coque-alto.svg"
+        },
+        {
+          "id": "longo-liso",
+          "nome": "Longo liso",
+          "arquivo": "cabelo-frente/longo-liso.svg",
+          "tras": "cabelo-tras/longo-liso.svg"
+        },
+        {
+          "id": "chanel",
+          "nome": "Chanel",
+          "arquivo": "cabelo-frente/chanel.svg",
+          "tras": "cabelo-tras/chanel.svg"
+        },
+        {
+          "id": "joaozinho",
+          "nome": "Joãozinho",
+          "arquivo": "cabelo-frente/joaozinho.svg"
+        }
+      ],
+      "rostos": [
+        {
+          "id": "oval",
+          "nome": "Oval",
+          "arquivo": "cabeca/m/oval.svg"
+        },
+        {
+          "id": "redondo",
+          "nome": "Redondo",
+          "arquivo": "cabeca/m/redondo.svg"
+        },
+        {
+          "id": "quadrado",
+          "nome": "Quadrado",
+          "arquivo": "cabeca/m/quadrado.svg"
+        },
+        {
+          "id": "fino",
+          "nome": "Fino",
+          "arquivo": "cabeca/m/fino.svg"
+        },
+        {
+          "id": "alongado",
+          "nome": "Alongado",
+          "arquivo": "cabeca/m/alongado.svg"
+        },
+        {
+          "id": "retangular",
+          "nome": "Retangular",
+          "arquivo": "cabeca/m/retangular.svg"
+        },
+        {
+          "id": "diamante",
+          "nome": "Diamante",
+          "arquivo": "cabeca/m/diamante.svg"
+        },
+        {
+          "id": "triangular",
+          "nome": "Triangular",
+          "arquivo": "cabeca/m/triangular.svg"
+        },
+        {
+          "id": "coracao",
+          "nome": "Coração",
+          "arquivo": "cabeca/m/coracao.svg"
+        },
+        {
+          "id": "mandibula-larga",
+          "nome": "Mandíbula larga",
+          "arquivo": "cabeca/m/mandibula-larga.svg"
+        },
+        {
+          "id": "mandibula-estreita",
+          "nome": "Mandíbula estreita",
+          "arquivo": "cabeca/m/mandibula-estreita.svg"
+        },
+        {
+          "id": "bochechas-largas",
+          "nome": "Bochechas largas",
+          "arquivo": "cabeca/m/bochechas-largas.svg"
+        },
+        {
+          "id": "bochechas-finas",
+          "nome": "Bochechas finas",
+          "arquivo": "cabeca/m/bochechas-finas.svg"
+        },
+        {
+          "id": "queixo-largo",
+          "nome": "Queixo largo",
+          "arquivo": "cabeca/m/queixo-largo.svg"
+        },
+        {
+          "id": "queixo-redondo",
+          "nome": "Queixo redondo",
+          "arquivo": "cabeca/m/queixo-redondo.svg"
+        },
+        {
+          "id": "angular",
+          "nome": "Angular",
+          "arquivo": "cabeca/m/angular.svg"
+        }
+      ],
+      "roupas": [
+        {
+          "id": "regata",
+          "nome": "Regata clássica",
+          "arquivo": "roupa/m/atletico/relaxado/regata.svg"
+        },
+        {
+          "id": "camiseta",
+          "nome": "Camiseta clássica",
+          "arquivo": "roupa/m/atletico/relaxado/camiseta.svg"
+        },
+        {
+          "id": "compressao-manga-longa",
+          "nome": "Compressão longa",
+          "arquivo": "roupa/m/atletico/relaxado/compressao-manga-longa.svg"
+        },
+        {
+          "id": "camiseta-raglan",
+          "nome": "Raglan",
+          "arquivo": "roupa/m/atletico/relaxado/camiseta-raglan.svg"
+        },
+        {
+          "id": "jaqueta-ziper",
+          "nome": "Jaqueta esportiva",
+          "arquivo": "roupa/m/atletico/relaxado/jaqueta-ziper.svg"
+        },
+        {
+          "id": "regata-cavada",
+          "nome": "Regata cavada",
+          "arquivo": "roupa/m/atletico/relaxado/regata-cavada.svg"
+        },
+        {
+          "id": "moletom",
+          "nome": "Moletom com capuz",
+          "arquivo": "roupa/m/atletico/relaxado/moletom.svg"
+        },
+        {
+          "id": "camiseta-v",
+          "nome": "Camiseta gola V",
+          "arquivo": "roupa/m/atletico/relaxado/camiseta-v.svg"
+        },
+        {
+          "id": "regata-retro",
+          "nome": "Regata retrô",
+          "arquivo": "roupa/m/atletico/relaxado/regata-retro.svg"
+        },
+        {
+          "id": "dry-fit",
+          "nome": "Camiseta de corrida",
+          "arquivo": "roupa/m/atletico/relaxado/dry-fit.svg"
+        },
+        {
+          "id": "compressao",
+          "nome": "Compressão",
+          "arquivo": "roupa/m/atletico/relaxado/compressao.svg"
+        },
+        {
+          "id": "basquete",
+          "nome": "Regata de basquete",
+          "arquivo": "roupa/m/atletico/relaxado/basquete.svg"
+        },
+        {
+          "id": "camiseta-oversized",
+          "nome": "Camiseta ampla",
+          "arquivo": "roupa/m/atletico/relaxado/camiseta-oversized.svg"
+        },
+        {
+          "id": "manga-tres-quartos",
+          "nome": "Manga ¾",
+          "arquivo": "roupa/m/atletico/relaxado/manga-tres-quartos.svg"
+        },
+        {
+          "id": "meio-ziper",
+          "nome": "Blusa meio zíper",
+          "arquivo": "roupa/m/atletico/relaxado/meio-ziper.svg"
+        },
+        {
+          "id": "polo",
+          "nome": "Polo esportiva",
+          "arquivo": "roupa/m/atletico/relaxado/polo.svg"
+        },
+        {
+          "id": "blusa-gola-alta",
+          "nome": "Blusa térmica",
+          "arquivo": "roupa/m/atletico/relaxado/blusa-gola-alta.svg"
+        },
+        {
+          "id": "corta-vento",
+          "nome": "Corta-vento",
+          "arquivo": "roupa/m/atletico/relaxado/corta-vento.svg"
+        },
+        {
+          "id": "sem-manga",
+          "nome": "Camiseta sem manga",
+          "arquivo": "roupa/m/atletico/relaxado/sem-manga.svg"
+        },
+        {
+          "id": "moletom-sem-manga",
+          "nome": "Moletom sem manga",
+          "arquivo": "roupa/m/atletico/relaxado/moletom-sem-manga.svg"
+        },
+        {
+          "id": "colete",
+          "nome": "Colete com zíper",
+          "arquivo": "roupa/m/atletico/relaxado/colete.svg"
+        },
+        {
+          "id": "stringer",
+          "nome": "Stringer",
+          "arquivo": "roupa/m/atletico/relaxado/stringer.svg"
+        },
+        {
+          "id": "regata-compressao",
+          "nome": "Regata de compressão",
+          "arquivo": "roupa/m/atletico/relaxado/regata-compressao.svg"
+        },
+        {
+          "id": "regata-nadador",
+          "nome": "Regata nadador",
+          "arquivo": "roupa/m/atletico/relaxado/regata-nadador.svg"
+        },
+        {
+          "id": "beisebol",
+          "nome": "Camisa de beisebol",
+          "arquivo": "roupa/m/atletico/relaxado/beisebol.svg"
+        },
+        {
+          "id": "camiseta-treino",
+          "nome": "Treino em blocos",
+          "arquivo": "roupa/m/atletico/relaxado/camiseta-treino.svg"
+        },
+        {
+          "id": "regata-recortes",
+          "nome": "Regata de corrida",
+          "arquivo": "roupa/m/atletico/relaxado/regata-recortes.svg"
+        },
+        {
+          "id": "regata-ziper",
+          "nome": "Regata de ciclismo",
+          "arquivo": "roupa/m/atletico/relaxado/regata-ziper.svg"
+        },
+        {
+          "id": "regata-capuz",
+          "nome": "Regata de boxe",
+          "arquivo": "roupa/m/atletico/relaxado/regata-capuz.svg"
+        },
+        {
+          "id": "treino-termo",
+          "nome": "Blusa de treino ¾",
+          "arquivo": "roupa/m/atletico/relaxado/treino-termo.svg"
+        }
+      ],
+      "inicial": {
+        "pele": "#ECA36A",
+        "corCabelo": "#58392F",
+        "corRoupa": "#317361",
+        "rosto": "angular",
+        "olhos": "padrao",
+        "sobrancelhas": "padrao",
+        "nariz": "padrao",
+        "boca": "padrao",
+        "barba": "por-fazer",
+        "roupa": "regata",
+        "cabelo": "topete"
+      }
+    },
+    "f": {
+      "nome": "Feminino",
+      "tipo": "atletica",
+      "pose": "relaxado",
+      "corpo": "corpo/f/atletica/relaxado.svg",
+      "cabelos": [
+        {
+          "id": "rabo-cacheado",
+          "nome": "Rabo cacheado",
+          "arquivo": "cabelo-frente/f/rabo-cacheado.svg",
+          "tras": "cabelo-tras/f/rabo-cacheado.svg"
+        },
+        {
+          "id": "longo-ondulado",
+          "nome": "Longo ondulado",
+          "arquivo": "cabelo-frente/f/longo-ondulado.svg",
+          "tras": "cabelo-tras/f/longo-ondulado.svg"
+        },
+        {
+          "id": "dois-coques",
+          "nome": "Dois coques",
+          "arquivo": "cabelo-frente/f/dois-coques.svg",
+          "tras": "cabelo-tras/f/dois-coques.svg"
+        },
+        {
+          "id": "rabo-de-cavalo",
+          "nome": "Rabo de cavalo",
+          "arquivo": "cabelo-frente/rabo-de-cavalo.svg",
+          "tras": "cabelo-tras/rabo-de-cavalo.svg"
+        },
+        {
+          "id": "longo-liso",
+          "nome": "Longo liso",
+          "arquivo": "cabelo-frente/longo-liso.svg",
+          "tras": "cabelo-tras/longo-liso.svg"
+        },
+        {
+          "id": "chanel",
+          "nome": "Chanel",
+          "arquivo": "cabelo-frente/chanel.svg",
+          "tras": "cabelo-tras/chanel.svg"
+        },
+        {
+          "id": "franja",
+          "nome": "Franja longa",
+          "arquivo": "cabelo-frente/f/franja.svg",
+          "tras": "cabelo-tras/f/franja.svg"
+        },
+        {
+          "id": "afro-puff",
+          "nome": "Afro puff",
+          "arquivo": "cabelo-frente/f/afro-puff.svg",
+          "tras": "cabelo-tras/f/afro-puff.svg"
+        },
+        {
+          "id": "duas-trancas",
+          "nome": "Duas tranças",
+          "arquivo": "cabelo-frente/f/duas-trancas.svg",
+          "tras": "cabelo-tras/f/duas-trancas.svg"
+        },
+        {
+          "id": "box-braids",
+          "nome": "Box braids",
+          "arquivo": "cabelo-frente/f/box-braids.svg",
+          "tras": "cabelo-tras/f/box-braids.svg"
+        },
+        {
+          "id": "cacheado",
+          "nome": "Cacheado",
+          "arquivo": "cabelo-frente/cacheado.svg"
+        },
+        {
+          "id": "chanel-ondulado",
+          "nome": "Chanel ondulado",
+          "arquivo": "cabelo-frente/f/chanel-ondulado.svg",
+          "tras": "cabelo-tras/f/chanel-ondulado.svg"
+        },
+        {
+          "id": "longo-cacheado",
+          "nome": "Longo cacheado",
+          "arquivo": "cabelo-frente/f/longo-cacheado.svg",
+          "tras": "cabelo-tras/f/longo-cacheado.svg"
+        },
+        {
+          "id": "rabo-lateral",
+          "nome": "Rabo lateral",
+          "arquivo": "cabelo-frente/f/rabo-lateral.svg",
+          "tras": "cabelo-tras/f/rabo-lateral.svg"
+        },
+        {
+          "id": "meio-preso",
+          "nome": "Meio preso",
+          "arquivo": "cabelo-frente/f/meio-preso.svg",
+          "tras": "cabelo-tras/f/meio-preso.svg"
+        },
+        {
+          "id": "pixie-assimetrico",
+          "nome": "Pixie assimétrico",
+          "arquivo": "cabelo-frente/f/pixie-assimetrico.svg"
+        },
+        {
+          "id": "maria-chiquinha",
+          "nome": "Maria-chiquinha",
+          "arquivo": "cabelo-frente/f/maria-chiquinha.svg",
+          "tras": "cabelo-tras/f/maria-chiquinha.svg"
+        },
+        {
+          "id": "raspado",
+          "nome": "Raspado",
+          "arquivo": "cabelo-frente/raspado.svg"
+        },
+        {
+          "id": "curto",
+          "nome": "Curto",
+          "arquivo": "cabelo-frente/curto.svg"
+        },
+        {
+          "id": "lateral",
+          "nome": "Risca lateral",
+          "arquivo": "cabelo-frente/lateral.svg"
+        },
+        {
+          "id": "moicano",
+          "nome": "Moicano",
+          "arquivo": "cabelo-frente/moicano.svg"
+        },
+        {
+          "id": "black-power",
+          "nome": "Black power",
+          "arquivo": "cabelo-frente/black-power.svg",
+          "tras": "cabelo-tras/black-power.svg"
+        },
+        {
+          "id": "coque",
+          "nome": "Coque",
+          "arquivo": "cabelo-frente/coque.svg",
+          "tras": "cabelo-tras/coque.svg"
+        },
+        {
+          "id": "coque-alto",
+          "nome": "Coque alto",
+          "arquivo": "cabelo-frente/coque-alto.svg",
+          "tras": "cabelo-tras/coque-alto.svg"
+        },
+        {
+          "id": "medio-ondulado",
+          "nome": "Médio ondulado",
+          "arquivo": "cabelo-frente/medio-ondulado.svg",
+          "tras": "cabelo-tras/medio-ondulado.svg"
+        },
+        {
+          "id": "joaozinho",
+          "nome": "Joãozinho",
+          "arquivo": "cabelo-frente/joaozinho.svg"
+        },
+        {
+          "id": "dreads",
+          "nome": "Dreads",
+          "arquivo": "cabelo-frente/dreads.svg",
+          "tras": "cabelo-tras/dreads.svg"
+        }
+      ],
+      "rostos": [
+        {
+          "id": "oval",
+          "nome": "Oval",
+          "arquivo": "cabeca/f/oval.svg"
+        },
+        {
+          "id": "redondo",
+          "nome": "Redondo",
+          "arquivo": "cabeca/f/redondo.svg"
+        },
+        {
+          "id": "quadrado",
+          "nome": "Quadrado",
+          "arquivo": "cabeca/f/quadrado.svg"
+        },
+        {
+          "id": "fino",
+          "nome": "Fino",
+          "arquivo": "cabeca/f/fino.svg"
+        },
+        {
+          "id": "alongado",
+          "nome": "Alongado",
+          "arquivo": "cabeca/f/alongado.svg"
+        },
+        {
+          "id": "retangular",
+          "nome": "Retangular",
+          "arquivo": "cabeca/f/retangular.svg"
+        },
+        {
+          "id": "diamante",
+          "nome": "Diamante",
+          "arquivo": "cabeca/f/diamante.svg"
+        },
+        {
+          "id": "triangular",
+          "nome": "Triangular",
+          "arquivo": "cabeca/f/triangular.svg"
+        },
+        {
+          "id": "coracao",
+          "nome": "Coração",
+          "arquivo": "cabeca/f/coracao.svg"
+        },
+        {
+          "id": "mandibula-larga",
+          "nome": "Mandíbula larga",
+          "arquivo": "cabeca/f/mandibula-larga.svg"
+        },
+        {
+          "id": "mandibula-estreita",
+          "nome": "Mandíbula estreita",
+          "arquivo": "cabeca/f/mandibula-estreita.svg"
+        },
+        {
+          "id": "bochechas-largas",
+          "nome": "Bochechas largas",
+          "arquivo": "cabeca/f/bochechas-largas.svg"
+        },
+        {
+          "id": "bochechas-finas",
+          "nome": "Bochechas finas",
+          "arquivo": "cabeca/f/bochechas-finas.svg"
+        },
+        {
+          "id": "queixo-largo",
+          "nome": "Queixo largo",
+          "arquivo": "cabeca/f/queixo-largo.svg"
+        },
+        {
+          "id": "queixo-redondo",
+          "nome": "Queixo redondo",
+          "arquivo": "cabeca/f/queixo-redondo.svg"
+        },
+        {
+          "id": "angular",
+          "nome": "Angular",
+          "arquivo": "cabeca/f/angular.svg"
+        }
+      ],
+      "roupas": [
+        {
+          "id": "top-esportivo",
+          "nome": "Top esportivo",
+          "arquivo": "roupa/f/atletica/relaxado/top-esportivo.svg"
+        },
+        {
+          "id": "top-alcas-cruzadas",
+          "nome": "Top cruzado",
+          "arquivo": "roupa/f/atletica/relaxado/top-alcas-cruzadas.svg"
+        },
+        {
+          "id": "top-um-ombro",
+          "nome": "Top de um ombro",
+          "arquivo": "roupa/f/atletica/relaxado/top-um-ombro.svg"
+        },
+        {
+          "id": "cropped",
+          "nome": "Cropped",
+          "arquivo": "roupa/f/atletica/relaxado/cropped.svg"
+        },
+        {
+          "id": "top-ziper",
+          "nome": "Top com zíper",
+          "arquivo": "roupa/f/atletica/relaxado/top-ziper.svg"
+        },
+        {
+          "id": "regata-nadador",
+          "nome": "Regata nadador",
+          "arquivo": "roupa/f/atletica/relaxado/regata-nadador.svg"
+        },
+        {
+          "id": "jaqueta-ziper",
+          "nome": "Jaqueta esportiva",
+          "arquivo": "roupa/f/atletica/relaxado/jaqueta-ziper.svg"
+        },
+        {
+          "id": "cropped-manga-longa",
+          "nome": "Cropped manga longa",
+          "arquivo": "roupa/f/atletica/relaxado/cropped-manga-longa.svg"
+        },
+        {
+          "id": "camiseta",
+          "nome": "Camiseta clássica",
+          "arquivo": "roupa/f/atletica/relaxado/camiseta.svg"
+        },
+        {
+          "id": "top-alta-sustentacao",
+          "nome": "Top de alta sustentação",
+          "arquivo": "roupa/f/atletica/relaxado/top-alta-sustentacao.svg"
+        },
+        {
+          "id": "cropped-gola-canoa",
+          "nome": "Cropped ombro a ombro",
+          "arquivo": "roupa/f/atletica/relaxado/cropped-gola-canoa.svg"
+        },
+        {
+          "id": "moletom",
+          "nome": "Moletom com capuz",
+          "arquivo": "roupa/f/atletica/relaxado/moletom.svg"
+        },
+        {
+          "id": "camiseta-v",
+          "nome": "Camiseta gola V",
+          "arquivo": "roupa/f/atletica/relaxado/camiseta-v.svg"
+        },
+        {
+          "id": "camiseta-raglan",
+          "nome": "Raglan",
+          "arquivo": "roupa/f/atletica/relaxado/camiseta-raglan.svg"
+        },
+        {
+          "id": "camiseta-oversized",
+          "nome": "Camiseta ampla",
+          "arquivo": "roupa/f/atletica/relaxado/camiseta-oversized.svg"
+        },
+        {
+          "id": "dry-fit",
+          "nome": "Camiseta de corrida",
+          "arquivo": "roupa/f/atletica/relaxado/dry-fit.svg"
+        },
+        {
+          "id": "compressao",
+          "nome": "Compressão",
+          "arquivo": "roupa/f/atletica/relaxado/compressao.svg"
+        },
+        {
+          "id": "compressao-manga-longa",
+          "nome": "Compressão longa",
+          "arquivo": "roupa/f/atletica/relaxado/compressao-manga-longa.svg"
+        },
+        {
+          "id": "manga-tres-quartos",
+          "nome": "Manga ¾",
+          "arquivo": "roupa/f/atletica/relaxado/manga-tres-quartos.svg"
+        },
+        {
+          "id": "meio-ziper",
+          "nome": "Blusa meio zíper",
+          "arquivo": "roupa/f/atletica/relaxado/meio-ziper.svg"
+        },
+        {
+          "id": "polo",
+          "nome": "Polo esportiva",
+          "arquivo": "roupa/f/atletica/relaxado/polo.svg"
+        },
+        {
+          "id": "blusa-gola-alta",
+          "nome": "Blusa térmica",
+          "arquivo": "roupa/f/atletica/relaxado/blusa-gola-alta.svg"
+        },
+        {
+          "id": "corta-vento",
+          "nome": "Corta-vento",
+          "arquivo": "roupa/f/atletica/relaxado/corta-vento.svg"
+        },
+        {
+          "id": "sem-manga",
+          "nome": "Camiseta sem manga",
+          "arquivo": "roupa/f/atletica/relaxado/sem-manga.svg"
+        },
+        {
+          "id": "moletom-sem-manga",
+          "nome": "Moletom sem manga",
+          "arquivo": "roupa/f/atletica/relaxado/moletom-sem-manga.svg"
+        },
+        {
+          "id": "basquete",
+          "nome": "Regata de basquete",
+          "arquivo": "roupa/f/atletica/relaxado/basquete.svg"
+        },
+        {
+          "id": "colete",
+          "nome": "Colete com zíper",
+          "arquivo": "roupa/f/atletica/relaxado/colete.svg"
+        },
+        {
+          "id": "regata",
+          "nome": "Regata esportiva",
+          "arquivo": "roupa/f/atletica/relaxado/regata.svg"
+        },
+        {
+          "id": "regata-cavada",
+          "nome": "Regata cavada",
+          "arquivo": "roupa/f/atletica/relaxado/regata-cavada.svg"
+        },
+        {
+          "id": "cropped-raglan",
+          "nome": "Cropped raglan",
+          "arquivo": "roupa/f/atletica/relaxado/cropped-raglan.svg"
+        }
+      ],
+      "inicial": {
+        "pele": "#CB8056",
+        "corCabelo": "#53332D",
+        "corRoupa": "#C5A7E8",
+        "rosto": "oval",
+        "olhos": "com-cilios",
+        "sobrancelhas": "arqueada",
+        "nariz": "padrao",
+        "boca": "sorriso-delicado",
+        "barba": null,
+        "roupa": "top-esportivo",
+        "cabelo": "rabo-cacheado"
+      }
+    }
+  },
+  "olhos": [
+    {
+      "id": "padrao",
+      "nome": "Padrão",
+      "arquivo": "olhos/padrao.svg"
+    },
+    {
+      "id": "amendoado",
+      "nome": "Amendoado",
+      "arquivo": "olhos/amendoado.svg"
+    },
+    {
+      "id": "redondo",
+      "nome": "Redondo",
+      "arquivo": "olhos/redondo.svg"
+    },
+    {
+      "id": "grande",
+      "nome": "Grande",
+      "arquivo": "olhos/grande.svg"
+    },
+    {
+      "id": "pequeno",
+      "nome": "Pequeno",
+      "arquivo": "olhos/pequeno.svg"
+    },
+    {
+      "id": "focado",
+      "nome": "Focado",
+      "arquivo": "olhos/focado.svg"
+    },
+    {
+      "id": "sonolento",
+      "nome": "Sonolento",
+      "arquivo": "olhos/sonolento.svg"
+    },
+    {
+      "id": "sorrindo",
+      "nome": "Sorrindo",
+      "arquivo": "olhos/sorrindo.svg"
+    },
+    {
+      "id": "piscando",
+      "nome": "Piscando",
+      "arquivo": "olhos/piscando.svg"
+    },
+    {
+      "id": "com-cilios",
+      "nome": "Com cílios",
+      "arquivo": "olhos/com-cilios.svg"
+    },
+    {
+      "id": "determinado",
+      "nome": "Determinado",
+      "arquivo": "olhos/determinado.svg"
+    },
+    {
+      "id": "surpreso",
+      "nome": "Surpreso",
+      "arquivo": "olhos/surpreso.svg"
+    },
+    {
+      "id": "relaxado",
+      "nome": "Relaxado",
+      "arquivo": "olhos/relaxado.svg"
+    },
+    {
+      "id": "semicerrado",
+      "nome": "Semicerrado",
+      "arquivo": "olhos/semicerrado.svg"
+    },
+    {
+      "id": "animado",
+      "nome": "Animado",
+      "arquivo": "olhos/animado.svg"
+    }
+  ],
+  "sobrancelhas": [
+    {
+      "id": "padrao",
+      "nome": "Padrão",
+      "arquivo": "sobrancelhas/padrao.svg"
+    },
+    {
+      "id": "grossa",
+      "nome": "Grossa",
+      "arquivo": "sobrancelhas/grossa.svg"
+    },
+    {
+      "id": "fina",
+      "nome": "Fina",
+      "arquivo": "sobrancelhas/fina.svg"
+    },
+    {
+      "id": "arqueada",
+      "nome": "Arqueada",
+      "arquivo": "sobrancelhas/arqueada.svg"
+    },
+    {
+      "id": "reta",
+      "nome": "Reta",
+      "arquivo": "sobrancelhas/reta.svg"
+    },
+    {
+      "id": "determinada",
+      "nome": "Determinada",
+      "arquivo": "sobrancelhas/determinada.svg"
+    },
+    {
+      "id": "curvada",
+      "nome": "Curvada",
+      "arquivo": "sobrancelhas/curvada.svg"
+    },
+    {
+      "id": "curta",
+      "nome": "Curta",
+      "arquivo": "sobrancelhas/curta.svg"
+    },
+    {
+      "id": "longa",
+      "nome": "Longa",
+      "arquivo": "sobrancelhas/longa.svg"
+    },
+    {
+      "id": "angular",
+      "nome": "Angular",
+      "arquivo": "sobrancelhas/angular.svg"
+    },
+    {
+      "id": "suave",
+      "nome": "Suave",
+      "arquivo": "sobrancelhas/suave.svg"
+    },
+    {
+      "id": "elevada",
+      "nome": "Elevada",
+      "arquivo": "sobrancelhas/elevada.svg"
+    },
+    {
+      "id": "descendente",
+      "nome": "Descendente",
+      "arquivo": "sobrancelhas/descendente.svg"
+    },
+    {
+      "id": "assimetrica",
+      "nome": "Assimétrica",
+      "arquivo": "sobrancelhas/assimetrica.svg"
+    },
+    {
+      "id": "com-corte",
+      "nome": "Com corte",
+      "arquivo": "sobrancelhas/com-corte.svg"
+    }
+  ],
+  "nariz": [
+    {
+      "id": "padrao",
+      "nome": "Padrão",
+      "arquivo": "nariz/padrao.svg"
+    },
+    {
+      "id": "pequeno",
+      "nome": "Pequeno",
+      "arquivo": "nariz/pequeno.svg"
+    },
+    {
+      "id": "grande",
+      "nome": "Grande",
+      "arquivo": "nariz/grande.svg"
+    },
+    {
+      "id": "arredondado",
+      "nome": "Arredondado",
+      "arquivo": "nariz/arredondado.svg"
+    },
+    {
+      "id": "largo",
+      "nome": "Largo",
+      "arquivo": "nariz/largo.svg"
+    },
+    {
+      "id": "fino",
+      "nome": "Fino",
+      "arquivo": "nariz/fino.svg"
+    },
+    {
+      "id": "empinado",
+      "nome": "Empinado",
+      "arquivo": "nariz/empinado.svg"
+    },
+    {
+      "id": "reto",
+      "nome": "Reto",
+      "arquivo": "nariz/reto.svg"
+    },
+    {
+      "id": "aquilino",
+      "nome": "Aquilino",
+      "arquivo": "nariz/aquilino.svg"
+    },
+    {
+      "id": "alongado",
+      "nome": "Alongado",
+      "arquivo": "nariz/alongado.svg"
+    },
+    {
+      "id": "curto",
+      "nome": "Curto",
+      "arquivo": "nariz/curto.svg"
+    },
+    {
+      "id": "achatado",
+      "nome": "Achatado",
+      "arquivo": "nariz/achatado.svg"
+    },
+    {
+      "id": "pontudo",
+      "nome": "Pontudo",
+      "arquivo": "nariz/pontudo.svg"
+    },
+    {
+      "id": "ponta-larga",
+      "nome": "Ponta larga",
+      "arquivo": "nariz/ponta-larga.svg"
+    },
+    {
+      "id": "ponta-fina",
+      "nome": "Ponta fina",
+      "arquivo": "nariz/ponta-fina.svg"
+    }
+  ],
+  "boca": [
+    {
+      "id": "padrao",
+      "nome": "Sorriso leve",
+      "arquivo": "boca/padrao.svg"
+    },
+    {
+      "id": "sorriso-aberto",
+      "nome": "Sorriso aberto",
+      "arquivo": "boca/sorriso-aberto.svg"
+    },
+    {
+      "id": "gargalhada",
+      "nome": "Gargalhada",
+      "arquivo": "boca/gargalhada.svg"
+    },
+    {
+      "id": "seria",
+      "nome": "Séria",
+      "arquivo": "boca/seria.svg"
+    },
+    {
+      "id": "de-lado",
+      "nome": "Sorriso de lado",
+      "arquivo": "boca/de-lado.svg"
+    },
+    {
+      "id": "na-forca",
+      "nome": "Na força",
+      "arquivo": "boca/na-forca.svg"
+    },
+    {
+      "id": "surpresa",
+      "nome": "Surpresa",
+      "arquivo": "boca/surpresa.svg"
+    },
+    {
+      "id": "lingua-de-fora",
+      "nome": "Língua de fora",
+      "arquivo": "boca/lingua-de-fora.svg"
+    },
+    {
+      "id": "confiante",
+      "nome": "Confiante",
+      "arquivo": "boca/confiante.svg"
+    },
+    {
+      "id": "assobiando",
+      "nome": "Assobiando",
+      "arquivo": "boca/assobiando.svg"
+    },
+    {
+      "id": "labios-fechados",
+      "nome": "Lábios fechados",
+      "arquivo": "boca/labios-fechados.svg"
+    },
+    {
+      "id": "sorriso-timido",
+      "nome": "Sorriso tímido",
+      "arquivo": "boca/sorriso-timido.svg"
+    },
+    {
+      "id": "sorriso-largo",
+      "nome": "Sorriso largo",
+      "arquivo": "boca/sorriso-largo.svg"
+    },
+    {
+      "id": "concentrada",
+      "nome": "Concentrada",
+      "arquivo": "boca/concentrada.svg"
+    },
+    {
+      "id": "descontraida",
+      "nome": "Descontraída",
+      "arquivo": "boca/descontraida.svg"
+    },
+    {
+      "id": "sorriso-delicado",
+      "nome": "Sorriso delicado",
+      "arquivo": "boca/sorriso-delicado.svg"
+    }
+  ],
+  "barbas": [
+    {
+      "id": "por-fazer",
+      "nome": "Por fazer",
+      "arquivo": "barba/m/por-fazer.svg"
+    },
+    {
+      "id": "curta",
+      "nome": "Curta",
+      "arquivo": "barba/m/curta.svg"
+    },
+    {
+      "id": "media",
+      "nome": "Média",
+      "arquivo": "barba/m/media.svg"
+    },
+    {
+      "id": "cheia",
+      "nome": "Cheia",
+      "arquivo": "barba/m/cheia.svg"
+    },
+    {
+      "id": "lenhador",
+      "nome": "Lenhador",
+      "arquivo": "barba/m/lenhador.svg"
+    },
+    {
+      "id": "cavanhaque",
+      "nome": "Cavanhaque",
+      "arquivo": "barba/m/cavanhaque.svg"
+    },
+    {
+      "id": "bigode",
+      "nome": "Bigode clássico",
+      "arquivo": "barba/m/bigode.svg"
+    },
+    {
+      "id": "bigode-fino",
+      "nome": "Bigode fino",
+      "arquivo": "barba/m/bigode-fino.svg"
+    },
+    {
+      "id": "chevron",
+      "nome": "Chevron",
+      "arquivo": "barba/m/chevron.svg"
+    },
+    {
+      "id": "handlebar",
+      "nome": "Bigode curvado",
+      "arquivo": "barba/m/handlebar.svg"
+    },
+    {
+      "id": "degrade",
+      "nome": "Degradê",
+      "arquivo": "barba/m/degrade.svg"
+    },
+    {
+      "id": "italiana",
+      "nome": "Italiana",
+      "arquivo": "barba/m/italiana.svg"
+    },
+    {
+      "id": "circular",
+      "nome": "Circular",
+      "arquivo": "barba/m/circular.svg"
+    },
+    {
+      "id": "mandibula",
+      "nome": "Contorno da mandíbula",
+      "arquivo": "barba/m/mandibula.svg"
+    },
+    {
+      "id": "van-dyke",
+      "nome": "Van Dyke",
+      "arquivo": "barba/m/van-dyke.svg"
+    },
+    {
+      "id": "mosca",
+      "nome": "Mosca",
+      "arquivo": "barba/m/mosca.svg"
+    }
+  ],
+  "ajustesBarba": {
+    "oval": {
+      "por-fazer": "barba/m/por-fazer.svg",
+      "curta": "barba/m/curta.svg",
+      "media": "barba/m/media.svg",
+      "cheia": "barba/m/cheia.svg",
+      "lenhador": "barba/m/lenhador.svg",
+      "italiana": "barba/m/italiana.svg",
+      "mandibula": "barba/m/mandibula.svg",
+      "degrade": "barba/m/degrade.svg"
+    },
+    "redondo": {
+      "por-fazer": "ajustes/barba/m/redondo/por-fazer.svg",
+      "curta": "ajustes/barba/m/redondo/curta.svg",
+      "media": "ajustes/barba/m/redondo/media.svg",
+      "cheia": "ajustes/barba/m/redondo/cheia.svg",
+      "lenhador": "ajustes/barba/m/redondo/lenhador.svg",
+      "italiana": "ajustes/barba/m/redondo/italiana.svg",
+      "mandibula": "ajustes/barba/m/redondo/mandibula.svg",
+      "degrade": "ajustes/barba/m/redondo/degrade.svg"
+    },
+    "quadrado": {
+      "por-fazer": "ajustes/barba/m/quadrado/por-fazer.svg",
+      "curta": "ajustes/barba/m/quadrado/curta.svg",
+      "media": "ajustes/barba/m/quadrado/media.svg",
+      "cheia": "ajustes/barba/m/quadrado/cheia.svg",
+      "lenhador": "ajustes/barba/m/quadrado/lenhador.svg",
+      "italiana": "ajustes/barba/m/quadrado/italiana.svg",
+      "mandibula": "ajustes/barba/m/quadrado/mandibula.svg",
+      "degrade": "ajustes/barba/m/quadrado/degrade.svg"
+    },
+    "fino": {
+      "por-fazer": "ajustes/barba/m/fino/por-fazer.svg",
+      "curta": "ajustes/barba/m/fino/curta.svg",
+      "media": "ajustes/barba/m/fino/media.svg",
+      "cheia": "ajustes/barba/m/fino/cheia.svg",
+      "lenhador": "ajustes/barba/m/fino/lenhador.svg",
+      "italiana": "ajustes/barba/m/fino/italiana.svg",
+      "mandibula": "ajustes/barba/m/fino/mandibula.svg",
+      "degrade": "ajustes/barba/m/fino/degrade.svg"
+    },
+    "alongado": {
+      "por-fazer": "ajustes/barba/m/alongado/por-fazer.svg",
+      "curta": "ajustes/barba/m/alongado/curta.svg",
+      "media": "ajustes/barba/m/alongado/media.svg",
+      "cheia": "ajustes/barba/m/alongado/cheia.svg",
+      "lenhador": "ajustes/barba/m/alongado/lenhador.svg",
+      "italiana": "ajustes/barba/m/alongado/italiana.svg",
+      "mandibula": "ajustes/barba/m/alongado/mandibula.svg",
+      "degrade": "ajustes/barba/m/alongado/degrade.svg"
+    },
+    "retangular": {
+      "por-fazer": "ajustes/barba/m/retangular/por-fazer.svg",
+      "curta": "ajustes/barba/m/retangular/curta.svg",
+      "media": "ajustes/barba/m/retangular/media.svg",
+      "cheia": "ajustes/barba/m/retangular/cheia.svg",
+      "lenhador": "ajustes/barba/m/retangular/lenhador.svg",
+      "italiana": "ajustes/barba/m/retangular/italiana.svg",
+      "mandibula": "ajustes/barba/m/retangular/mandibula.svg",
+      "degrade": "ajustes/barba/m/retangular/degrade.svg"
+    },
+    "diamante": {
+      "por-fazer": "ajustes/barba/m/diamante/por-fazer.svg",
+      "curta": "ajustes/barba/m/diamante/curta.svg",
+      "media": "ajustes/barba/m/diamante/media.svg",
+      "cheia": "ajustes/barba/m/diamante/cheia.svg",
+      "lenhador": "ajustes/barba/m/diamante/lenhador.svg",
+      "italiana": "ajustes/barba/m/diamante/italiana.svg",
+      "mandibula": "ajustes/barba/m/diamante/mandibula.svg",
+      "degrade": "ajustes/barba/m/diamante/degrade.svg"
+    },
+    "triangular": {
+      "por-fazer": "ajustes/barba/m/triangular/por-fazer.svg",
+      "curta": "ajustes/barba/m/triangular/curta.svg",
+      "media": "ajustes/barba/m/triangular/media.svg",
+      "cheia": "ajustes/barba/m/triangular/cheia.svg",
+      "lenhador": "ajustes/barba/m/triangular/lenhador.svg",
+      "italiana": "ajustes/barba/m/triangular/italiana.svg",
+      "mandibula": "ajustes/barba/m/triangular/mandibula.svg",
+      "degrade": "ajustes/barba/m/triangular/degrade.svg"
+    },
+    "coracao": {
+      "por-fazer": "ajustes/barba/m/coracao/por-fazer.svg",
+      "curta": "ajustes/barba/m/coracao/curta.svg",
+      "media": "ajustes/barba/m/coracao/media.svg",
+      "cheia": "ajustes/barba/m/coracao/cheia.svg",
+      "lenhador": "ajustes/barba/m/coracao/lenhador.svg",
+      "italiana": "ajustes/barba/m/coracao/italiana.svg",
+      "mandibula": "ajustes/barba/m/coracao/mandibula.svg",
+      "degrade": "ajustes/barba/m/coracao/degrade.svg"
+    },
+    "mandibula-larga": {
+      "por-fazer": "ajustes/barba/m/mandibula-larga/por-fazer.svg",
+      "curta": "ajustes/barba/m/mandibula-larga/curta.svg",
+      "media": "ajustes/barba/m/mandibula-larga/media.svg",
+      "cheia": "ajustes/barba/m/mandibula-larga/cheia.svg",
+      "lenhador": "ajustes/barba/m/mandibula-larga/lenhador.svg",
+      "italiana": "ajustes/barba/m/mandibula-larga/italiana.svg",
+      "mandibula": "ajustes/barba/m/mandibula-larga/mandibula.svg",
+      "degrade": "ajustes/barba/m/mandibula-larga/degrade.svg"
+    },
+    "mandibula-estreita": {
+      "por-fazer": "ajustes/barba/m/mandibula-estreita/por-fazer.svg",
+      "curta": "ajustes/barba/m/mandibula-estreita/curta.svg",
+      "media": "ajustes/barba/m/mandibula-estreita/media.svg",
+      "cheia": "ajustes/barba/m/mandibula-estreita/cheia.svg",
+      "lenhador": "ajustes/barba/m/mandibula-estreita/lenhador.svg",
+      "italiana": "ajustes/barba/m/mandibula-estreita/italiana.svg",
+      "mandibula": "ajustes/barba/m/mandibula-estreita/mandibula.svg",
+      "degrade": "ajustes/barba/m/mandibula-estreita/degrade.svg"
+    },
+    "bochechas-largas": {
+      "por-fazer": "ajustes/barba/m/bochechas-largas/por-fazer.svg",
+      "curta": "ajustes/barba/m/bochechas-largas/curta.svg",
+      "media": "ajustes/barba/m/bochechas-largas/media.svg",
+      "cheia": "ajustes/barba/m/bochechas-largas/cheia.svg",
+      "lenhador": "ajustes/barba/m/bochechas-largas/lenhador.svg",
+      "italiana": "ajustes/barba/m/bochechas-largas/italiana.svg",
+      "mandibula": "ajustes/barba/m/bochechas-largas/mandibula.svg",
+      "degrade": "ajustes/barba/m/bochechas-largas/degrade.svg"
+    },
+    "bochechas-finas": {
+      "por-fazer": "ajustes/barba/m/bochechas-finas/por-fazer.svg",
+      "curta": "ajustes/barba/m/bochechas-finas/curta.svg",
+      "media": "ajustes/barba/m/bochechas-finas/media.svg",
+      "cheia": "ajustes/barba/m/bochechas-finas/cheia.svg",
+      "lenhador": "ajustes/barba/m/bochechas-finas/lenhador.svg",
+      "italiana": "ajustes/barba/m/bochechas-finas/italiana.svg",
+      "mandibula": "ajustes/barba/m/bochechas-finas/mandibula.svg",
+      "degrade": "ajustes/barba/m/bochechas-finas/degrade.svg"
+    },
+    "queixo-largo": {
+      "por-fazer": "ajustes/barba/m/queixo-largo/por-fazer.svg",
+      "curta": "ajustes/barba/m/queixo-largo/curta.svg",
+      "media": "ajustes/barba/m/queixo-largo/media.svg",
+      "cheia": "ajustes/barba/m/queixo-largo/cheia.svg",
+      "lenhador": "ajustes/barba/m/queixo-largo/lenhador.svg",
+      "italiana": "ajustes/barba/m/queixo-largo/italiana.svg",
+      "mandibula": "ajustes/barba/m/queixo-largo/mandibula.svg",
+      "degrade": "ajustes/barba/m/queixo-largo/degrade.svg"
+    },
+    "queixo-redondo": {
+      "por-fazer": "ajustes/barba/m/queixo-redondo/por-fazer.svg",
+      "curta": "ajustes/barba/m/queixo-redondo/curta.svg",
+      "media": "ajustes/barba/m/queixo-redondo/media.svg",
+      "cheia": "ajustes/barba/m/queixo-redondo/cheia.svg",
+      "lenhador": "ajustes/barba/m/queixo-redondo/lenhador.svg",
+      "italiana": "ajustes/barba/m/queixo-redondo/italiana.svg",
+      "mandibula": "ajustes/barba/m/queixo-redondo/mandibula.svg",
+      "degrade": "ajustes/barba/m/queixo-redondo/degrade.svg"
+    },
+    "angular": {
+      "por-fazer": "ajustes/barba/m/angular/por-fazer.svg",
+      "curta": "ajustes/barba/m/angular/curta.svg",
+      "media": "ajustes/barba/m/angular/media.svg",
+      "cheia": "ajustes/barba/m/angular/cheia.svg",
+      "lenhador": "ajustes/barba/m/angular/lenhador.svg",
+      "italiana": "ajustes/barba/m/angular/italiana.svg",
+      "mandibula": "ajustes/barba/m/angular/mandibula.svg",
+      "degrade": "ajustes/barba/m/angular/degrade.svg"
+    }
+  }
+}

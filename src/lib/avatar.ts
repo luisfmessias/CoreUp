@@ -1,31 +1,55 @@
 // Modelo do avatar: compartilhado entre cliente (editor e desenho) e servidor (validacao).
-// As opcoes de partes vem do catalogo gerado por `npm run avatar:assets` (src/lib/avatar-manifest.json);
-// as paletas de cor ficam aqui. Os ids sao gravados no banco: renomear um arquivo troca o id.
+// As opcoes de partes vem do catalogo gerado por `npm run avatar:assets` (src/lib/avatar-manifest.json),
+// que por sua vez sai do catalogo.json do kit de arte. Nenhuma lista de pecas fica fixa no codigo.
+// Os ids e as cores (#RRGGBB) sao gravados no banco: renomear um id no kit faz o avatar salvo voltar ao padrao.
 
 import manifestJson from "@/lib/avatar-manifest.json";
 
-export type AssetItem = { id: string; label: string; src: string; gender?: string; body?: string };
-export type BodyType = { id: string; label: string; poses: AssetItem[] };
-export type PartKey = "hairFront" | "hairBack" | "eyes" | "brows" | "nose" | "mouth" | "beard";
+export type AssetItem = { id: string; label: string; src: string };
+export type HairItem = { id: string; label: string; front: string; back?: string };
+
+export type GenderBase = {
+  label: string;
+  body: string;
+  /** Se o genero tem barba no kit. */
+  beard: boolean;
+  heads: AssetItem[];
+  hair: HairItem[];
+  outfits: AssetItem[];
+  /** Escolha inicial do kit para este genero. */
+  defaults: {
+    skin: string;
+    hairColor: string;
+    outfitColor: string;
+    head: string;
+    hair: string;
+    eyes: string;
+    brows: string;
+    nose: string;
+    mouth: string;
+    beard: string;
+    outfit: string;
+  };
+};
 
 export type AvatarManifest = {
   canvas: number;
+  version: string;
   genders: string[];
-  /** genero -> tipos de corpo, cada um com suas poses */
-  body: Record<string, BodyType[]>;
-  /** genero -> formatos de rosto */
-  head: Record<string, AssetItem[]>;
-  /** genero -> corpo -> pose -> roupas */
-  outfits: Record<string, Record<string, Record<string, AssetItem[]>>>;
-  parts: Record<PartKey, AssetItem[]>;
-  accessories: Array<{ slot: string; label: string; items: AssetItem[] }>;
+  bases: Record<string, GenderBase>;
+  eyes: AssetItem[];
+  brows: AssetItem[];
+  nose: AssetItem[];
+  mouth: AssetItem[];
+  beards: AssetItem[];
+  /** rosto -> barba -> camada ajustada a esse formato de mandibula */
+  beardFits: Record<string, Record<string, string>>;
 };
 
 export const avatarManifest = manifestJson as unknown as AvatarManifest;
 export const avatarAvailable = avatarManifest.genders.length > 0;
 
 export type Option = { id: string; label: string };
-type Swatch<Id extends string> = { id: Id; label: string; color: string };
 
 export const NONE = "none";
 
@@ -52,71 +76,124 @@ export function backgroundById(id: BackgroundId) {
 
 /* --------------------------------- Paletas --------------------------------- */
 
-export const genderLabels: Record<string, string> = { m: "Masculino", f: "Feminino" };
+export type Swatch = { color: string; label: string };
 
-export const skinTones = [
-  { id: "s1", label: "Muito clara", color: "#fde3cf" },
-  { id: "s2", label: "Clara", color: "#f6cfae" },
-  { id: "s3", label: "Clara média", color: "#eab68f" },
-  { id: "s4", label: "Média", color: "#d69a6c" },
-  { id: "s5", label: "Morena", color: "#bb7c50" },
-  { id: "s6", label: "Morena escura", color: "#98613b" },
-  { id: "s7", label: "Negra", color: "#75482a" },
-  { id: "s8", label: "Negra retinta", color: "#52311d" }
-] as const satisfies ReadonlyArray<Swatch<string>>;
+// Tons sugeridos (os do provador do kit e mais alguns). Qualquer outra cor entra pelo seletor livre.
+export const skinTones: Swatch[] = [
+  { color: "#FFE1CA", label: "Muito clara" },
+  { color: "#F4C49B", label: "Clara" },
+  { color: "#ECA36A", label: "Clara dourada" },
+  { color: "#D99565", label: "Média" },
+  { color: "#CB8056", label: "Morena clara" },
+  { color: "#AB623E", label: "Morena" },
+  { color: "#84492F", label: "Morena escura" },
+  { color: "#643A2A", label: "Negra" },
+  { color: "#492E25", label: "Negra retinta" }
+];
 
-export const hairColors = [
-  { id: "black", label: "Preto", color: "#2a2422" },
-  { id: "darkbrown", label: "Castanho escuro", color: "#4a3326" },
-  { id: "brown", label: "Castanho", color: "#7a5238" },
-  { id: "auburn", label: "Ruivo", color: "#b0582f" },
-  { id: "blonde", label: "Loiro", color: "#e0bd74" },
-  { id: "platinum", label: "Platinado", color: "#f0e7cf" },
-  { id: "gray", label: "Grisalho", color: "#a8a8a6" },
-  { id: "blue", label: "Azul", color: "#4a7ddc" },
-  { id: "pink", label: "Rosa", color: "#e889b3" },
-  { id: "green", label: "Verde", color: "#6cba95" },
-  { id: "purple", label: "Roxo", color: "#8566cc" }
-] as const satisfies ReadonlyArray<Swatch<string>>;
+export const hairColors: Swatch[] = [
+  { color: "#27212A", label: "Preto" },
+  { color: "#372521", label: "Castanho muito escuro" },
+  { color: "#58392F", label: "Castanho escuro" },
+  { color: "#53332D", label: "Castanho" },
+  { color: "#864227", label: "Ruivo escuro" },
+  { color: "#CB874D", label: "Ruivo claro" },
+  { color: "#E8C074", label: "Loiro" },
+  { color: "#F0E7CF", label: "Platinado" },
+  { color: "#A2A4B4", label: "Grisalho" },
+  { color: "#704FAB", label: "Roxo" },
+  { color: "#4A7DDC", label: "Azul" },
+  { color: "#E889B3", label: "Rosa" },
+  { color: "#3FA37C", label: "Verde" }
+];
 
-export const outfitColors = [
-  { id: "black", label: "Preto", color: "#2a2e2d" },
-  { id: "graphite", label: "Grafite", color: "#565e5c" },
-  { id: "white", label: "Branco", color: "#f4f6f5" },
-  { id: "mint", label: "Menta", color: "#7cc6a0" },
-  { id: "navy", label: "Marinho", color: "#2c4170" },
-  { id: "royal", label: "Azul", color: "#4677dd" },
-  { id: "wine", label: "Vinho", color: "#8a2a40" },
-  { id: "coral", label: "Coral", color: "#f27b72" },
-  { id: "lilac", label: "Lilás", color: "#bba4ea" },
-  { id: "olive", label: "Oliva", color: "#6a7843" },
-  { id: "sand", label: "Areia", color: "#ddccab" },
-  { id: "teal", label: "Petróleo", color: "#26797d" }
-] as const satisfies ReadonlyArray<Swatch<string>>;
+/** Quantos tons de hairColors sao naturais (o sorteio prefere esses). */
+const naturalHairColors = 9;
 
-export type SkinId = (typeof skinTones)[number]["id"];
-export type HairColorId = (typeof hairColors)[number]["id"];
-export type OutfitColorId = (typeof outfitColors)[number]["id"];
+export const outfitColors: Swatch[] = [
+  { color: "#354049", label: "Grafite" },
+  { color: "#22272B", label: "Preto" },
+  { color: "#F4F1E7", label: "Off-white" },
+  { color: "#317361", label: "Verde" },
+  { color: "#67DFB0", label: "Menta" },
+  { color: "#55A4CB", label: "Azul-claro" },
+  { color: "#2C4170", label: "Marinho" },
+  { color: "#636BCE", label: "Índigo" },
+  { color: "#C5A7E8", label: "Lilás" },
+  { color: "#C34154", label: "Vermelho" },
+  { color: "#8A2A40", label: "Vinho" },
+  { color: "#E49445", label: "Laranja" },
+  { color: "#6A7843", label: "Oliva" }
+];
+
+// Ids de cor da versao anterior do editor (gravados em avatares antigos) -> mesma cor em hexadecimal.
+const legacySkin: Record<string, string> = {
+  s1: "#FDE3CF",
+  s2: "#F6CFAE",
+  s3: "#EAB68F",
+  s4: "#D69A6C",
+  s5: "#BB7C50",
+  s6: "#98613B",
+  s7: "#75482A",
+  s8: "#52311D"
+};
+const legacyHair: Record<string, string> = {
+  black: "#2A2422",
+  darkbrown: "#4A3326",
+  brown: "#7A5238",
+  auburn: "#B0582F",
+  blonde: "#E0BD74",
+  platinum: "#F0E7CF",
+  gray: "#A8A8A6",
+  blue: "#4A7DDC",
+  pink: "#E889B3",
+  green: "#6CBA95",
+  purple: "#8566CC"
+};
+const legacyOutfit: Record<string, string> = {
+  black: "#2A2E2D",
+  graphite: "#565E5C",
+  white: "#F4F6F5",
+  mint: "#7CC6A0",
+  navy: "#2C4170",
+  royal: "#4677DD",
+  wine: "#8A2A40",
+  coral: "#F27B72",
+  lilac: "#BBA4EA",
+  olive: "#6A7843",
+  sand: "#DDCCAB",
+  teal: "#26797D"
+};
+
+const hexPattern = /^#[0-9a-f]{6}$/i;
+
+/** Cor valida em #RRGGBB (maiusculas), aceitando tambem os ids antigos. */
+export function readColor(value: unknown, legacy: Record<string, string> = {}): string | null {
+  if (typeof value !== "string") return null;
+  if (hexPattern.test(value)) return value.toUpperCase();
+  return legacy[value] ?? null;
+}
 
 /* --------------------------------- Config ---------------------------------- */
 
 export type CharacterConfig = {
   gender: string;
-  body: string;
-  pose: string;
   head: string;
-  skin: SkinId;
+  /** Cores em #RRGGBB. */
+  skin: string;
   hair: string;
-  hairColor: HairColorId;
+  hairColor: string;
+  /** null: acompanha a cor do cabelo. */
+  browColor: string | null;
   eyes: string;
   brows: string;
   nose: string;
   mouth: string;
   beard: string;
+  /** null: acompanha a cor do cabelo. */
+  beardColor: string | null;
   outfit: string;
-  outfitColor: OutfitColorId;
-  /** grupo de acessorio -> id (ou "none") */
-  accessories: Record<string, string>;
+  outfitColor: string;
 };
 
 export type AvatarConfig = {
@@ -131,106 +208,121 @@ export const avatarLetterMax = 2;
 
 /* ------------------------------ Opcoes por parte --------------------------- */
 
-/**
- * Pecas podem valer para todos, so para um genero ou so para um genero + tipo de corpo.
- * Para cada id fica a versao mais especifica que serve ao boneco.
- */
-function scoped(items: AssetItem[], gender: string, body: string): AssetItem[] {
-  const best = new Map<string, AssetItem>();
-  const rank = (item: AssetItem) => (item.body ? 2 : item.gender ? 1 : 0);
-  for (const item of items) {
-    if ((item.gender && item.gender !== gender) || (item.body && item.body !== body)) continue;
-    const current = best.get(item.id);
-    if (!current || rank(item) > rank(current)) best.set(item.id, item);
+export type FacePart = "head" | "eyes" | "brows" | "nose" | "mouth" | "beard";
+
+export function genderBase(gender: string): GenderBase {
+  return avatarManifest.bases[gender] ?? avatarManifest.bases[avatarManifest.genders[0]];
+}
+
+export function hasBeard(gender: string) {
+  return Boolean(avatarManifest.bases[gender]?.beard);
+}
+
+export function hairOptions(gender: string): HairItem[] {
+  return avatarManifest.bases[gender]?.hair ?? [];
+}
+
+export function outfitOptions(gender: string): AssetItem[] {
+  return avatarManifest.bases[gender]?.outfits ?? [];
+}
+
+export function faceOptions(part: FacePart, gender: string): AssetItem[] {
+  switch (part) {
+    case "head":
+      return avatarManifest.bases[gender]?.heads ?? [];
+    case "beard":
+      return hasBeard(gender) ? avatarManifest.beards : [];
+    default:
+      return avatarManifest[part];
   }
-  return [...best.values()];
-}
-
-export function bodyOptions(gender: string): BodyType[] {
-  return avatarManifest.body[gender] ?? [];
-}
-
-export function poseOptions(gender: string, body: string): AssetItem[] {
-  return bodyOptions(gender).find((item) => item.id === body)?.poses ?? [];
-}
-
-export function headOptions(gender: string): AssetItem[] {
-  return avatarManifest.head[gender] ?? [];
-}
-
-export function outfitOptions(gender: string, body: string, pose: string): AssetItem[] {
-  return avatarManifest.outfits[gender]?.[body]?.[pose] ?? [];
-}
-
-export function partOptions(part: PartKey, gender: string, body: string): AssetItem[] {
-  return scoped(avatarManifest.parts[part] ?? [], gender, body);
-}
-
-/** Um corte pode ter so a frente, so a parte de tras, ou as duas. */
-export function hairOptions(gender: string, body: string): Option[] {
-  const seen = new Map<string, Option>();
-  for (const item of [...partOptions("hairFront", gender, body), ...partOptions("hairBack", gender, body)]) {
-    if (!seen.has(item.id)) seen.set(item.id, { id: item.id, label: item.label });
-  }
-  return [...seen.values()];
-}
-
-export function accessoryGroups(gender: string, body: string) {
-  return avatarManifest.accessories
-    .map((group) => ({ ...group, items: scoped(group.items, gender, body) }))
-    .filter((group) => group.items.length);
-}
-
-export function findPart(part: PartKey, id: string, gender: string, body: string) {
-  return partOptions(part, gender, body).find((item) => item.id === id) ?? null;
 }
 
 /* ------------------------------- Normalizacao ------------------------------ */
 
-function pick(options: ReadonlyArray<{ id: string }>, value: unknown, fallback: string = options[0]?.id ?? NONE) {
+function pick(options: ReadonlyArray<{ id: string }>, value: unknown, fallback: string) {
   return typeof value === "string" && options.some((option) => option.id === value) ? value : fallback;
 }
 
-/** Primeiro id da lista de preferidos que existir nas opcoes (ou a primeira opcao). */
-function preferred(options: ReadonlyArray<{ id: string }>, ...ids: string[]) {
-  return ids.find((id) => options.some((option) => option.id === id)) ?? options[0]?.id ?? NONE;
-}
+type RawCharacter = Partial<Record<keyof CharacterConfig, unknown>>;
 
-/** Ajusta qualquer configuracao ao catalogo atual: ids desconhecidos voltam ao padrao, sem quebrar a tela. */
-export function normalizeCharacter(raw: Partial<Record<keyof CharacterConfig, unknown>>): CharacterConfig {
-  const gender = pick(avatarManifest.genders.map((id) => ({ id })), raw.gender);
-  const body = pick(bodyOptions(gender), raw.body);
-  const pose = pick(poseOptions(gender, body), raw.pose);
-  const rawAccessories = (raw.accessories && typeof raw.accessories === "object" ? raw.accessories : {}) as Record<string, unknown>;
+/**
+ * Ajusta qualquer configuracao ao catalogo atual: ids desconhecidos ou de pecas que nao existem mais voltam ao
+ * padrao do kit para o genero, sem quebrar a tela. Aceita os avatares gravados pela versao anterior.
+ */
+export function normalizeCharacter(raw: RawCharacter): CharacterConfig {
+  const gender = pick(avatarManifest.genders.map((id) => ({ id })), raw.gender, avatarManifest.genders[0] ?? "m");
+  const base = genderBase(gender);
+  const start = base?.defaults;
+  if (!base || !start) {
+    // Sem catalogo (kit ausente): mantem um objeto valido para o modo letra.
+    return {
+      gender,
+      head: "",
+      skin: "#ECA36A",
+      hair: NONE,
+      hairColor: "#58392F",
+      browColor: null,
+      eyes: "",
+      brows: "",
+      nose: "",
+      mouth: "",
+      beard: NONE,
+      beardColor: null,
+      outfit: "",
+      outfitColor: "#317361"
+    };
+  }
+
+  const beard = !base.beard || raw.beard === NONE ? NONE : pick(avatarManifest.beards, raw.beard, start.beard);
 
   return {
     gender,
-    body,
-    pose,
-    head: pick(headOptions(gender), raw.head),
-    skin: pick(skinTones, raw.skin, "s3") as SkinId,
-    hair: raw.hair === NONE ? NONE : pick(hairOptions(gender, body), raw.hair, preferred(hairOptions(gender, body), "padrao", "curto")),
-    hairColor: pick(hairColors, raw.hairColor, "darkbrown") as HairColorId,
-    eyes: pick(partOptions("eyes", gender, body), raw.eyes),
-    brows: pick(partOptions("brows", gender, body), raw.brows),
-    nose: pick(partOptions("nose", gender, body), raw.nose),
-    mouth: pick(partOptions("mouth", gender, body), raw.mouth),
-    beard: pick(partOptions("beard", gender, body), raw.beard, NONE),
-    outfit: pick(outfitOptions(gender, body, pose), raw.outfit),
-    outfitColor: pick(outfitColors, raw.outfitColor, "black") as OutfitColorId,
-    accessories: Object.fromEntries(
-      accessoryGroups(gender, body).map((group) => [group.slot, pick(group.items, rawAccessories[group.slot], NONE)])
-    )
+    head: pick(base.heads, raw.head, start.head),
+    skin: readColor(raw.skin, legacySkin) ?? start.skin,
+    hair: raw.hair === NONE ? NONE : pick(base.hair, raw.hair, start.hair),
+    hairColor: readColor(raw.hairColor, legacyHair) ?? start.hairColor,
+    browColor: readColor(raw.browColor),
+    eyes: pick(avatarManifest.eyes, raw.eyes, start.eyes),
+    brows: pick(avatarManifest.brows, raw.brows, start.brows),
+    nose: pick(avatarManifest.nose, raw.nose, start.nose),
+    mouth: pick(avatarManifest.mouth, raw.mouth, start.mouth),
+    beard,
+    beardColor: readColor(raw.beardColor),
+    outfit: pick(base.outfits, raw.outfit, start.outfit),
+    outfitColor: readColor(raw.outfitColor, legacyOutfit) ?? start.outfitColor
   };
 }
 
-export function defaultAvatar(): AvatarConfig {
-  return { mode: "initial", letter: "", background: "mint", character: normalizeCharacter({}) };
+/** Escolha inicial do kit para o genero. */
+export function defaultCharacter(gender: string = avatarManifest.genders[0] ?? "m"): CharacterConfig {
+  return normalizeCharacter({ gender });
 }
 
-/** Troca o genero mantendo o que existe no outro e substituindo o resto. */
+export function defaultAvatar(): AvatarConfig {
+  return { mode: "initial", letter: "", background: "mint", character: defaultCharacter() };
+}
+
+/**
+ * Troca o genero partindo da escolha inicial do novo genero e mantendo o que tambem existe na nova lista
+ * (pele, cores, partes do rosto e os cortes e roupas que os dois generos compartilham).
+ */
 export function switchGender(current: CharacterConfig, gender: string): CharacterConfig {
-  return current.gender === gender ? current : normalizeCharacter({ ...current, gender });
+  if (current.gender === gender) return current;
+  const start = defaultCharacter(gender);
+  const keep = <K extends keyof CharacterConfig>(key: K, valid: boolean) => (valid ? current[key] : start[key]);
+  const base = genderBase(gender);
+  return normalizeCharacter({
+    ...start,
+    skin: current.skin,
+    hairColor: current.hairColor,
+    browColor: current.browColor,
+    outfitColor: current.outfitColor,
+    hair: keep("hair", current.hair === NONE || base.hair.some((item) => item.id === current.hair)),
+    head: keep("head", base.heads.some((item) => item.id === current.head)),
+    outfit: keep("outfit", base.outfits.some((item) => item.id === current.outfit)),
+    beard: base.beard ? (current.beard !== NONE ? current.beard : start.beard) : NONE,
+    beardColor: current.beardColor
+  });
 }
 
 function random<T>(list: readonly T[]): T | undefined {
@@ -238,27 +330,24 @@ function random<T>(list: readonly T[]): T | undefined {
 }
 
 export function randomCharacter(gender: string): CharacterConfig {
-  const body = random(bodyOptions(gender))?.id ?? "";
-  const pose = random(poseOptions(gender, body))?.id ?? "";
-  const part = (key: PartKey) => random(partOptions(key, gender, body))?.id;
+  const base = genderBase(gender);
+  const id = (list: ReadonlyArray<{ id: string }>) => random(list)?.id;
+  const hairColor = random(hairColors.slice(0, Math.random() < 0.85 ? naturalHairColors : hairColors.length))?.color;
   return normalizeCharacter({
     gender,
-    body,
-    pose,
-    head: random(headOptions(gender))?.id,
-    skin: random(skinTones)?.id,
-    hair: random([...hairOptions(gender, body), { id: NONE }])?.id,
-    hairColor: random(hairColors.slice(0, Math.random() < 0.8 ? 7 : hairColors.length))?.id,
-    eyes: part("eyes"),
-    brows: part("brows"),
-    nose: part("nose"),
-    mouth: part("mouth"),
-    beard: Math.random() < 0.5 ? part("beard") : NONE,
-    outfit: random(outfitOptions(gender, body, pose))?.id,
-    outfitColor: random(outfitColors)?.id,
-    accessories: Object.fromEntries(
-      accessoryGroups(gender, body).map((group) => [group.slot, Math.random() < 0.3 ? random(group.items)?.id : NONE])
-    )
+    head: id(base.heads),
+    skin: random(skinTones)?.color,
+    hair: Math.random() < 0.06 ? NONE : id(base.hair),
+    hairColor,
+    browColor: null,
+    eyes: id(avatarManifest.eyes),
+    brows: id(avatarManifest.brows),
+    nose: id(avatarManifest.nose),
+    mouth: id(avatarManifest.mouth),
+    beard: base.beard && Math.random() < 0.65 ? id(avatarManifest.beards) : NONE,
+    beardColor: null,
+    outfit: id(base.outfits),
+    outfitColor: random(outfitColors)?.color
   });
 }
 
@@ -266,7 +355,7 @@ export function randomCharacter(gender: string): CharacterConfig {
 export function readAvatar(value: unknown): AvatarConfig | null {
   if (!value || typeof value !== "object") return null;
   const raw = value as Record<string, unknown>;
-  const rawCharacter = (raw.character && typeof raw.character === "object" ? raw.character : {}) as Record<string, unknown>;
+  const rawCharacter = (raw.character && typeof raw.character === "object" ? raw.character : {}) as RawCharacter;
   const background = backgrounds.some((item) => item.id === raw.background) ? (raw.background as BackgroundId) : "mint";
 
   return {

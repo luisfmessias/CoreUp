@@ -14,7 +14,7 @@ export function avatarLetterFor(name: string, avatar: AvatarConfig | null) {
   return avatar?.letter || initialsOf(name).charAt(0) || "?";
 }
 
-/** Bolinha do usuario: letra sobre um fundo, ou o boneco do peito para cima. */
+/** Bolinha do usuario: letra sobre um fundo, ou o avatar do peito para cima (mesmo recorte em todas as telas). */
 export function UserAvatar({ name, avatar, size, className = "" }: { name: string; avatar: AvatarConfig | null; size: AvatarSize; className?: string }) {
   const background = backgroundById(avatar?.background ?? "mint");
   const scale = sizes[size];
@@ -22,7 +22,7 @@ export function UserAvatar({ name, avatar, size, className = "" }: { name: strin
   if (avatar?.mode === "character") {
     return (
       <span aria-hidden="true" className={`block shrink-0 overflow-hidden rounded-full ${scale.box} ${className}`}>
-        <AvatarArt background={avatar.background} character={avatar.character} className="size-full" framing="bust" />
+        <AvatarArt background={avatar.background} character={avatar.character} className="size-full" framing="portrait" />
       </span>
     );
   }

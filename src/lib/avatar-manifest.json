@@ -1,251 +1,1376 @@
 {
   "canvas": 1024,
+  "version": "2.0",
   "genders": [
-    "m"
+    "m",
+    "f"
   ],
-  "body": {
-    "m": [
-      {
-        "id": "atletico",
-        "label": "Atlético",
-        "poses": [
-          {
-            "id": "relaxado",
-            "label": "Relaxado",
-            "src": "/avatar/corpo/m/atletico/relaxado.svg?v=1ef02439",
-            "gender": "m"
-          }
-        ]
-      }
-    ]
-  },
-  "head": {
-    "m": [
-      {
-        "id": "oval",
-        "label": "Oval",
-        "src": "/avatar/cabeca/m/oval.svg?v=7fc16bff",
-        "gender": "m"
-      }
-    ]
-  },
-  "outfits": {
+  "bases": {
     "m": {
-      "atletico": {
-        "relaxado": [
-          {
-            "id": "camiseta",
-            "label": "Camiseta",
-            "src": "/avatar/roupa/m/atletico/relaxado/camiseta.svg?v=2ce04863",
-            "gender": "m"
-          },
-          {
-            "id": "regata",
-            "label": "Regata",
-            "src": "/avatar/roupa/m/atletico/relaxado/regata.svg?v=8a93aa3a",
-            "gender": "m"
-          }
-        ]
+      "label": "Masculino",
+      "body": "/avatar/corpo/m/atletico/relaxado.svg?v=ab1d41d8",
+      "beard": true,
+      "heads": [
+        {
+          "id": "oval",
+          "label": "Oval",
+          "src": "/avatar/cabeca/m/oval.svg?v=27047806"
+        },
+        {
+          "id": "redondo",
+          "label": "Redondo",
+          "src": "/avatar/cabeca/m/redondo.svg?v=bc52c336"
+        },
+        {
+          "id": "quadrado",
+          "label": "Quadrado",
+          "src": "/avatar/cabeca/m/quadrado.svg?v=b0d90844"
+        },
+        {
+          "id": "fino",
+          "label": "Fino",
+          "src": "/avatar/cabeca/m/fino.svg?v=9abd1630"
+        },
+        {
+          "id": "alongado",
+          "label": "Alongado",
+          "src": "/avatar/cabeca/m/alongado.svg?v=774af03d"
+        },
+        {
+          "id": "retangular",
+          "label": "Retangular",
+          "src": "/avatar/cabeca/m/retangular.svg?v=57bf4928"
+        },
+        {
+          "id": "diamante",
+          "label": "Diamante",
+          "src": "/avatar/cabeca/m/diamante.svg?v=a65e622e"
+        },
+        {
+          "id": "triangular",
+          "label": "Triangular",
+          "src": "/avatar/cabeca/m/triangular.svg?v=773521ed"
+        },
+        {
+          "id": "coracao",
+          "label": "Coração",
+          "src": "/avatar/cabeca/m/coracao.svg?v=8d38faeb"
+        },
+        {
+          "id": "mandibula-larga",
+          "label": "Mandíbula larga",
+          "src": "/avatar/cabeca/m/mandibula-larga.svg?v=5d99a5ee"
+        },
+        {
+          "id": "mandibula-estreita",
+          "label": "Mandíbula estreita",
+          "src": "/avatar/cabeca/m/mandibula-estreita.svg?v=f0adc056"
+        },
+        {
+          "id": "bochechas-largas",
+          "label": "Bochechas largas",
+          "src": "/avatar/cabeca/m/bochechas-largas.svg?v=5049891c"
+        },
+        {
+          "id": "bochechas-finas",
+          "label": "Bochechas finas",
+          "src": "/avatar/cabeca/m/bochechas-finas.svg?v=645b9bd7"
+        },
+        {
+          "id": "queixo-largo",
+          "label": "Queixo largo",
+          "src": "/avatar/cabeca/m/queixo-largo.svg?v=012a0c0d"
+        },
+        {
+          "id": "queixo-redondo",
+          "label": "Queixo redondo",
+          "src": "/avatar/cabeca/m/queixo-redondo.svg?v=f799442d"
+        },
+        {
+          "id": "angular",
+          "label": "Angular",
+          "src": "/avatar/cabeca/m/angular.svg?v=e88625f8"
+        }
+      ],
+      "hair": [
+        {
+          "id": "topete",
+          "label": "Topete",
+          "front": "/avatar/cabelo-frente/m/topete.svg?v=d70e4188"
+        },
+        {
+          "id": "curto",
+          "label": "Curto",
+          "front": "/avatar/cabelo-frente/curto.svg?v=3e7b2b21"
+        },
+        {
+          "id": "americano",
+          "label": "Americano cacheado",
+          "front": "/avatar/cabelo-frente/m/americano.svg?v=54769bc4"
+        },
+        {
+          "id": "degrade",
+          "label": "Degradê",
+          "front": "/avatar/cabelo-frente/m/degrade.svg?v=f33adefb"
+        },
+        {
+          "id": "lateral",
+          "label": "Risca lateral",
+          "front": "/avatar/cabelo-frente/lateral.svg?v=c803d25d"
+        },
+        {
+          "id": "surfista",
+          "label": "Surfista",
+          "front": "/avatar/cabelo-frente/m/surfista.svg?v=5634de91",
+          "back": "/avatar/cabelo-tras/m/surfista.svg?v=d473c5f9"
+        },
+        {
+          "id": "trancas-raiz",
+          "label": "Tranças raiz",
+          "front": "/avatar/cabelo-frente/m/trancas-raiz.svg?v=dbc34596"
+        },
+        {
+          "id": "partido",
+          "label": "Cortininha",
+          "front": "/avatar/cabelo-frente/m/partido.svg?v=81d18d01"
+        },
+        {
+          "id": "raspado",
+          "label": "Raspado",
+          "front": "/avatar/cabelo-frente/raspado.svg?v=caa17726"
+        },
+        {
+          "id": "undercut",
+          "label": "Undercut",
+          "front": "/avatar/cabelo-frente/m/undercut.svg?v=f2b81f37"
+        },
+        {
+          "id": "dreads",
+          "label": "Dreads",
+          "front": "/avatar/cabelo-frente/dreads.svg?v=265ef668",
+          "back": "/avatar/cabelo-tras/dreads.svg?v=952882c1"
+        },
+        {
+          "id": "medio-ondulado",
+          "label": "Médio ondulado",
+          "front": "/avatar/cabelo-frente/medio-ondulado.svg?v=0a5c95ce",
+          "back": "/avatar/cabelo-tras/medio-ondulado.svg?v=90ebf961"
+        },
+        {
+          "id": "black-power",
+          "label": "Black power",
+          "front": "/avatar/cabelo-frente/black-power.svg?v=40f4f6bf",
+          "back": "/avatar/cabelo-tras/black-power.svg?v=5a0f1bc8"
+        },
+        {
+          "id": "militar",
+          "label": "Militar",
+          "front": "/avatar/cabelo-frente/m/militar.svg?v=dc7798ac"
+        },
+        {
+          "id": "arrepiado",
+          "label": "Arrepiado",
+          "front": "/avatar/cabelo-frente/m/arrepiado.svg?v=f9c3310d"
+        },
+        {
+          "id": "mullet",
+          "label": "Mullet",
+          "front": "/avatar/cabelo-frente/m/mullet.svg?v=d8ce339a",
+          "back": "/avatar/cabelo-tras/m/mullet.svg?v=47fad3aa"
+        },
+        {
+          "id": "pompadour",
+          "label": "Pompadour",
+          "front": "/avatar/cabelo-frente/m/pompadour.svg?v=49887eb9"
+        },
+        {
+          "id": "caesar",
+          "label": "Franja reta",
+          "front": "/avatar/cabelo-frente/m/caesar.svg?v=67e14c92"
+        },
+        {
+          "id": "samurai",
+          "label": "Samurai",
+          "front": "/avatar/cabelo-frente/m/samurai.svg?v=27fb9b9f",
+          "back": "/avatar/cabelo-tras/m/samurai.svg?v=3a5318bb"
+        },
+        {
+          "id": "moicano",
+          "label": "Moicano",
+          "front": "/avatar/cabelo-frente/moicano.svg?v=80f81f78"
+        },
+        {
+          "id": "cacheado",
+          "label": "Cacheado",
+          "front": "/avatar/cabelo-frente/cacheado.svg?v=a8778180"
+        },
+        {
+          "id": "coque",
+          "label": "Coque",
+          "front": "/avatar/cabelo-frente/coque.svg?v=ff7b43d9",
+          "back": "/avatar/cabelo-tras/coque.svg?v=698863f1"
+        },
+        {
+          "id": "rabo-de-cavalo",
+          "label": "Rabo de cavalo",
+          "front": "/avatar/cabelo-frente/rabo-de-cavalo.svg?v=ff7b43d9",
+          "back": "/avatar/cabelo-tras/rabo-de-cavalo.svg?v=755a6309"
+        },
+        {
+          "id": "coque-alto",
+          "label": "Coque alto",
+          "front": "/avatar/cabelo-frente/coque-alto.svg?v=db30d2ce",
+          "back": "/avatar/cabelo-tras/coque-alto.svg?v=89db014f"
+        },
+        {
+          "id": "longo-liso",
+          "label": "Longo liso",
+          "front": "/avatar/cabelo-frente/longo-liso.svg?v=92f0ec89",
+          "back": "/avatar/cabelo-tras/longo-liso.svg?v=ea0d5369"
+        },
+        {
+          "id": "chanel",
+          "label": "Chanel",
+          "front": "/avatar/cabelo-frente/chanel.svg?v=a57b1ac2",
+          "back": "/avatar/cabelo-tras/chanel.svg?v=e0ea8cf1"
+        },
+        {
+          "id": "joaozinho",
+          "label": "Joãozinho",
+          "front": "/avatar/cabelo-frente/joaozinho.svg?v=0bcd1604"
+        }
+      ],
+      "outfits": [
+        {
+          "id": "regata",
+          "label": "Regata clássica",
+          "src": "/avatar/roupa/m/atletico/relaxado/regata.svg?v=85b2e02d"
+        },
+        {
+          "id": "camiseta",
+          "label": "Camiseta clássica",
+          "src": "/avatar/roupa/m/atletico/relaxado/camiseta.svg?v=ddf44e43"
+        },
+        {
+          "id": "compressao-manga-longa",
+          "label": "Compressão longa",
+          "src": "/avatar/roupa/m/atletico/relaxado/compressao-manga-longa.svg?v=cb01ef7f"
+        },
+        {
+          "id": "camiseta-raglan",
+          "label": "Raglan",
+          "src": "/avatar/roupa/m/atletico/relaxado/camiseta-raglan.svg?v=a63e2e7d"
+        },
+        {
+          "id": "jaqueta-ziper",
+          "label": "Jaqueta esportiva",
+          "src": "/avatar/roupa/m/atletico/relaxado/jaqueta-ziper.svg?v=de31a504"
+        },
+        {
+          "id": "regata-cavada",
+          "label": "Regata cavada",
+          "src": "/avatar/roupa/m/atletico/relaxado/regata-cavada.svg?v=0bf5fb12"
+        },
+        {
+          "id": "moletom",
+          "label": "Moletom com capuz",
+          "src": "/avatar/roupa/m/atletico/relaxado/moletom.svg?v=06d4f975"
+        },
+        {
+          "id": "camiseta-v",
+          "label": "Camiseta gola V",
+          "src": "/avatar/roupa/m/atletico/relaxado/camiseta-v.svg?v=8f02be7d"
+        },
+        {
+          "id": "regata-retro",
+          "label": "Regata retrô",
+          "src": "/avatar/roupa/m/atletico/relaxado/regata-retro.svg?v=923d91ba"
+        },
+        {
+          "id": "dry-fit",
+          "label": "Camiseta de corrida",
+          "src": "/avatar/roupa/m/atletico/relaxado/dry-fit.svg?v=d4360c44"
+        },
+        {
+          "id": "compressao",
+          "label": "Compressão",
+          "src": "/avatar/roupa/m/atletico/relaxado/compressao.svg?v=ed440d0b"
+        },
+        {
+          "id": "basquete",
+          "label": "Regata de basquete",
+          "src": "/avatar/roupa/m/atletico/relaxado/basquete.svg?v=0542e357"
+        },
+        {
+          "id": "camiseta-oversized",
+          "label": "Camiseta ampla",
+          "src": "/avatar/roupa/m/atletico/relaxado/camiseta-oversized.svg?v=4e858998"
+        },
+        {
+          "id": "manga-tres-quartos",
+          "label": "Manga ¾",
+          "src": "/avatar/roupa/m/atletico/relaxado/manga-tres-quartos.svg?v=4b24bf45"
+        },
+        {
+          "id": "meio-ziper",
+          "label": "Blusa meio zíper",
+          "src": "/avatar/roupa/m/atletico/relaxado/meio-ziper.svg?v=15c60a23"
+        },
+        {
+          "id": "polo",
+          "label": "Polo esportiva",
+          "src": "/avatar/roupa/m/atletico/relaxado/polo.svg?v=3bf52ee9"
+        },
+        {
+          "id": "blusa-gola-alta",
+          "label": "Blusa térmica",
+          "src": "/avatar/roupa/m/atletico/relaxado/blusa-gola-alta.svg?v=d24aed9b"
+        },
+        {
+          "id": "corta-vento",
+          "label": "Corta-vento",
+          "src": "/avatar/roupa/m/atletico/relaxado/corta-vento.svg?v=d04cc1d9"
+        },
+        {
+          "id": "sem-manga",
+          "label": "Camiseta sem manga",
+          "src": "/avatar/roupa/m/atletico/relaxado/sem-manga.svg?v=eed36e35"
+        },
+        {
+          "id": "moletom-sem-manga",
+          "label": "Moletom sem manga",
+          "src": "/avatar/roupa/m/atletico/relaxado/moletom-sem-manga.svg?v=4cfa2adf"
+        },
+        {
+          "id": "colete",
+          "label": "Colete com zíper",
+          "src": "/avatar/roupa/m/atletico/relaxado/colete.svg?v=11dbe1b8"
+        },
+        {
+          "id": "stringer",
+          "label": "Stringer",
+          "src": "/avatar/roupa/m/atletico/relaxado/stringer.svg?v=46e46013"
+        },
+        {
+          "id": "regata-compressao",
+          "label": "Regata de compressão",
+          "src": "/avatar/roupa/m/atletico/relaxado/regata-compressao.svg?v=64beaf66"
+        },
+        {
+          "id": "regata-nadador",
+          "label": "Regata nadador",
+          "src": "/avatar/roupa/m/atletico/relaxado/regata-nadador.svg?v=78176be4"
+        },
+        {
+          "id": "beisebol",
+          "label": "Camisa de beisebol",
+          "src": "/avatar/roupa/m/atletico/relaxado/beisebol.svg?v=87cd9b66"
+        },
+        {
+          "id": "camiseta-treino",
+          "label": "Treino em blocos",
+          "src": "/avatar/roupa/m/atletico/relaxado/camiseta-treino.svg?v=0a2b4446"
+        },
+        {
+          "id": "regata-recortes",
+          "label": "Regata de corrida",
+          "src": "/avatar/roupa/m/atletico/relaxado/regata-recortes.svg?v=8804a06e"
+        },
+        {
+          "id": "regata-ziper",
+          "label": "Regata de ciclismo",
+          "src": "/avatar/roupa/m/atletico/relaxado/regata-ziper.svg?v=712ff2e0"
+        },
+        {
+          "id": "regata-capuz",
+          "label": "Regata de boxe",
+          "src": "/avatar/roupa/m/atletico/relaxado/regata-capuz.svg?v=309d8b69"
+        },
+        {
+          "id": "treino-termo",
+          "label": "Blusa de treino ¾",
+          "src": "/avatar/roupa/m/atletico/relaxado/treino-termo.svg?v=563487c8"
+        }
+      ],
+      "defaults": {
+        "skin": "#ECA36A",
+        "hairColor": "#58392F",
+        "outfitColor": "#317361",
+        "head": "angular",
+        "hair": "topete",
+        "eyes": "padrao",
+        "brows": "padrao",
+        "nose": "padrao",
+        "mouth": "padrao",
+        "beard": "por-fazer",
+        "outfit": "regata"
+      }
+    },
+    "f": {
+      "label": "Feminino",
+      "body": "/avatar/corpo/f/atletica/relaxado.svg?v=202ea93c",
+      "beard": false,
+      "heads": [
+        {
+          "id": "oval",
+          "label": "Oval",
+          "src": "/avatar/cabeca/f/oval.svg?v=0262becb"
+        },
+        {
+          "id": "redondo",
+          "label": "Redondo",
+          "src": "/avatar/cabeca/f/redondo.svg?v=13008253"
+        },
+        {
+          "id": "quadrado",
+          "label": "Quadrado",
+          "src": "/avatar/cabeca/f/quadrado.svg?v=63554708"
+        },
+        {
+          "id": "fino",
+          "label": "Fino",
+          "src": "/avatar/cabeca/f/fino.svg?v=1b592407"
+        },
+        {
+          "id": "alongado",
+          "label": "Alongado",
+          "src": "/avatar/cabeca/f/alongado.svg?v=38c13f56"
+        },
+        {
+          "id": "retangular",
+          "label": "Retangular",
+          "src": "/avatar/cabeca/f/retangular.svg?v=bf182438"
+        },
+        {
+          "id": "diamante",
+          "label": "Diamante",
+          "src": "/avatar/cabeca/f/diamante.svg?v=63569363"
+        },
+        {
+          "id": "triangular",
+          "label": "Triangular",
+          "src": "/avatar/cabeca/f/triangular.svg?v=99488720"
+        },
+        {
+          "id": "coracao",
+          "label": "Coração",
+          "src": "/avatar/cabeca/f/coracao.svg?v=dd3c65f0"
+        },
+        {
+          "id": "mandibula-larga",
+          "label": "Mandíbula larga",
+          "src": "/avatar/cabeca/f/mandibula-larga.svg?v=097097a6"
+        },
+        {
+          "id": "mandibula-estreita",
+          "label": "Mandíbula estreita",
+          "src": "/avatar/cabeca/f/mandibula-estreita.svg?v=0ccf0f2a"
+        },
+        {
+          "id": "bochechas-largas",
+          "label": "Bochechas largas",
+          "src": "/avatar/cabeca/f/bochechas-largas.svg?v=825555f2"
+        },
+        {
+          "id": "bochechas-finas",
+          "label": "Bochechas finas",
+          "src": "/avatar/cabeca/f/bochechas-finas.svg?v=7173c215"
+        },
+        {
+          "id": "queixo-largo",
+          "label": "Queixo largo",
+          "src": "/avatar/cabeca/f/queixo-largo.svg?v=822565d1"
+        },
+        {
+          "id": "queixo-redondo",
+          "label": "Queixo redondo",
+          "src": "/avatar/cabeca/f/queixo-redondo.svg?v=39906f5f"
+        },
+        {
+          "id": "angular",
+          "label": "Angular",
+          "src": "/avatar/cabeca/f/angular.svg?v=0a475867"
+        }
+      ],
+      "hair": [
+        {
+          "id": "rabo-cacheado",
+          "label": "Rabo cacheado",
+          "front": "/avatar/cabelo-frente/f/rabo-cacheado.svg?v=1caec0ad",
+          "back": "/avatar/cabelo-tras/f/rabo-cacheado.svg?v=11743516"
+        },
+        {
+          "id": "longo-ondulado",
+          "label": "Longo ondulado",
+          "front": "/avatar/cabelo-frente/f/longo-ondulado.svg?v=9ef39d2f",
+          "back": "/avatar/cabelo-tras/f/longo-ondulado.svg?v=b09ef62e"
+        },
+        {
+          "id": "dois-coques",
+          "label": "Dois coques",
+          "front": "/avatar/cabelo-frente/f/dois-coques.svg?v=6fd93106",
+          "back": "/avatar/cabelo-tras/f/dois-coques.svg?v=b7eca0d3"
+        },
+        {
+          "id": "rabo-de-cavalo",
+          "label": "Rabo de cavalo",
+          "front": "/avatar/cabelo-frente/rabo-de-cavalo.svg?v=ff7b43d9",
+          "back": "/avatar/cabelo-tras/rabo-de-cavalo.svg?v=755a6309"
+        },
+        {
+          "id": "longo-liso",
+          "label": "Longo liso",
+          "front": "/avatar/cabelo-frente/longo-liso.svg?v=92f0ec89",
+          "back": "/avatar/cabelo-tras/longo-liso.svg?v=ea0d5369"
+        },
+        {
+          "id": "chanel",
+          "label": "Chanel",
+          "front": "/avatar/cabelo-frente/chanel.svg?v=a57b1ac2",
+          "back": "/avatar/cabelo-tras/chanel.svg?v=e0ea8cf1"
+        },
+        {
+          "id": "franja",
+          "label": "Franja longa",
+          "front": "/avatar/cabelo-frente/f/franja.svg?v=12d884d8",
+          "back": "/avatar/cabelo-tras/f/franja.svg?v=e32a2e96"
+        },
+        {
+          "id": "afro-puff",
+          "label": "Afro puff",
+          "front": "/avatar/cabelo-frente/f/afro-puff.svg?v=7060b795",
+          "back": "/avatar/cabelo-tras/f/afro-puff.svg?v=1184dfd1"
+        },
+        {
+          "id": "duas-trancas",
+          "label": "Duas tranças",
+          "front": "/avatar/cabelo-frente/f/duas-trancas.svg?v=6330ff21",
+          "back": "/avatar/cabelo-tras/f/duas-trancas.svg?v=1bb4ee56"
+        },
+        {
+          "id": "box-braids",
+          "label": "Box braids",
+          "front": "/avatar/cabelo-frente/f/box-braids.svg?v=9e8288fb",
+          "back": "/avatar/cabelo-tras/f/box-braids.svg?v=47f32394"
+        },
+        {
+          "id": "cacheado",
+          "label": "Cacheado",
+          "front": "/avatar/cabelo-frente/cacheado.svg?v=a8778180"
+        },
+        {
+          "id": "chanel-ondulado",
+          "label": "Chanel ondulado",
+          "front": "/avatar/cabelo-frente/f/chanel-ondulado.svg?v=4f3d2b80",
+          "back": "/avatar/cabelo-tras/f/chanel-ondulado.svg?v=a852938b"
+        },
+        {
+          "id": "longo-cacheado",
+          "label": "Longo cacheado",
+          "front": "/avatar/cabelo-frente/f/longo-cacheado.svg?v=2dbab283",
+          "back": "/avatar/cabelo-tras/f/longo-cacheado.svg?v=c660ce94"
+        },
+        {
+          "id": "rabo-lateral",
+          "label": "Rabo lateral",
+          "front": "/avatar/cabelo-frente/f/rabo-lateral.svg?v=a2064296",
+          "back": "/avatar/cabelo-tras/f/rabo-lateral.svg?v=4758a8c5"
+        },
+        {
+          "id": "meio-preso",
+          "label": "Meio preso",
+          "front": "/avatar/cabelo-frente/f/meio-preso.svg?v=d79066cc",
+          "back": "/avatar/cabelo-tras/f/meio-preso.svg?v=a16d2aa9"
+        },
+        {
+          "id": "pixie-assimetrico",
+          "label": "Pixie assimétrico",
+          "front": "/avatar/cabelo-frente/f/pixie-assimetrico.svg?v=ee23357c"
+        },
+        {
+          "id": "maria-chiquinha",
+          "label": "Maria-chiquinha",
+          "front": "/avatar/cabelo-frente/f/maria-chiquinha.svg?v=c2ca0222",
+          "back": "/avatar/cabelo-tras/f/maria-chiquinha.svg?v=a5ecee85"
+        },
+        {
+          "id": "raspado",
+          "label": "Raspado",
+          "front": "/avatar/cabelo-frente/raspado.svg?v=caa17726"
+        },
+        {
+          "id": "curto",
+          "label": "Curto",
+          "front": "/avatar/cabelo-frente/curto.svg?v=3e7b2b21"
+        },
+        {
+          "id": "lateral",
+          "label": "Risca lateral",
+          "front": "/avatar/cabelo-frente/lateral.svg?v=c803d25d"
+        },
+        {
+          "id": "moicano",
+          "label": "Moicano",
+          "front": "/avatar/cabelo-frente/moicano.svg?v=80f81f78"
+        },
+        {
+          "id": "black-power",
+          "label": "Black power",
+          "front": "/avatar/cabelo-frente/black-power.svg?v=40f4f6bf",
+          "back": "/avatar/cabelo-tras/black-power.svg?v=5a0f1bc8"
+        },
+        {
+          "id": "coque",
+          "label": "Coque",
+          "front": "/avatar/cabelo-frente/coque.svg?v=ff7b43d9",
+          "back": "/avatar/cabelo-tras/coque.svg?v=698863f1"
+        },
+        {
+          "id": "coque-alto",
+          "label": "Coque alto",
+          "front": "/avatar/cabelo-frente/coque-alto.svg?v=db30d2ce",
+          "back": "/avatar/cabelo-tras/coque-alto.svg?v=89db014f"
+        },
+        {
+          "id": "medio-ondulado",
+          "label": "Médio ondulado",
+          "front": "/avatar/cabelo-frente/medio-ondulado.svg?v=0a5c95ce",
+          "back": "/avatar/cabelo-tras/medio-ondulado.svg?v=90ebf961"
+        },
+        {
+          "id": "joaozinho",
+          "label": "Joãozinho",
+          "front": "/avatar/cabelo-frente/joaozinho.svg?v=0bcd1604"
+        },
+        {
+          "id": "dreads",
+          "label": "Dreads",
+          "front": "/avatar/cabelo-frente/dreads.svg?v=265ef668",
+          "back": "/avatar/cabelo-tras/dreads.svg?v=952882c1"
+        }
+      ],
+      "outfits": [
+        {
+          "id": "top-esportivo",
+          "label": "Top esportivo",
+          "src": "/avatar/roupa/f/atletica/relaxado/top-esportivo.svg?v=1b3ebf55"
+        },
+        {
+          "id": "top-alcas-cruzadas",
+          "label": "Top cruzado",
+          "src": "/avatar/roupa/f/atletica/relaxado/top-alcas-cruzadas.svg?v=eaf713c0"
+        },
+        {
+          "id": "top-um-ombro",
+          "label": "Top de um ombro",
+          "src": "/avatar/roupa/f/atletica/relaxado/top-um-ombro.svg?v=64a622fa"
+        },
+        {
+          "id": "cropped",
+          "label": "Cropped",
+          "src": "/avatar/roupa/f/atletica/relaxado/cropped.svg?v=f588af55"
+        },
+        {
+          "id": "top-ziper",
+          "label": "Top com zíper",
+          "src": "/avatar/roupa/f/atletica/relaxado/top-ziper.svg?v=7fc0a073"
+        },
+        {
+          "id": "regata-nadador",
+          "label": "Regata nadador",
+          "src": "/avatar/roupa/f/atletica/relaxado/regata-nadador.svg?v=74b86f92"
+        },
+        {
+          "id": "jaqueta-ziper",
+          "label": "Jaqueta esportiva",
+          "src": "/avatar/roupa/f/atletica/relaxado/jaqueta-ziper.svg?v=58dd21af"
+        },
+        {
+          "id": "cropped-manga-longa",
+          "label": "Cropped manga longa",
+          "src": "/avatar/roupa/f/atletica/relaxado/cropped-manga-longa.svg?v=b51e421e"
+        },
+        {
+          "id": "camiseta",
+          "label": "Camiseta clássica",
+          "src": "/avatar/roupa/f/atletica/relaxado/camiseta.svg?v=3404737a"
+        },
+        {
+          "id": "top-alta-sustentacao",
+          "label": "Top de alta sustentação",
+          "src": "/avatar/roupa/f/atletica/relaxado/top-alta-sustentacao.svg?v=6fdb29d6"
+        },
+        {
+          "id": "cropped-gola-canoa",
+          "label": "Cropped ombro a ombro",
+          "src": "/avatar/roupa/f/atletica/relaxado/cropped-gola-canoa.svg?v=67c5181e"
+        },
+        {
+          "id": "moletom",
+          "label": "Moletom com capuz",
+          "src": "/avatar/roupa/f/atletica/relaxado/moletom.svg?v=8e642bd5"
+        },
+        {
+          "id": "camiseta-v",
+          "label": "Camiseta gola V",
+          "src": "/avatar/roupa/f/atletica/relaxado/camiseta-v.svg?v=2a2176e4"
+        },
+        {
+          "id": "camiseta-raglan",
+          "label": "Raglan",
+          "src": "/avatar/roupa/f/atletica/relaxado/camiseta-raglan.svg?v=18b0327c"
+        },
+        {
+          "id": "camiseta-oversized",
+          "label": "Camiseta ampla",
+          "src": "/avatar/roupa/f/atletica/relaxado/camiseta-oversized.svg?v=53cec7c3"
+        },
+        {
+          "id": "dry-fit",
+          "label": "Camiseta de corrida",
+          "src": "/avatar/roupa/f/atletica/relaxado/dry-fit.svg?v=01e4bf5a"
+        },
+        {
+          "id": "compressao",
+          "label": "Compressão",
+          "src": "/avatar/roupa/f/atletica/relaxado/compressao.svg?v=4eddcea7"
+        },
+        {
+          "id": "compressao-manga-longa",
+          "label": "Compressão longa",
+          "src": "/avatar/roupa/f/atletica/relaxado/compressao-manga-longa.svg?v=c0a2913a"
+        },
+        {
+          "id": "manga-tres-quartos",
+          "label": "Manga ¾",
+          "src": "/avatar/roupa/f/atletica/relaxado/manga-tres-quartos.svg?v=832758b4"
+        },
+        {
+          "id": "meio-ziper",
+          "label": "Blusa meio zíper",
+          "src": "/avatar/roupa/f/atletica/relaxado/meio-ziper.svg?v=febcf017"
+        },
+        {
+          "id": "polo",
+          "label": "Polo esportiva",
+          "src": "/avatar/roupa/f/atletica/relaxado/polo.svg?v=6d7049c0"
+        },
+        {
+          "id": "blusa-gola-alta",
+          "label": "Blusa térmica",
+          "src": "/avatar/roupa/f/atletica/relaxado/blusa-gola-alta.svg?v=472898e0"
+        },
+        {
+          "id": "corta-vento",
+          "label": "Corta-vento",
+          "src": "/avatar/roupa/f/atletica/relaxado/corta-vento.svg?v=7a3bca90"
+        },
+        {
+          "id": "sem-manga",
+          "label": "Camiseta sem manga",
+          "src": "/avatar/roupa/f/atletica/relaxado/sem-manga.svg?v=5373643e"
+        },
+        {
+          "id": "moletom-sem-manga",
+          "label": "Moletom sem manga",
+          "src": "/avatar/roupa/f/atletica/relaxado/moletom-sem-manga.svg?v=aab9695f"
+        },
+        {
+          "id": "basquete",
+          "label": "Regata de basquete",
+          "src": "/avatar/roupa/f/atletica/relaxado/basquete.svg?v=72f2cae8"
+        },
+        {
+          "id": "colete",
+          "label": "Colete com zíper",
+          "src": "/avatar/roupa/f/atletica/relaxado/colete.svg?v=0cde5a35"
+        },
+        {
+          "id": "regata",
+          "label": "Regata esportiva",
+          "src": "/avatar/roupa/f/atletica/relaxado/regata.svg?v=f80aeb35"
+        },
+        {
+          "id": "regata-cavada",
+          "label": "Regata cavada",
+          "src": "/avatar/roupa/f/atletica/relaxado/regata-cavada.svg?v=65dcc699"
+        },
+        {
+          "id": "cropped-raglan",
+          "label": "Cropped raglan",
+          "src": "/avatar/roupa/f/atletica/relaxado/cropped-raglan.svg?v=758cfbe1"
+        }
+      ],
+      "defaults": {
+        "skin": "#CB8056",
+        "hairColor": "#53332D",
+        "outfitColor": "#C5A7E8",
+        "head": "oval",
+        "hair": "rabo-cacheado",
+        "eyes": "com-cilios",
+        "brows": "arqueada",
+        "nose": "padrao",
+        "mouth": "sorriso-delicado",
+        "beard": "none",
+        "outfit": "top-esportivo"
       }
     }
   },
-  "parts": {
-    "hairFront": [
-      {
-        "id": "black-power",
-        "label": "Black power",
-        "src": "/avatar/cabelo-frente/black-power.svg?v=110197d8"
-      },
-      {
-        "id": "cacheado",
-        "label": "Cacheado",
-        "src": "/avatar/cabelo-frente/cacheado.svg?v=f5278e26"
-      },
-      {
-        "id": "chanel",
-        "label": "Chanel",
-        "src": "/avatar/cabelo-frente/chanel.svg?v=0925d1c5"
-      },
-      {
-        "id": "coque",
-        "label": "Coque",
-        "src": "/avatar/cabelo-frente/coque.svg?v=58fadbdc"
-      },
-      {
-        "id": "coque-alto",
-        "label": "Coque alto",
-        "src": "/avatar/cabelo-frente/coque-alto.svg?v=28cfa637"
-      },
-      {
-        "id": "curto",
-        "label": "Curto",
-        "src": "/avatar/cabelo-frente/curto.svg?v=9cbaeb5e"
-      },
-      {
-        "id": "dreads",
-        "label": "Dreads",
-        "src": "/avatar/cabelo-frente/dreads.svg?v=b2a4ffab"
-      },
-      {
-        "id": "joaozinho",
-        "label": "Joãozinho",
-        "src": "/avatar/cabelo-frente/joaozinho.svg?v=334082f1"
-      },
-      {
-        "id": "lateral",
-        "label": "Lateral",
-        "src": "/avatar/cabelo-frente/lateral.svg?v=8ecb8ef6"
-      },
-      {
-        "id": "longo-liso",
-        "label": "Longo liso",
-        "src": "/avatar/cabelo-frente/longo-liso.svg?v=6301176b"
-      },
-      {
-        "id": "medio-ondulado",
-        "label": "Médio ondulado",
-        "src": "/avatar/cabelo-frente/medio-ondulado.svg?v=87152474"
-      },
-      {
-        "id": "moicano",
-        "label": "Moicano",
-        "src": "/avatar/cabelo-frente/moicano.svg?v=281da35a"
-      },
-      {
-        "id": "rabo-de-cavalo",
-        "label": "Rabo de cavalo",
-        "src": "/avatar/cabelo-frente/rabo-de-cavalo.svg?v=ee0fbd64"
-      },
-      {
-        "id": "raspado",
-        "label": "Raspado",
-        "src": "/avatar/cabelo-frente/raspado.svg?v=3e773eb9"
-      },
-      {
-        "id": "topete",
-        "label": "Topete",
-        "src": "/avatar/cabelo-frente/m/topete.svg?v=67b7643f",
-        "gender": "m"
-      }
-    ],
-    "hairBack": [
-      {
-        "id": "longo-liso",
-        "label": "Longo liso",
-        "src": "/avatar/cabelo-tras/longo-liso.svg?v=3c823def"
-      },
-      {
-        "id": "rabo-de-cavalo",
-        "label": "Rabo de cavalo",
-        "src": "/avatar/cabelo-tras/rabo-de-cavalo.svg?v=939194ff"
-      }
-    ],
-    "eyes": [
-      {
-        "id": "padrao",
-        "label": "Padrão",
-        "src": "/avatar/olhos/padrao.svg?v=2ab41e87"
-      }
-    ],
-    "brows": [
-      {
-        "id": "padrao",
-        "label": "Padrão",
-        "src": "/avatar/sobrancelhas/padrao.svg?v=37fb23e5"
-      }
-    ],
-    "nose": [
-      {
-        "id": "padrao",
-        "label": "Padrão",
-        "src": "/avatar/nariz/padrao.svg?v=9f2d3000"
-      },
-      {
-        "id": "achatado",
-        "label": "Achatado",
-        "src": "/avatar/nariz/achatado.svg?v=aeff7cf2"
-      },
-      {
-        "id": "alongado",
-        "label": "Alongado",
-        "src": "/avatar/nariz/alongado.svg?v=67ea8c42"
-      },
-      {
-        "id": "aquilino",
-        "label": "Aquilino",
-        "src": "/avatar/nariz/aquilino.svg?v=baad106b"
-      },
-      {
-        "id": "arredondado",
-        "label": "Arredondado",
-        "src": "/avatar/nariz/arredondado.svg?v=b173bfd4"
-      },
-      {
-        "id": "curto",
-        "label": "Curto",
-        "src": "/avatar/nariz/curto.svg?v=b9421d5c"
-      },
-      {
-        "id": "empinado",
-        "label": "Empinado",
-        "src": "/avatar/nariz/empinado.svg?v=950f75a2"
-      },
-      {
-        "id": "fino",
-        "label": "Fino",
-        "src": "/avatar/nariz/fino.svg?v=1d5e19b0"
-      },
-      {
-        "id": "grande",
-        "label": "Grande",
-        "src": "/avatar/nariz/grande.svg?v=f3363873"
-      },
-      {
-        "id": "largo",
-        "label": "Largo",
-        "src": "/avatar/nariz/largo.svg?v=62299110"
-      },
-      {
-        "id": "pequeno",
-        "label": "Pequeno",
-        "src": "/avatar/nariz/pequeno.svg?v=6384cd56"
-      },
-      {
-        "id": "ponta-fina",
-        "label": "Ponta fina",
-        "src": "/avatar/nariz/ponta-fina.svg?v=bfd0262f"
-      },
-      {
-        "id": "ponta-larga",
-        "label": "Ponta larga",
-        "src": "/avatar/nariz/ponta-larga.svg?v=aad31f69"
-      },
-      {
-        "id": "pontudo",
-        "label": "Pontudo",
-        "src": "/avatar/nariz/pontudo.svg?v=ef42ac17"
-      },
-      {
-        "id": "reto",
-        "label": "Reto",
-        "src": "/avatar/nariz/reto.svg?v=ef42ac17"
-      }
-    ],
-    "mouth": [
-      {
-        "id": "padrao",
-        "label": "Padrão",
-        "src": "/avatar/boca/padrao.svg?v=25059a56"
-      }
-    ],
-    "beard": [
-      {
-        "id": "curta",
-        "label": "Curta",
-        "src": "/avatar/barba/m/curta.svg?v=8899ef10",
-        "gender": "m"
-      }
-    ]
-  },
-  "accessories": []
+  "eyes": [
+    {
+      "id": "padrao",
+      "label": "Padrão",
+      "src": "/avatar/olhos/padrao.svg?v=8847e9c6"
+    },
+    {
+      "id": "amendoado",
+      "label": "Amendoado",
+      "src": "/avatar/olhos/amendoado.svg?v=371f604c"
+    },
+    {
+      "id": "redondo",
+      "label": "Redondo",
+      "src": "/avatar/olhos/redondo.svg?v=2a1ce5c1"
+    },
+    {
+      "id": "grande",
+      "label": "Grande",
+      "src": "/avatar/olhos/grande.svg?v=f374c5ad"
+    },
+    {
+      "id": "pequeno",
+      "label": "Pequeno",
+      "src": "/avatar/olhos/pequeno.svg?v=01da3743"
+    },
+    {
+      "id": "focado",
+      "label": "Focado",
+      "src": "/avatar/olhos/focado.svg?v=402176ae"
+    },
+    {
+      "id": "sonolento",
+      "label": "Sonolento",
+      "src": "/avatar/olhos/sonolento.svg?v=705ddf6a"
+    },
+    {
+      "id": "sorrindo",
+      "label": "Sorrindo",
+      "src": "/avatar/olhos/sorrindo.svg?v=3297d7c0"
+    },
+    {
+      "id": "piscando",
+      "label": "Piscando",
+      "src": "/avatar/olhos/piscando.svg?v=1c9cbfec"
+    },
+    {
+      "id": "com-cilios",
+      "label": "Com cílios",
+      "src": "/avatar/olhos/com-cilios.svg?v=1fdd4524"
+    },
+    {
+      "id": "determinado",
+      "label": "Determinado",
+      "src": "/avatar/olhos/determinado.svg?v=8358e234"
+    },
+    {
+      "id": "surpreso",
+      "label": "Surpreso",
+      "src": "/avatar/olhos/surpreso.svg?v=c2b819cd"
+    },
+    {
+      "id": "relaxado",
+      "label": "Relaxado",
+      "src": "/avatar/olhos/relaxado.svg?v=7d6823fa"
+    },
+    {
+      "id": "semicerrado",
+      "label": "Semicerrado",
+      "src": "/avatar/olhos/semicerrado.svg?v=c927f8cf"
+    },
+    {
+      "id": "animado",
+      "label": "Animado",
+      "src": "/avatar/olhos/animado.svg?v=3a5acd88"
+    }
+  ],
+  "brows": [
+    {
+      "id": "padrao",
+      "label": "Padrão",
+      "src": "/avatar/sobrancelhas/padrao.svg?v=bcd73d70"
+    },
+    {
+      "id": "grossa",
+      "label": "Grossa",
+      "src": "/avatar/sobrancelhas/grossa.svg?v=fbb155e4"
+    },
+    {
+      "id": "fina",
+      "label": "Fina",
+      "src": "/avatar/sobrancelhas/fina.svg?v=12fc9cf8"
+    },
+    {
+      "id": "arqueada",
+      "label": "Arqueada",
+      "src": "/avatar/sobrancelhas/arqueada.svg?v=a65b4877"
+    },
+    {
+      "id": "reta",
+      "label": "Reta",
+      "src": "/avatar/sobrancelhas/reta.svg?v=66bc5f34"
+    },
+    {
+      "id": "determinada",
+      "label": "Determinada",
+      "src": "/avatar/sobrancelhas/determinada.svg?v=afd56cfb"
+    },
+    {
+      "id": "curvada",
+      "label": "Curvada",
+      "src": "/avatar/sobrancelhas/curvada.svg?v=effc0771"
+    },
+    {
+      "id": "curta",
+      "label": "Curta",
+      "src": "/avatar/sobrancelhas/curta.svg?v=c257b3a3"
+    },
+    {
+      "id": "longa",
+      "label": "Longa",
+      "src": "/avatar/sobrancelhas/longa.svg?v=e8c79aec"
+    },
+    {
+      "id": "angular",
+      "label": "Angular",
+      "src": "/avatar/sobrancelhas/angular.svg?v=86cda039"
+    },
+    {
+      "id": "suave",
+      "label": "Suave",
+      "src": "/avatar/sobrancelhas/suave.svg?v=0403d75b"
+    },
+    {
+      "id": "elevada",
+      "label": "Elevada",
+      "src": "/avatar/sobrancelhas/elevada.svg?v=54953e78"
+    },
+    {
+      "id": "descendente",
+      "label": "Descendente",
+      "src": "/avatar/sobrancelhas/descendente.svg?v=4c991902"
+    },
+    {
+      "id": "assimetrica",
+      "label": "Assimétrica",
+      "src": "/avatar/sobrancelhas/assimetrica.svg?v=6ac5e075"
+    },
+    {
+      "id": "com-corte",
+      "label": "Com corte",
+      "src": "/avatar/sobrancelhas/com-corte.svg?v=672d608d"
+    }
+  ],
+  "nose": [
+    {
+      "id": "padrao",
+      "label": "Padrão",
+      "src": "/avatar/nariz/padrao.svg?v=352f5355"
+    },
+    {
+      "id": "pequeno",
+      "label": "Pequeno",
+      "src": "/avatar/nariz/pequeno.svg?v=5685afc0"
+    },
+    {
+      "id": "grande",
+      "label": "Grande",
+      "src": "/avatar/nariz/grande.svg?v=7d190968"
+    },
+    {
+      "id": "arredondado",
+      "label": "Arredondado",
+      "src": "/avatar/nariz/arredondado.svg?v=884079a6"
+    },
+    {
+      "id": "largo",
+      "label": "Largo",
+      "src": "/avatar/nariz/largo.svg?v=a2e440fd"
+    },
+    {
+      "id": "fino",
+      "label": "Fino",
+      "src": "/avatar/nariz/fino.svg?v=c4edf424"
+    },
+    {
+      "id": "empinado",
+      "label": "Empinado",
+      "src": "/avatar/nariz/empinado.svg?v=193f4de3"
+    },
+    {
+      "id": "reto",
+      "label": "Reto",
+      "src": "/avatar/nariz/reto.svg?v=49affbbb"
+    },
+    {
+      "id": "aquilino",
+      "label": "Aquilino",
+      "src": "/avatar/nariz/aquilino.svg?v=f57d02ad"
+    },
+    {
+      "id": "alongado",
+      "label": "Alongado",
+      "src": "/avatar/nariz/alongado.svg?v=79c96916"
+    },
+    {
+      "id": "curto",
+      "label": "Curto",
+      "src": "/avatar/nariz/curto.svg?v=7a3bd110"
+    },
+    {
+      "id": "achatado",
+      "label": "Achatado",
+      "src": "/avatar/nariz/achatado.svg?v=9178e4cf"
+    },
+    {
+      "id": "pontudo",
+      "label": "Pontudo",
+      "src": "/avatar/nariz/pontudo.svg?v=446cd04f"
+    },
+    {
+      "id": "ponta-larga",
+      "label": "Ponta larga",
+      "src": "/avatar/nariz/ponta-larga.svg?v=24b7e6c9"
+    },
+    {
+      "id": "ponta-fina",
+      "label": "Ponta fina",
+      "src": "/avatar/nariz/ponta-fina.svg?v=47f42889"
+    }
+  ],
+  "mouth": [
+    {
+      "id": "padrao",
+      "label": "Sorriso leve",
+      "src": "/avatar/boca/padrao.svg?v=35de9b10"
+    },
+    {
+      "id": "sorriso-aberto",
+      "label": "Sorriso aberto",
+      "src": "/avatar/boca/sorriso-aberto.svg?v=d0272a83"
+    },
+    {
+      "id": "gargalhada",
+      "label": "Gargalhada",
+      "src": "/avatar/boca/gargalhada.svg?v=2eebfe2a"
+    },
+    {
+      "id": "seria",
+      "label": "Séria",
+      "src": "/avatar/boca/seria.svg?v=ec2b9907"
+    },
+    {
+      "id": "de-lado",
+      "label": "Sorriso de lado",
+      "src": "/avatar/boca/de-lado.svg?v=e5056abb"
+    },
+    {
+      "id": "na-forca",
+      "label": "Na força",
+      "src": "/avatar/boca/na-forca.svg?v=9ab173e4"
+    },
+    {
+      "id": "surpresa",
+      "label": "Surpresa",
+      "src": "/avatar/boca/surpresa.svg?v=9a43407c"
+    },
+    {
+      "id": "lingua-de-fora",
+      "label": "Língua de fora",
+      "src": "/avatar/boca/lingua-de-fora.svg?v=744c73fd"
+    },
+    {
+      "id": "confiante",
+      "label": "Confiante",
+      "src": "/avatar/boca/confiante.svg?v=8fd4aa05"
+    },
+    {
+      "id": "assobiando",
+      "label": "Assobiando",
+      "src": "/avatar/boca/assobiando.svg?v=87cb678d"
+    },
+    {
+      "id": "labios-fechados",
+      "label": "Lábios fechados",
+      "src": "/avatar/boca/labios-fechados.svg?v=4925ae93"
+    },
+    {
+      "id": "sorriso-timido",
+      "label": "Sorriso tímido",
+      "src": "/avatar/boca/sorriso-timido.svg?v=c8682f16"
+    },
+    {
+      "id": "sorriso-largo",
+      "label": "Sorriso largo",
+      "src": "/avatar/boca/sorriso-largo.svg?v=ef5a499b"
+    },
+    {
+      "id": "concentrada",
+      "label": "Concentrada",
+      "src": "/avatar/boca/concentrada.svg?v=3df21566"
+    },
+    {
+      "id": "descontraida",
+      "label": "Descontraída",
+      "src": "/avatar/boca/descontraida.svg?v=2463eea4"
+    },
+    {
+      "id": "sorriso-delicado",
+      "label": "Sorriso delicado",
+      "src": "/avatar/boca/sorriso-delicado.svg?v=279edb36"
+    }
+  ],
+  "beards": [
+    {
+      "id": "por-fazer",
+      "label": "Por fazer",
+      "src": "/avatar/barba/m/por-fazer.svg?v=af0d99e9"
+    },
+    {
+      "id": "curta",
+      "label": "Curta",
+      "src": "/avatar/barba/m/curta.svg?v=36666777"
+    },
+    {
+      "id": "media",
+      "label": "Média",
+      "src": "/avatar/barba/m/media.svg?v=c07fb948"
+    },
+    {
+      "id": "cheia",
+      "label": "Cheia",
+      "src": "/avatar/barba/m/cheia.svg?v=965684ae"
+    },
+    {
+      "id": "lenhador",
+      "label": "Lenhador",
+      "src": "/avatar/barba/m/lenhador.svg?v=21d6c4b2"
+    },
+    {
+      "id": "cavanhaque",
+      "label": "Cavanhaque",
+      "src": "/avatar/barba/m/cavanhaque.svg?v=5c852aa0"
+    },
+    {
+      "id": "bigode",
+      "label": "Bigode clássico",
+      "src": "/avatar/barba/m/bigode.svg?v=17d65539"
+    },
+    {
+      "id": "bigode-fino",
+      "label": "Bigode fino",
+      "src": "/avatar/barba/m/bigode-fino.svg?v=5902ba75"
+    },
+    {
+      "id": "chevron",
+      "label": "Chevron",
+      "src": "/avatar/barba/m/chevron.svg?v=9f52121b"
+    },
+    {
+      "id": "handlebar",
+      "label": "Bigode curvado",
+      "src": "/avatar/barba/m/handlebar.svg?v=3cb0dcff"
+    },
+    {
+      "id": "degrade",
+      "label": "Degradê",
+      "src": "/avatar/barba/m/degrade.svg?v=d97236a8"
+    },
+    {
+      "id": "italiana",
+      "label": "Italiana",
+      "src": "/avatar/barba/m/italiana.svg?v=4fb789ee"
+    },
+    {
+      "id": "circular",
+      "label": "Circular",
+      "src": "/avatar/barba/m/circular.svg?v=53781ca4"
+    },
+    {
+      "id": "mandibula",
+      "label": "Contorno da mandíbula",
+      "src": "/avatar/barba/m/mandibula.svg?v=fe659055"
+    },
+    {
+      "id": "van-dyke",
+      "label": "Van Dyke",
+      "src": "/avatar/barba/m/van-dyke.svg?v=811ddb1a"
+    },
+    {
+      "id": "mosca",
+      "label": "Mosca",
+      "src": "/avatar/barba/m/mosca.svg?v=336264f1"
+    }
+  ],
+  "beardFits": {
+    "oval": {
+      "por-fazer": "/avatar/barba/m/por-fazer.svg?v=af0d99e9",
+      "curta": "/avatar/barba/m/curta.svg?v=36666777",
+      "media": "/avatar/barba/m/media.svg?v=c07fb948",
+      "cheia": "/avatar/barba/m/cheia.svg?v=965684ae",
+      "lenhador": "/avatar/barba/m/lenhador.svg?v=21d6c4b2",
+      "italiana": "/avatar/barba/m/italiana.svg?v=4fb789ee",
+      "mandibula": "/avatar/barba/m/mandibula.svg?v=fe659055",
+      "degrade": "/avatar/barba/m/degrade.svg?v=d97236a8"
+    },
+    "redondo": {
+      "por-fazer": "/avatar/ajustes/barba/m/redondo/por-fazer.svg?v=3186f68a",
+      "curta": "/avatar/ajustes/barba/m/redondo/curta.svg?v=ff500306",
+      "media": "/avatar/ajustes/barba/m/redondo/media.svg?v=c38ade7b",
+      "cheia": "/avatar/ajustes/barba/m/redondo/cheia.svg?v=fddcdbf2",
+      "lenhador": "/avatar/ajustes/barba/m/redondo/lenhador.svg?v=81a65ae7",
+      "italiana": "/avatar/ajustes/barba/m/redondo/italiana.svg?v=42952bb7",
+      "mandibula": "/avatar/ajustes/barba/m/redondo/mandibula.svg?v=f929879b",
+      "degrade": "/avatar/ajustes/barba/m/redondo/degrade.svg?v=82690190"
+    },
+    "quadrado": {
+      "por-fazer": "/avatar/ajustes/barba/m/quadrado/por-fazer.svg?v=e4982c18",
+      "curta": "/avatar/ajustes/barba/m/quadrado/curta.svg?v=03ae672e",
+      "media": "/avatar/ajustes/barba/m/quadrado/media.svg?v=03353b8d",
+      "cheia": "/avatar/ajustes/barba/m/quadrado/cheia.svg?v=9522074e",
+      "lenhador": "/avatar/ajustes/barba/m/quadrado/lenhador.svg?v=d6161a67",
+      "italiana": "/avatar/ajustes/barba/m/quadrado/italiana.svg?v=12e30458",
+      "mandibula": "/avatar/ajustes/barba/m/quadrado/mandibula.svg?v=c7109de1",
+      "degrade": "/avatar/ajustes/barba/m/quadrado/degrade.svg?v=096923bd"
+    },
+    "fino": {
+      "por-fazer": "/avatar/ajustes/barba/m/fino/por-fazer.svg?v=068600db",
+      "curta": "/avatar/ajustes/barba/m/fino/curta.svg?v=eb1db149",
+      "media": "/avatar/ajustes/barba/m/fino/media.svg?v=da5aa518",
+      "cheia": "/avatar/ajustes/barba/m/fino/cheia.svg?v=994a1f4d",
+      "lenhador": "/avatar/ajustes/barba/m/fino/lenhador.svg?v=eae7bb62",
+      "italiana": "/avatar/ajustes/barba/m/fino/italiana.svg?v=bb86312f",
+      "mandibula": "/avatar/ajustes/barba/m/fino/mandibula.svg?v=0d7a816b",
+      "degrade": "/avatar/ajustes/barba/m/fino/degrade.svg?v=09ed46ce"
+    },
+    "alongado": {
+      "por-fazer": "/avatar/ajustes/barba/m/alongado/por-fazer.svg?v=aebac79f",
+      "curta": "/avatar/ajustes/barba/m/alongado/curta.svg?v=91931789",
+      "media": "/avatar/ajustes/barba/m/alongado/media.svg?v=2dde4a86",
+      "cheia": "/avatar/ajustes/barba/m/alongado/cheia.svg?v=2c6a8495",
+      "lenhador": "/avatar/ajustes/barba/m/alongado/lenhador.svg?v=3878917c",
+      "italiana": "/avatar/ajustes/barba/m/alongado/italiana.svg?v=8b3c06f9",
+      "mandibula": "/avatar/ajustes/barba/m/alongado/mandibula.svg?v=a5693d0f",
+      "degrade": "/avatar/ajustes/barba/m/alongado/degrade.svg?v=64d190ee"
+    },
+    "retangular": {
+      "por-fazer": "/avatar/ajustes/barba/m/retangular/por-fazer.svg?v=7a9bb5ad",
+      "curta": "/avatar/ajustes/barba/m/retangular/curta.svg?v=bceb69ec",
+      "media": "/avatar/ajustes/barba/m/retangular/media.svg?v=ca21acb1",
+      "cheia": "/avatar/ajustes/barba/m/retangular/cheia.svg?v=fbb62dfb",
+      "lenhador": "/avatar/ajustes/barba/m/retangular/lenhador.svg?v=fb10ec37",
+      "italiana": "/avatar/ajustes/barba/m/retangular/italiana.svg?v=62b775d2",
+      "mandibula": "/avatar/ajustes/barba/m/retangular/mandibula.svg?v=6192ebb7",
+      "degrade": "/avatar/ajustes/barba/m/retangular/degrade.svg?v=d19c2036"
+    },
+    "diamante": {
+      "por-fazer": "/avatar/ajustes/barba/m/diamante/por-fazer.svg?v=1ea4219b",
+      "curta": "/avatar/ajustes/barba/m/diamante/curta.svg?v=7c220cfc",
+      "media": "/avatar/ajustes/barba/m/diamante/media.svg?v=ed0e5d53",
+      "cheia": "/avatar/ajustes/barba/m/diamante/cheia.svg?v=64c9c540",
+      "lenhador": "/avatar/ajustes/barba/m/diamante/lenhador.svg?v=9d00e723",
+      "italiana": "/avatar/ajustes/barba/m/diamante/italiana.svg?v=6837af83",
+      "mandibula": "/avatar/ajustes/barba/m/diamante/mandibula.svg?v=5bec2541",
+      "degrade": "/avatar/ajustes/barba/m/diamante/degrade.svg?v=81f40d56"
+    },
+    "triangular": {
+      "por-fazer": "/avatar/ajustes/barba/m/triangular/por-fazer.svg?v=d0b482bf",
+      "curta": "/avatar/ajustes/barba/m/triangular/curta.svg?v=214abe01",
+      "media": "/avatar/ajustes/barba/m/triangular/media.svg?v=db29e4f9",
+      "cheia": "/avatar/ajustes/barba/m/triangular/cheia.svg?v=197460e3",
+      "lenhador": "/avatar/ajustes/barba/m/triangular/lenhador.svg?v=b168b9d4",
+      "italiana": "/avatar/ajustes/barba/m/triangular/italiana.svg?v=972e353c",
+      "mandibula": "/avatar/ajustes/barba/m/triangular/mandibula.svg?v=8e220685",
+      "degrade": "/avatar/ajustes/barba/m/triangular/degrade.svg?v=722fb5b2"
+    },
+    "coracao": {
+      "por-fazer": "/avatar/ajustes/barba/m/coracao/por-fazer.svg?v=edde14d2",
+      "curta": "/avatar/ajustes/barba/m/coracao/curta.svg?v=6d05b560",
+      "media": "/avatar/ajustes/barba/m/coracao/media.svg?v=7f85c925",
+      "cheia": "/avatar/ajustes/barba/m/coracao/cheia.svg?v=7809ffa6",
+      "lenhador": "/avatar/ajustes/barba/m/coracao/lenhador.svg?v=8a0e0c43",
+      "italiana": "/avatar/ajustes/barba/m/coracao/italiana.svg?v=b938d50d",
+      "mandibula": "/avatar/ajustes/barba/m/coracao/mandibula.svg?v=d7b78cde",
+      "degrade": "/avatar/ajustes/barba/m/coracao/degrade.svg?v=c8d8b65e"
+    },
+    "mandibula-larga": {
+      "por-fazer": "/avatar/ajustes/barba/m/mandibula-larga/por-fazer.svg?v=7ee2febf",
+      "curta": "/avatar/ajustes/barba/m/mandibula-larga/curta.svg?v=efcb2d36",
+      "media": "/avatar/ajustes/barba/m/mandibula-larga/media.svg?v=8248980b",
+      "cheia": "/avatar/ajustes/barba/m/mandibula-larga/cheia.svg?v=983015c3",
+      "lenhador": "/avatar/ajustes/barba/m/mandibula-larga/lenhador.svg?v=690cb03f",
+      "italiana": "/avatar/ajustes/barba/m/mandibula-larga/italiana.svg?v=82716f97",
+      "mandibula": "/avatar/ajustes/barba/m/mandibula-larga/mandibula.svg?v=fcdd29d9",
+      "degrade": "/avatar/ajustes/barba/m/mandibula-larga/degrade.svg?v=6db56d8b"
+    },
+    "mandibula-estreita": {
+      "por-fazer": "/avatar/ajustes/barba/m/mandibula-estreita/por-fazer.svg?v=258697ae",
+      "curta": "/avatar/ajustes/barba/m/mandibula-estreita/curta.svg?v=523aa7ce",
+      "media": "/avatar/ajustes/barba/m/mandibula-estreita/media.svg?v=1c5e9bfd",
+      "cheia": "/avatar/ajustes/barba/m/mandibula-estreita/cheia.svg?v=bd091f55",
+      "lenhador": "/avatar/ajustes/barba/m/mandibula-estreita/lenhador.svg?v=1eaba418",
+      "italiana": "/avatar/ajustes/barba/m/mandibula-estreita/italiana.svg?v=f8bbfcef",
+      "mandibula": "/avatar/ajustes/barba/m/mandibula-estreita/mandibula.svg?v=16adcb46",
+      "degrade": "/avatar/ajustes/barba/m/mandibula-estreita/degrade.svg?v=d03974d5"
+    },
+    "bochechas-largas": {
+      "por-fazer": "/avatar/ajustes/barba/m/bochechas-largas/por-fazer.svg?v=0df66f9e",
+      "curta": "/avatar/ajustes/barba/m/bochechas-largas/curta.svg?v=13f609fa",
+      "media": "/avatar/ajustes/barba/m/bochechas-largas/media.svg?v=7f68259a",
+      "cheia": "/avatar/ajustes/barba/m/bochechas-largas/cheia.svg?v=eefac942",
+      "lenhador": "/avatar/ajustes/barba/m/bochechas-largas/lenhador.svg?v=a6f8ff14",
+      "italiana": "/avatar/ajustes/barba/m/bochechas-largas/italiana.svg?v=fb370996",
+      "mandibula": "/avatar/ajustes/barba/m/bochechas-largas/mandibula.svg?v=81ea7300",
+      "degrade": "/avatar/ajustes/barba/m/bochechas-largas/degrade.svg?v=07528a3a"
+    },
+    "bochechas-finas": {
+      "por-fazer": "/avatar/ajustes/barba/m/bochechas-finas/por-fazer.svg?v=c03f30c4",
+      "curta": "/avatar/ajustes/barba/m/bochechas-finas/curta.svg?v=cedf2418",
+      "media": "/avatar/ajustes/barba/m/bochechas-finas/media.svg?v=202e5190",
+      "cheia": "/avatar/ajustes/barba/m/bochechas-finas/cheia.svg?v=9701c6ff",
+      "lenhador": "/avatar/ajustes/barba/m/bochechas-finas/lenhador.svg?v=3319ff1d",
+      "italiana": "/avatar/ajustes/barba/m/bochechas-finas/italiana.svg?v=f7212867",
+      "mandibula": "/avatar/ajustes/barba/m/bochechas-finas/mandibula.svg?v=4126e067",
+      "degrade": "/avatar/ajustes/barba/m/bochechas-finas/degrade.svg?v=fc3111e6"
+    },
+    "queixo-largo": {
+      "por-fazer": "/avatar/ajustes/barba/m/queixo-largo/por-fazer.svg?v=c7d61bdc",
+      "curta": "/avatar/ajustes/barba/m/queixo-largo/curta.svg?v=3ff63473",
+      "media": "/avatar/ajustes/barba/m/queixo-largo/media.svg?v=345812c2",
+      "cheia": "/avatar/ajustes/barba/m/queixo-largo/cheia.svg?v=243a1dcf",
+      "lenhador": "/avatar/ajustes/barba/m/queixo-largo/lenhador.svg?v=aec97498",
+      "italiana": "/avatar/ajustes/barba/m/queixo-largo/italiana.svg?v=ac3f83e7",
+      "mandibula": "/avatar/ajustes/barba/m/queixo-largo/mandibula.svg?v=419176a6",
+      "degrade": "/avatar/ajustes/barba/m/queixo-largo/degrade.svg?v=c2e6713b"
+    },
+    "queixo-redondo": {
+      "por-fazer": "/avatar/ajustes/barba/m/queixo-redondo/por-fazer.svg?v=99246450",
+      "curta": "/avatar/ajustes/barba/m/queixo-redondo/curta.svg?v=88d22362",
+      "media": "/avatar/ajustes/barba/m/queixo-redondo/media.svg?v=935c8afb",
+      "cheia": "/avatar/ajustes/barba/m/queixo-redondo/cheia.svg?v=33d1debf",
+      "lenhador": "/avatar/ajustes/barba/m/queixo-redondo/lenhador.svg?v=d3f9a807",
+      "italiana": "/avatar/ajustes/barba/m/queixo-redondo/italiana.svg?v=76a5cce0",
+      "mandibula": "/avatar/ajustes/barba/m/queixo-redondo/mandibula.svg?v=32850362",
+      "degrade": "/avatar/ajustes/barba/m/queixo-redondo/degrade.svg?v=c4de6f19"
+    },
+    "angular": {
+      "por-fazer": "/avatar/ajustes/barba/m/angular/por-fazer.svg?v=96e9ec88",
+      "curta": "/avatar/ajustes/barba/m/angular/curta.svg?v=285e8332",
+      "media": "/avatar/ajustes/barba/m/angular/media.svg?v=19c607db",
+      "cheia": "/avatar/ajustes/barba/m/angular/cheia.svg?v=3646532b",
+      "lenhador": "/avatar/ajustes/barba/m/angular/lenhador.svg?v=7389a0fd",
+      "italiana": "/avatar/ajustes/barba/m/angular/italiana.svg?v=a7540c34",
+      "mandibula": "/avatar/ajustes/barba/m/angular/mandibula.svg?v=e0c09ad2",
+      "degrade": "/avatar/ajustes/barba/m/angular/degrade.svg?v=9f36b05f"
+    }
+  }
 }
