@@ -718,10 +718,8 @@ function Review({
   return (
     <>
       <StudioSection title="Como fica no app">
-        <div className="glass flex items-end justify-center gap-5 rounded-3xl px-4 py-5">
-          {(["xl", "lg", "md", "sm"] as const).map((size) => (
-            <UserAvatar key={size} avatar={draft} name={name} size={size} />
-          ))}
+        <div className="glass flex justify-center rounded-3xl px-4 py-5">
+          <UserAvatar avatar={draft} name={name} size="xl" />
         </div>
       </StudioSection>
       <BackgroundPicker value={draft.background} onChange={onBackground} />
