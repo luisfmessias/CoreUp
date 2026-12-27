@@ -16,7 +16,7 @@ export default function PrivacyPage() {
           ← Voltar ao CoreUp
         </Link>
         <h1 className="mt-6 text-2xl font-semibold tracking-tight">Política de Privacidade</h1>
-        <p className="mt-2 text-sm text-white/50">Última atualização: {legal.policyUpdatedAt}</p>
+        <p className="mt-2 text-sm text-white/60">Última atualização: {legal.policyUpdatedAt}</p>
 
         <Section title="1. Quem somos">
           <p>
@@ -51,7 +51,8 @@ export default function PrivacyPage() {
             </li>
             <li>
               <strong>Dados de segurança:</strong> endereço IP e e-mail usados em tentativas de login e cadastro,
-              guardados por pouco tempo apenas para bloquear tentativas abusivas.
+              guardados por pouco tempo apenas para bloquear tentativas abusivas. Também guardamos se o e-mail foi
+              confirmado e, até o uso ou a troca por um novo, um código protegido (hash) dos links de confirmação e de troca de senha.
             </li>
           </ul>
           <p>
@@ -99,6 +100,11 @@ export default function PrivacyPage() {
               <strong>Neon:</strong> banco de dados onde as informações ficam armazenadas, em servidores localizados
               em São Paulo.
             </li>
+            <li>
+              <strong>Resend:</strong> envio dos e-mails de confirmação e de troca de senha. Recebe apenas o seu nome,
+              o seu e-mail e o conteúdo da mensagem. É uma empresa dos Estados Unidos, com as mesmas garantias de
+              transferência internacional.
+            </li>
           </ul>
           <p>Também poderemos compartilhar dados quando a lei ou uma ordem judicial exigir.</p>
         </Section>
@@ -113,7 +119,7 @@ export default function PrivacyPage() {
           <p>
             A exceção é a solicitação de conta profissional: o nome completo, o número e a UF do CREF, a especialidade,
             a formação e a decisão do administrador continuam guardados mesmo depois da exclusão da conta, sem o
-            e-mail. Isso impede que o mesmo registro seja usado de novo para burlar uma análise já feita, com base no
+            e-mail. O histórico das decisões também guarda o nome de quem analisou. Isso impede que o mesmo registro seja usado de novo para burlar uma análise já feita, com base no
             legítimo interesse de prevenção a fraudes (art. 7º, IX).
           </p>
         </Section>
@@ -124,6 +130,10 @@ export default function PrivacyPage() {
             anonimização, portabilidade, informações sobre compartilhamento, revogação do consentimento e eliminação.
           </p>
           <ul>
+            <li>
+              <strong>Baixar os seus dados:</strong> no perfil, em &quot;Dados da conta&quot;, você baixa um arquivo com
+              tudo que está ligado à sua conta.
+            </li>
             <li>
               <strong>Excluir a conta:</strong> no próprio app, toque na sua foto para abrir o perfil e vá em &quot;Dados da conta&quot;.
             </li>
